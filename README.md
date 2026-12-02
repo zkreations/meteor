@@ -57,7 +57,6 @@ The icon set is live, but the work is ongoing. A few directions that are activel
 | [`packages/vue`](./packages/vue) | [`@meteor-icons/vue`](https://www.npmjs.com/package/@meteor-icons/vue) |
 | [`packages/solid`](./packages/solid) | [`@meteor-icons/solid`](https://www.npmjs.com/package/@meteor-icons/solid) |
 | [`packages/svelte`](./packages/svelte) | [`@meteor-icons/svelte`](https://www.npmjs.com/package/@meteor-icons/svelte) |
-| [`packages/hamlet`](./packages/hamlet) | [`@meteor-icons/hamlet`](https://www.npmjs.com/package/@meteor-icons/hamlet) |
 
 ## Repository structure
 
@@ -71,7 +70,6 @@ packages/       Published npm packages
   vue/          Vue 3 components
   solid/        SolidJS components
   svelte/       Svelte components
-  hamlet/       Hamlet components
 build/          Code generation scripts
   core/         Shared utilities used by the generators
   generate-*.js One generator per package

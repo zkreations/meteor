@@ -2,7 +2,7 @@
 
 ## Source of truth & build pipeline
 
-- **Edit `icons/` and `build/`, never generated files in `packages/`.** Package outputs (`packages/*/src/*`, `packages/core/exports/*`, `packages/core/icons/*`, `packages/hamlet/index.js`, `packages/hamlet/lib/*`) are gitignored and overwritten by `pnpm build`.
+- **Edit `icons/` and `build/`, never generated files in `packages/`.** Package outputs (`packages/*/src/*`, `packages/core/exports/*`, `packages/core/icons/*`) are gitignored and overwritten by `pnpm build`.
 - **`pnpm build` mutates `icons/` in-place.** `prebuild` (`build/generate-svg.js`) normalizes every SVG via SVGO (`build/svgo.config.js`), enforces `defaultSvgAttributes` (`build/icons.config.js`), creates missing `<name>.json` metadata files, and deletes orphan `.json` files.
 - **Run `pnpm build` before `pnpm test`** on a fresh checkout or after changing `icons/` or `build/`—the test suites import the generated package outputs.
 - **Package config lives in `build/icons.config.js`.** Update package exports, peer dependencies, or default SVG attributes there and run `pnpm build` rather than editing `packages/*/package.json` by hand.

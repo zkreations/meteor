@@ -1,14 +1,12 @@
 import { toPascalCase } from '@shared/stringCase'
 import { showToast } from '@shared/ui/toast'
 
-export type FwKey = 'astro' | 'react' | 'preact' | 'vue' | 'solid' | 'svelte' | 'hamlet'
+export type FwKey = 'astro' | 'react' | 'preact' | 'vue' | 'solid' | 'svelte'
 
 export function snippet(name: string, fw: FwKey): string {
   const ComponentName = toPascalCase(name)
   if (fw === 'vue')
     return `import { ${ComponentName} } from '@meteor-icons/vue'\n\n<${ComponentName} size="24" />`
-  if (fw === 'hamlet')
-    return `import Meteor from '@meteor-icons/hamlet'\n\n{{> Meteor.svg icon="${name}" }}`
 
   return `import { ${ComponentName} } from '@meteor-icons/${fw}'\n\n<${ComponentName} size={24} />`
 }
