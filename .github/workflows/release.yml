@@ -27,10 +27,16 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Build
-        run: pnpm build
-      - name: Test
+      - name: Lint
+        run: pnpm lint
+      - name: Build and check
+        run: pnpm build:check
+      - name: Test core, icons, and build
         run: pnpm test
+      - name: Typecheck core
+        run: pnpm typecheck
+      - name: Test all framework harnesses
+        run: pnpm test:fw --all
       - name: Publish packages
         run: |
           pnpm --filter meteor-icons publish --access public --no-git-checks

@@ -16,7 +16,9 @@ const baseline = JSON.parse(
 )
 
 function sortUnique(values) {
-  return [...new Set(values)].sort()
+  return [
+    ...new Set(values),
+  ].sort()
 }
 
 describe('icon design consistency (with baseline)', () => {
@@ -34,7 +36,9 @@ describe('icon design consistency (with baseline)', () => {
       byMarkup.set(rec.innerMarkup, group)
     }
 
-    const actualDuplicates = [...byMarkup.values()]
+    const actualDuplicates = [
+      ...byMarkup.values(),
+    ]
       .filter(group => group.length > 1)
       .map(group => group.sort())
       .sort((a, b) => a[0].localeCompare(b[0]))
@@ -76,7 +80,12 @@ describe('icon design consistency (with baseline)', () => {
 
     for (const rec of collection.records) {
       for (const el of rec.elements || []) {
-        if (['fill', 'stroke', 'stroke-width', 'opacity'].some(attr => attr in el.attrs)) {
+        if ([
+          'fill',
+          'stroke',
+          'stroke-width',
+          'opacity',
+        ].some(attr => attr in el.attrs)) {
           overrideIcons.push(rec.name)
         }
       }

@@ -6,6 +6,8 @@ import { defineConfig } from 'astro/config'
 export default defineConfig({
   site: 'https://meteoricons.com',
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [
+      tailwindcss(),
+    ],
   },
 })

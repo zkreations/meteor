@@ -17,7 +17,9 @@ export function initIconModal(root: HTMLElement) {
     return
 
   const tabsWrapper = modal.querySelector<HTMLElement>('[data-modal-tabs-wrapper]')
-  const tabsController = tabsWrapper ? initTabsFramework(tabsWrapper) : null
+  const tabsController = tabsWrapper
+    ? initTabsFramework(tabsWrapper)
+    : null
 
   const preview = modal.querySelector<HTMLElement>('[data-modal-icon-preview]')
   const source = modal.querySelector<HTMLElement>('[data-modal-source-svg]')

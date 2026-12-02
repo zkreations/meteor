@@ -27,8 +27,14 @@ describe('svg-path-parser', () => {
 
     expect(cmds.map(c => c.cmd)).toEqual(['M', 'L', 'v', 'H', 'z', 'm', 'l'])
     expect(cmds[4].end).toEqual([2, 2])
-    expect(cmds[5]).toMatchObject({ start: [2, 2], end: [3, 3] })
-    expect(cmds[6]).toMatchObject({ start: [3, 3], end: [5, 5] })
+    expect(cmds[5]).toMatchObject({
+      start: [2, 2],
+      end: [3, 3],
+    })
+    expect(cmds[6]).toMatchObject({
+      start: [3, 3],
+      end: [5, 5],
+    })
   })
 
   it('handles leading-dot decimals, negative numbers without spaces, and scientific notation', () => {
@@ -54,9 +60,15 @@ describe('svg-path-parser', () => {
     expect(isCornerArc90(fullCircleCmds[1])).toBe(false)
 
     const diagArrow = parseSvgPath('m12 19 7-7-7-7m7 7H5')
-    expect(analyzeArrowheads(diagArrow)).toEqual({ orthoHeads: [], diagHeads: [7] })
+    expect(analyzeArrowheads(diagArrow)).toEqual({
+      orthoHeads: [],
+      diagHeads: [7],
+    })
 
     const orthoArrow = parseSvgPath('M7 17 17 7M7 7h10v10')
-    expect(analyzeArrowheads(orthoArrow)).toEqual({ orthoHeads: [10], diagHeads: [] })
+    expect(analyzeArrowheads(orthoArrow)).toEqual({
+      orthoHeads: [10],
+      diagHeads: [],
+    })
   })
 })

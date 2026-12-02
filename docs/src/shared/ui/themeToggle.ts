@@ -5,13 +5,17 @@ const DARK_CLASS = 'dark'
 const NO_TRANSITION_CLASS = 'no-transitions'
 
 function getSystemTheme(): Theme {
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  return window.matchMedia('(prefers-color-scheme: dark)').matches
+    ? 'dark'
+    : 'light'
 }
 
 function getStoredTheme(): Theme | null {
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
-    return stored === 'dark' || stored === 'light' ? stored : null
+    return stored === 'dark' || stored === 'light'
+      ? stored
+      : null
   }
   catch {
     return null
@@ -58,8 +62,11 @@ export function initThemeToggle(button: HTMLElement): void {
   })
 
   window.addEventListener('storage', (e) => {
-    if (e.key !== STORAGE_KEY) return
-    const theme = (e.newValue === 'dark' || e.newValue === 'light') ? e.newValue : getSystemTheme()
+    if (e.key !== STORAGE_KEY)
+      return
+    const theme = (e.newValue === 'dark' || e.newValue === 'light')
+      ? e.newValue
+      : getSystemTheme()
     applyThemeWithoutTransitions(theme)
     updateButton(theme === 'dark')
   })

@@ -79,7 +79,9 @@ export function initDropdown(
   }
 
   function toggle(): void {
-    isOpen ? close() : open()
+    isOpen
+      ? close()
+      : open()
   }
 
   buttonEl.setAttribute('aria-expanded', 'false')

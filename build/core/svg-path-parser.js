@@ -35,7 +35,7 @@ function skipSeparators(str, index) {
  * including compact 1-bit arc flags emitted by SVGO (`noSpaceAfterFlags: true`).
  *
  * @param {string} d
- * @returns {Array<{ cmd: string, params: number[], rawParams: string[], start: [number, number], end: [number, number] }>}
+ * @returns {Array<{ cmd: string, params: number[], rawParams: string[], start: [number, number], end: [number, number] }>} Parsed path commands with start and end coordinates.
  */
 export function parseSvgPath(d) {
   if (typeof d !== 'string') {
@@ -119,34 +119,58 @@ export function parseSvgPath(d) {
     const emittedCmd = cmd
 
     if (upper === 'M') {
-      nx = isRel ? cx + params[0] : params[0]
-      ny = isRel ? cy + params[1] : params[1]
+      nx = isRel
+        ? cx + params[0]
+        : params[0]
+      ny = isRel
+        ? cy + params[1]
+        : params[1]
       sx = nx
       sy = ny
       // Subsequent coordinate pairs after M/m are implicit L/l
       cmd = isRel ? 'l' : 'L'
     }
     else if (upper === 'L' || upper === 'T') {
-      nx = isRel ? cx + params[0] : params[0]
-      ny = isRel ? cy + params[1] : params[1]
+      nx = isRel
+        ? cx + params[0]
+        : params[0]
+      ny = isRel
+        ? cy + params[1]
+        : params[1]
     }
     else if (upper === 'H') {
-      nx = isRel ? cx + params[0] : params[0]
+      nx = isRel
+        ? cx + params[0]
+        : params[0]
     }
     else if (upper === 'V') {
-      ny = isRel ? cy + params[0] : params[0]
+      ny = isRel
+        ? cy + params[0]
+        : params[0]
     }
     else if (upper === 'C') {
-      nx = isRel ? cx + params[4] : params[4]
-      ny = isRel ? cy + params[5] : params[5]
+      nx = isRel
+        ? cx + params[4]
+        : params[4]
+      ny = isRel
+        ? cy + params[5]
+        : params[5]
     }
     else if (upper === 'S' || upper === 'Q') {
-      nx = isRel ? cx + params[2] : params[2]
-      ny = isRel ? cy + params[3] : params[3]
+      nx = isRel
+        ? cx + params[2]
+        : params[2]
+      ny = isRel
+        ? cy + params[3]
+        : params[3]
     }
     else if (upper === 'A') {
-      nx = isRel ? cx + params[5] : params[5]
-      ny = isRel ? cy + params[6] : params[6]
+      nx = isRel
+        ? cx + params[5]
+        : params[5]
+      ny = isRel
+        ? cy + params[6]
+        : params[6]
     }
 
     commands.push({
@@ -168,7 +192,7 @@ export function parseSvgPath(d) {
  * Checks whether an arc command is a 90-degree rounded corner (`|dx| ~= rx && |dy| ~= ry`).
  *
  * @param {{ cmd: string, params: number[], start: [number, number], end: [number, number] }} segment
- * @returns {boolean}
+ * @returns {boolean} True when the arc spans a 90-degree corner.
  */
 export function isCornerArc90(segment) {
   if (segment.cmd.toUpperCase() !== 'A') {
@@ -185,7 +209,7 @@ export function isCornerArc90(segment) {
  * Detects orthogonal L-shaped and diagonal V-shaped arrowheads formed by consecutive line commands.
  *
  * @param {ReturnType<typeof parseSvgPath>} commands
- * @returns {{ orthoHeads: number[], diagHeads: number[] }}
+ * @returns {{ orthoHeads: number[], diagHeads: number[] }} Detected orthogonal and diagonal arrowhead arm lengths.
  */
 export function analyzeArrowheads(commands) {
   const orthoHeads = []

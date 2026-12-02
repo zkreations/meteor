@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - v5
+  pull_request:
+
+jobs:
+  core-and-icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.22.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Build and verify icons/sync
+        run: pnpm build:check
+
+      - name: Run root tests (icons, build, core)
+        run: pnpm test
+
+      - name: Typecheck core package
+        run: pnpm typecheck
+
+      - name: Build docs site
+        run: pnpm docs:build
+
+  frameworks:
+    needs: core-and-icons
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        fw: [react, preact, vue, solid, svelte, astro]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.22.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install root build dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: pnpm build:check
+
+      - name: Test ${{ matrix.fw }} harness
+        run: pnpm test:fw ${{ matrix.fw }}

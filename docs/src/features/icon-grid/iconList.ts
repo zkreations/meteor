@@ -5,6 +5,9 @@ import { toKebabCase } from '@shared/stringCase'
 // @param module - The module containing the icons
 export function getIconList(module: Record<string, AstroComponentFactory>) {
   return Object.entries(module)
-    .map(([name, IconComponent]) => ({ name: toKebabCase(name), IconComponent }))
+    .map(([name, IconComponent]) => ({
+      name: toKebabCase(name),
+      IconComponent,
+    }))
     .sort((a, b) => a.name.localeCompare(b.name))
 }

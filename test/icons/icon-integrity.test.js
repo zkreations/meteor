@@ -6,7 +6,13 @@ import { ALLOWED_TAGS, loadIconCollection } from './lib/icon-scanner.js'
 
 const KEBAB_CASE_RE = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/
 const JS_IDENTIFIER_RE = /^[A-Z][A-Za-z0-9]*$/
-const EXPECTED_META_KEYS = ['categories', 'keywords', 'name', 'tags', 'title']
+const EXPECTED_META_KEYS = [
+  'categories',
+  'keywords',
+  'name',
+  'tags',
+  'title',
+]
 const FORBIDDEN_ATTRS = ['id', 'style', 'transform']
 
 describe('icon structural integrity', () => {
@@ -34,7 +40,11 @@ describe('icon structural integrity', () => {
         invalidNames.push({ name, pascalName })
       }
       if (seenPascal.has(pascalName)) {
-        collisions.push([seenPascal.get(pascalName), name, pascalName])
+        collisions.push([
+          seenPascal.get(pascalName),
+          name,
+          pascalName,
+        ])
       }
       seenPascal.set(pascalName, name)
     }
@@ -122,7 +132,16 @@ describe('icon structural integrity', () => {
           issues.push({ icon: rec.name, error: `Path parse error: ${el.pathError}` })
         }
 
-        for (const coordAttr of ['x', 'y', 'cx', 'cy', 'x1', 'y1', 'x2', 'y2']) {
+        for (const coordAttr of [
+          'x',
+          'y',
+          'cx',
+          'cy',
+          'x1',
+          'y1',
+          'x2',
+          'y2',
+        ]) {
           if (coordAttr in el.attrs) {
             const val = Number(el.attrs[coordAttr])
             if (Number.isNaN(val) || val < 0 || val > 24) {

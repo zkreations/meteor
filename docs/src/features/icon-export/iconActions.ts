@@ -1,5 +1,5 @@
 import { getIconSvgFromContainer } from '@shared/dom/iconRegistry'
-import { copyIconSvg, copyIconMinimalSvg, downloadIconPng, downloadIconSvg } from './IconClipboard'
+import { copyIconMinimalSvg, copyIconSvg, downloadIconPng, downloadIconSvg } from './IconClipboard'
 
 export interface IconActionTarget {
   svg: SVGElement | null

@@ -20,7 +20,7 @@ function getActiveConfig(root: HTMLElement = document.body) {
 // Remove all attributes from an element
 // @param element - The element to clear attributes from
 function clearAttributes(element: Element): void {
-  Array.from(element.attributes).forEach(attr => {
+  Array.from(element.attributes).forEach((attr) => {
     element.removeAttribute(attr.name)
   })
 }
@@ -36,7 +36,9 @@ function getProcessedSvgString(
   const clone = cloneSvg(svg)
 
   clearAttributes(clone)
-  const color = config.color === 'currentColor' ? 'currentColor' : config.color
+  const color = config.color === 'currentColor'
+    ? 'currentColor'
+    : config.color
 
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
   clone.setAttribute('width', config.size)

@@ -14,5 +14,7 @@ export function isIconMatch(searchIndex: string, query: string): boolean {
 // @param visibleCount - The number of icons currently visible after filtering
 // @returns A string label indicating how many icons are being shown
 export function buildCounterLabel(visibleCount: number): string {
-  return `Showing ${visibleCount} icon${visibleCount === 1 ? '' : 's'}`
+  return `Showing ${visibleCount} icon${visibleCount === 1
+    ? ''
+    : 's'}`
 }

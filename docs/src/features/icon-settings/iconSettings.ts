@@ -84,7 +84,7 @@ export function initIconSettings(root: HTMLElement) {
   }
 
   const handleChange = () => {
-    if (strokeInput){
+    if (strokeInput) {
       currentConfig.stroke = strokeInput.value
       updateSliderProgress(strokeInput)
     }

@@ -11,5 +11,7 @@ export function clamp(value: number, min: number, max: number): number {
 // @param fallback - The fallback value if parsing fails
 export function safeParseInt(value: string, fallback: number): number {
   const parsed = Number.parseInt(value, 10)
-  return Number.isNaN(parsed) ? fallback : parsed
+  return Number.isNaN(parsed)
+    ? fallback
+    : parsed
 }

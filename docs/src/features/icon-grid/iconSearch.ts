@@ -12,7 +12,9 @@ interface SearchAPIResponse {
 async function fetchSearchIndex(): Promise<SearchAPIResponse | null> {
   try {
     const response = await fetch('/api/icons-search.json')
-    return response.ok ? await response.json() : null
+    return response.ok
+      ? await response.json()
+      : null
   }
   catch (error) {
     console.error('Failed to load icons search index', error)
@@ -26,8 +28,12 @@ export function initIconSearch(root: HTMLElement) {
   const emptyState = root.querySelector('[data-icon-empty]')
   const categoryLabel = root.querySelector('[data-category-label]')
   const categoryIconSlot = root.querySelector<HTMLElement>('[data-category-icon]')
-  const sections = [...root.querySelectorAll<HTMLElement>('section[data-section]')]
-  const categoryButtons = [...root.querySelectorAll<HTMLElement>('[data-category]')]
+  const sections = [
+    ...root.querySelectorAll<HTMLElement>('section[data-section]'),
+  ]
+  const categoryButtons = [
+    ...root.querySelectorAll<HTMLElement>('[data-category]'),
+  ]
 
   const defaultCategoryIcon = categoryIconSlot?.querySelector('svg')?.cloneNode(true) as SVGElement | undefined
   const searchIndexByName = new Map<string, string>()
@@ -36,7 +42,9 @@ export function initIconSearch(root: HTMLElement) {
   let activeCategory = 'all'
 
   const getCategorySvg = (name?: string) =>
-    name ? getIconSvgByName(name, root) : null
+    name
+      ? getIconSvgByName(name, root)
+      : null
 
   const getActiveIconSvg = () => getCategorySvg(categoryIconMap.get(activeCategory))
 
@@ -44,7 +52,9 @@ export function initIconSearch(root: HTMLElement) {
     if (!categoryIconSlot)
       return
     const source = getActiveIconSvg() || defaultCategoryIcon
-    categoryIconSlot.replaceChildren(source ? cloneSvg(source) : '')
+    categoryIconSlot.replaceChildren(source
+      ? cloneSvg(source)
+      : '')
   }
 
   const updateActiveCategoryUI = (selectedButton: HTMLElement) => {
@@ -56,11 +66,13 @@ export function initIconSearch(root: HTMLElement) {
     })
   }
 
-  const sectionCache = new Map<HTMLElement, { cards: HTMLElement[]; countEl: Element | null }>()
+  const sectionCache = new Map<HTMLElement, { cards: HTMLElement[], countEl: Element | null }>()
 
   sections.forEach((section) => {
     sectionCache.set(section, {
-      cards: [...section.querySelectorAll<HTMLElement>('[data-name]')],
+      cards: [
+        ...section.querySelectorAll<HTMLElement>('[data-name]'),
+      ],
       countEl: section.querySelector('[data-section-count]'),
     })
   })
@@ -84,7 +96,7 @@ export function initIconSearch(root: HTMLElement) {
       }
 
       const { cards } = sectionCache.get(section)!
-      const visibility = new Array<boolean>(cards.length)
+      const visibility = Array.from<boolean>({ length: cards.length })
 
       let visibleCount = 0
 
@@ -147,7 +159,9 @@ export function initIconSearch(root: HTMLElement) {
     updateVisibleIcons()
 
     document.dispatchEvent(new CustomEvent(ICON_CATEGORY_CHANGE, {
-      detail: { svg: getActiveIconSvg() },
+      detail: {
+        svg: getActiveIconSvg(),
+      },
     }))
   }
 

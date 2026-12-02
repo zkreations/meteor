@@ -69,9 +69,30 @@ const SKELETON_CONFIG = {
     controlStrokeFactor: 0.7,
   },
   source: {
-    ignoredAttributes: ['fill', 'stroke', 'stroke-width', 'style', ''],
-    shapeTags: ['path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon'],
-    nonPathTags: ['rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon'],
+    ignoredAttributes: [
+      'fill',
+      'stroke',
+      'stroke-width',
+      'style',
+      '',
+    ],
+    shapeTags: [
+      'path',
+      'rect',
+      'circle',
+      'ellipse',
+      'line',
+      'polyline',
+      'polygon',
+    ],
+    nonPathTags: [
+      'rect',
+      'circle',
+      'ellipse',
+      'line',
+      'polyline',
+      'polygon',
+    ],
   },
 } as const
 
@@ -129,7 +150,12 @@ function parseViewBox(svg: SVGElement): [number, number, number, number] {
     .split(/[\s,]+/)
     .map(Number) ?? [0, 0, 24, 24]
 
-  return [raw[0] ?? 0, raw[1] ?? 0, raw[2] ?? 24, raw[3] ?? 24]
+  return [
+    raw[0] ?? 0,
+    raw[1] ?? 0,
+    raw[2] ?? 24,
+    raw[3] ?? 24,
+  ]
 }
 
 function ensureViewBox(svg: SVGElement): void {
@@ -167,7 +193,9 @@ function copyShape(source: Element, tag: SvgTagName, targetLayer: SVGGElement, c
 
 function copySourceShapes(sourceSvg: SVGElement, layer: SVGGElement): void {
   SKELETON_CONFIG.source.shapeTags.forEach((tag: SkeletonShapeTag) => {
-    const className = tag === 'path' ? undefined : SKELETON_CONFIG.classes.nonPath
+    const className = tag === 'path'
+      ? undefined
+      : SKELETON_CONFIG.classes.nonPath
     sourceSvg
       .querySelectorAll(tag)
       .forEach(el => copyShape(el, tag, layer, className))
@@ -233,8 +261,12 @@ function parsePathData(d: string, handlers: PathPointHandlers): void {
     const relative = cmd !== cmd.toUpperCase() && cmd.toLowerCase() !== 'z'
     const op = cmd.toUpperCase()
 
-    const absX = (value: number): number => (relative ? cx + value : value)
-    const absY = (value: number): number => (relative ? cy + value : value)
+    const absX = (value: number): number => (relative
+      ? cx + value
+      : value)
+    const absY = (value: number): number => (relative
+      ? cy + value
+      : value)
 
     if (op === 'M') {
       cx = absX(readNumber())
@@ -272,7 +304,9 @@ function parsePathData(d: string, handlers: PathPointHandlers): void {
 
     if (op === 'H') {
       while (hasMore()) {
-        cx = relative ? cx + readNumber() : readNumber()
+        cx = relative
+          ? cx + readNumber()
+          : readNumber()
         handlers.addAnchor(cx, cy)
         resetControlPoint()
       }
@@ -281,7 +315,9 @@ function parsePathData(d: string, handlers: PathPointHandlers): void {
 
     if (op === 'V') {
       while (hasMore()) {
-        cy = relative ? cy + readNumber() : readNumber()
+        cy = relative
+          ? cy + readNumber()
+          : readNumber()
         handlers.addAnchor(cx, cy)
         resetControlPoint()
       }
@@ -292,12 +328,24 @@ function parsePathData(d: string, handlers: PathPointHandlers): void {
       while (hasMore()) {
         const ox = cx
         const oy = cy
-        const c1x = relative ? ox + readNumber() : readNumber()
-        const c1y = relative ? oy + readNumber() : readNumber()
-        const c2x = relative ? ox + readNumber() : readNumber()
-        const c2y = relative ? oy + readNumber() : readNumber()
-        const ex = relative ? ox + readNumber() : readNumber()
-        const ey = relative ? oy + readNumber() : readNumber()
+        const c1x = relative
+          ? ox + readNumber()
+          : readNumber()
+        const c1y = relative
+          ? oy + readNumber()
+          : readNumber()
+        const c2x = relative
+          ? ox + readNumber()
+          : readNumber()
+        const c2y = relative
+          ? oy + readNumber()
+          : readNumber()
+        const ex = relative
+          ? ox + readNumber()
+          : readNumber()
+        const ey = relative
+          ? oy + readNumber()
+          : readNumber()
 
         handlers.addHandle(cx, cy, c1x, c1y)
         handlers.addHandle(ex, ey, c2x, c2y)
@@ -318,13 +366,25 @@ function parsePathData(d: string, handlers: PathPointHandlers): void {
       while (hasMore()) {
         const ox = cx
         const oy = cy
-        const c2x = relative ? ox + readNumber() : readNumber()
-        const c2y = relative ? oy + readNumber() : readNumber()
-        const ex = relative ? ox + readNumber() : readNumber()
-        const ey = relative ? oy + readNumber() : readNumber()
+        const c2x = relative
+          ? ox + readNumber()
+          : readNumber()
+        const c2y = relative
+          ? oy + readNumber()
+          : readNumber()
+        const ex = relative
+          ? ox + readNumber()
+          : readNumber()
+        const ey = relative
+          ? oy + readNumber()
+          : readNumber()
 
-        const c1x = prevCPType === 'C' && prevCPX != null ? 2 * cx - prevCPX : cx
-        const c1y = prevCPType === 'C' && prevCPY != null ? 2 * cy - prevCPY : cy
+        const c1x = prevCPType === 'C' && prevCPX != null
+          ? 2 * cx - prevCPX
+          : cx
+        const c1y = prevCPType === 'C' && prevCPY != null
+          ? 2 * cy - prevCPY
+          : cy
 
         handlers.addHandle(cx, cy, c1x, c1y)
         handlers.addHandle(ex, ey, c2x, c2y)
@@ -344,10 +404,18 @@ function parsePathData(d: string, handlers: PathPointHandlers): void {
       while (hasMore()) {
         const ox = cx
         const oy = cy
-        const qx = relative ? ox + readNumber() : readNumber()
-        const qy = relative ? oy + readNumber() : readNumber()
-        const ex = relative ? ox + readNumber() : readNumber()
-        const ey = relative ? oy + readNumber() : readNumber()
+        const qx = relative
+          ? ox + readNumber()
+          : readNumber()
+        const qy = relative
+          ? oy + readNumber()
+          : readNumber()
+        const ex = relative
+          ? ox + readNumber()
+          : readNumber()
+        const ey = relative
+          ? oy + readNumber()
+          : readNumber()
 
         handlers.addHandle(cx, cy, qx, qy)
         handlers.addHandle(ex, ey, qx, qy)
@@ -367,11 +435,19 @@ function parsePathData(d: string, handlers: PathPointHandlers): void {
       while (hasMore()) {
         const ox = cx
         const oy = cy
-        const ex = relative ? ox + readNumber() : readNumber()
-        const ey = relative ? oy + readNumber() : readNumber()
+        const ex = relative
+          ? ox + readNumber()
+          : readNumber()
+        const ey = relative
+          ? oy + readNumber()
+          : readNumber()
 
-        const qx = prevCPType === 'Q' && prevCPX != null ? 2 * cx - prevCPX : cx
-        const qy = prevCPType === 'Q' && prevCPY != null ? 2 * cy - prevCPY : cy
+        const qx = prevCPType === 'Q' && prevCPX != null
+          ? 2 * cx - prevCPX
+          : cx
+        const qy = prevCPType === 'Q' && prevCPY != null
+          ? 2 * cy - prevCPY
+          : cy
 
         handlers.addHandle(cx, cy, qx, qy)
         handlers.addHandle(ex, ey, qx, qy)
@@ -396,8 +472,12 @@ function parsePathData(d: string, handlers: PathPointHandlers): void {
         const rotation = readNumber()
         const largeArc = readArcFlag()
         const sweep = readArcFlag()
-        const ex = relative ? ox + readNumber() : readNumber()
-        const ey = relative ? oy + readNumber() : readNumber()
+        const ex = relative
+          ? ox + readNumber()
+          : readNumber()
+        const ey = relative
+          ? oy + readNumber()
+          : readNumber()
 
         if (!isFinitePoint(rx, ry, rotation, largeArc, sweep, ex, ey)) {
           resetControlPoint()
