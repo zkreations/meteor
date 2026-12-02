@@ -1,36 +1,69 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import rootPkg from '../package.json' with { type: 'json' }
-import { makeFrameworkEntry } from './core/create-packages.js'
+import rootPkg from '../../package.json' with { type: 'json' }
+import { makeFrameworkEntry } from '../pipeline/manifest-utils.js'
 
 const { version } = rootPkg
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = path.dirname(__filename)
+const ROOT_DIR = path.resolve(fileURLToPath(new URL('../..', import.meta.url)))
+const ROOT_URL = new URL('../../', import.meta.url)
+
+const defaultSvgAttributes = {
+  'class': '',
+  'viewBox': '0 0 24 24',
+  'xmlns': 'http://www.w3.org/2000/svg',
+  'fill': 'none',
+  'stroke': 'currentColor',
+  'stroke-width': '2',
+  'stroke-linecap': 'round',
+  'stroke-linejoin': 'round',
+}
+
+export const runtimeDefaults = {
+  size: 24,
+  strokeWidth: Number(defaultSvgAttributes['stroke-width']),
+  color: defaultSvgAttributes.stroke,
+  fill: defaultSvgAttributes.fill,
+  strokeLinecap: defaultSvgAttributes['stroke-linecap'],
+  strokeLinejoin: defaultSvgAttributes['stroke-linejoin'],
+  viewBox: defaultSvgAttributes.viewBox,
+  xmlns: defaultSvgAttributes.xmlns,
+}
+
+export function getPackageDirUrl(packageKey) {
+  return new URL(`./packages/${packageKey}/`, ROOT_URL)
+}
+
+export function getPackageSrcDirUrl(packageKey) {
+  return new URL(`./packages/${packageKey}/src/`, ROOT_URL)
+}
 
 export default {
-  iconsDir: path.join(__dirname, '../icons/'),
-  outputDir: path.join(__dirname, '../packages/core/exports/'),
-  coreIconsDir: path.join(__dirname, '../packages/core/icons/'),
+  rootDir: ROOT_DIR,
+  rootUrl: ROOT_URL,
+  iconsDir: path.join(ROOT_DIR, 'icons'),
+  packagesDir: path.join(ROOT_DIR, 'packages'),
+  outputDir: path.join(ROOT_DIR, 'packages/core/exports'),
+  coreIconsDir: path.join(ROOT_DIR, 'packages/core/icons'),
+  coreEsmDirUrl: new URL('./packages/core/src/esm/', ROOT_URL),
+  coreEsmIconsDirUrl: new URL('./packages/core/src/esm/icons/', ROOT_URL),
+  coreExportsDirUrl: new URL('./packages/core/exports/', ROOT_URL),
 
   spriteFilename: 'icons.svg',
   includableFilename: 'icons.xml',
   jsonFilename: 'icons.json',
   jsFilename: 'icons.js',
 
-  defaultSvgAttributes: {
-    'class': '',
-    'viewBox': '0 0 24 24',
-    'xmlns': 'http://www.w3.org/2000/svg',
-    'fill': 'none',
-    'stroke': 'currentColor',
-    'stroke-width': '2',
-    'stroke-linecap': 'round',
-    'stroke-linejoin': 'round',
+  concurrency: {
+    read: 32,
+    write: 48,
   },
+
+  defaultSvgAttributes,
+  runtimeDefaults,
 
   packages: {
     defaults: {
-      name: 'meteor-icons',
+      name: '',
       type: 'module',
       version,
       private: false,
@@ -97,18 +130,7 @@ export default {
         indexExt: 'js',
         peer: 'astro',
         peerVersion: '>=4',
-        overrides: {
-          exports: {
-            '.': {
-              import: undefined,
-              default: './src/index.js',
-            },
-            './icons/*': {
-              import: undefined,
-              default: './src/icons/*.astro',
-            },
-          },
-        },
+        mainCondition: 'default',
       }),
 
       preact: makeFrameworkEntry({
@@ -135,13 +157,9 @@ export default {
       solid: makeFrameworkEntry({
         name: '@meteor-icons/solid',
         ext: 'jsx',
-        peer: 'solid-js',
-        peerVersion: '>=2',
-        overrides: {
-          peerDependencies: {
-            '@solidjs/web': '>=2',
-            'solid-js': '>=2',
-          },
+        peerDependencies: {
+          '@solidjs/web': '>=2',
+          'solid-js': '>=2',
         },
       }),
 
@@ -151,16 +169,9 @@ export default {
         indexExt: 'js',
         peer: 'svelte',
         peerVersion: '>=5',
-        extraConditions: {
-          svelte: './src/index.js',
-        },
+        extraCondition: 'svelte',
         overrides: {
           svelte: 'src/index.js',
-          exports: {
-            './icons/*': {
-              svelte: './src/icons/*.svelte',
-            },
-          },
         },
       }),
     },

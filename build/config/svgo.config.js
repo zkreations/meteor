@@ -1,5 +1,4 @@
 export default {
-  path: true,
   multipass: true,
   js2svg: {
     pretty: true,

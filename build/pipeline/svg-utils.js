@@ -1,9 +1,7 @@
-import fs from 'node:fs/promises'
-import path from 'node:path'
-import process from 'node:process'
-import { fileURLToPath } from 'node:url'
+import { optimize } from 'svgo'
+import { toPascalCase } from '../../shared/icon-metadata-schema.js'
 
-const DEFAULT_ICONS_JSON = new URL('../../packages/core/exports/icons.json', import.meta.url)
+export { toPascalCase }
 
 const JSX_ATTR_MAP = {
   'class': 'className',
@@ -14,64 +12,72 @@ const JSX_ATTR_MAP = {
   'clip-rule': 'clipRule',
 }
 
-export function isDirectRun(importMetaUrl, argv = process.argv) {
-  if (!argv[1]) {
-    return false
-  }
-  return path.resolve(argv[1]) === path.resolve(fileURLToPath(importMetaUrl))
-}
-
-export function toPascalCase(value) {
-  return value
-    .split('-')
-    .map(part => part.charAt(0).toUpperCase() + part.slice(1))
-    .join('')
-}
-
-export async function mapConcurrent(items, limit, worker) {
-  const results = Array.from({ length: items.length })
-  let cursor = 0
-
-  async function runWorker() {
-    while (cursor < items.length) {
-      const idx = cursor++
-      results[idx] = await worker(items[idx], idx)
-    }
-  }
-
-  const workerCount = Math.min(limit, items.length)
-  await Promise.all(Array.from({ length: workerCount }, runWorker))
-  return results
-}
-
-export async function resetDir(dir) {
-  await fs.rm(dir, { recursive: true, force: true })
-  await fs.mkdir(dir, { recursive: true })
-}
-
-export async function readIconMap(iconsJsonUrl = DEFAULT_ICONS_JSON) {
-  const raw = await fs.readFile(iconsJsonUrl, 'utf8')
-  return JSON.parse(raw)
-}
-
-export function getSortedIconNames(icons) {
-  return Object.keys(icons).sort((a, b) => a.localeCompare(b))
-}
-
-export function createIconIrFromMap(iconMap) {
-  const iconNames = getSortedIconNames(iconMap)
+export function serializeXastNode(el) {
   return {
-    iconMap,
-    iconNames,
-    processed: iconNames.map((iconName) => {
-      const nodes = iconMap[iconName]?.nodes || []
-      return {
-        iconName,
-        pascalName: toPascalCase(iconName),
-        nodes,
-        innerContent: nodes.map(node => nodeToMarkup(node, { selfClosing: true })).join(''),
-      }
-    }),
+    tag: el.name,
+    attrs: Object.fromEntries(
+      Object.entries(el.attributes || {}).map(([k, v]) => {
+        const isNumeric = v !== '' && !Number.isNaN(Number(v))
+        return [
+          k,
+          isNumeric
+            ? Number(v)
+            : v,
+        ]
+      }),
+    ),
+    ...(el.children?.length
+      ? {
+          children: el.children
+            .filter(child => child.type === 'element')
+            .map(serializeXastNode),
+        }
+      : {}),
+  }
+}
+
+export function normalizeSvgContent(rawSvg, iconName, options) {
+  const { svgoConfig, defaultSvgAttributes } = options
+  let extractedChildren = []
+
+  const plugins = [
+    ...(svgoConfig.plugins || []),
+    {
+      name: 'meteor-normalize-root',
+      fn: () => ({
+        element: {
+          enter(node, parentNode) {
+            if (parentNode.type === 'root' && node.name === 'svg') {
+              node.attributes = Object.fromEntries(
+                Object.entries(defaultSvgAttributes).map(([attr, value]) => [
+                  attr,
+                  attr === 'class'
+                    ? `i i-${iconName}`
+                    : value,
+                ]),
+              )
+              extractedChildren = node.children || []
+            }
+          },
+        },
+      }),
+    },
+  ]
+
+  const optimizedSvg = optimize(rawSvg, {
+    ...svgoConfig,
+    plugins,
+  })
+
+  const finalSvg = optimizedSvg.data.trimEnd()
+  const nodes = extractedChildren
+    .filter(child => child.type === 'element')
+    .map(serializeXastNode)
+
+  return {
+    finalSvg,
+    nodes,
+    innerContent: nodes.map(node => nodeToMarkup(node, { selfClosing: true })).join(''),
   }
 }
 
@@ -103,6 +109,9 @@ export function escapeXmlAttr(value) {
   return String(value)
     .replaceAll('&', '&amp;')
     .replaceAll('"', '&quot;')
+    .replaceAll('\'', '&#39;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
 }
 
 export function nodeToMarkup(node, options = {}) {

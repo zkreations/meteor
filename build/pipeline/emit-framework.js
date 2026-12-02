@@ -1,22 +1,16 @@
 import fs from 'node:fs/promises'
-import {
-  buildNamedExportsIndex,
-  createIconIrFromMap,
-  mapConcurrent,
-  readIconMap,
-  resetDir,
-  toPascalCase,
-} from './framework-utils.js'
+import config from '../config/icons.config.js'
+import { logInfo, mapConcurrent, resetDir } from './fs-utils.js'
+import { resolveIconIr } from './icons-ir.js'
+import { buildNamedExportsIndex, toPascalCase } from './svg-utils.js'
 
-const DEFAULT_CONCURRENCY = 48
+export function buildSharedIconTypesSource(componentName, typesImportPath) {
+  return `import type { MeteorIconComponent } from '${typesImportPath}'
 
-export async function resolveIconIr(iconIr) {
-  if (iconIr?.iconMap && iconIr?.iconNames && iconIr?.processed) {
-    return iconIr
-  }
+declare const ${componentName}: MeteorIconComponent
 
-  const iconMap = await readIconMap()
-  return createIconIrFromMap(iconMap)
+export default ${componentName}
+`
 }
 
 /**
@@ -27,14 +21,16 @@ export async function emitFrameworkPackage({
   srcDirUrl,
   ext,
   indexExt = ext,
+  typesImportPath = `../create-icon.${ext}`,
   iconIr,
   createIconSource,
   createIconTypesSource,
+  sharedFiles = {},
   buildIconSource,
-  buildIconTypesSource,
+  buildIconTypesSource = (_iconName, componentName) => buildSharedIconTypesSource(componentName, typesImportPath),
   buildIndexSource = names => buildNamedExportsIndex(names, ext),
   buildIndexTypesSource = names => buildNamedExportsIndex(names, ext),
-  concurrency = DEFAULT_CONCURRENCY,
+  concurrency = config.concurrency.write,
 }) {
   const { iconMap, iconNames } = await resolveIconIr(iconIr)
   const iconsDirUrl = new URL('./icons/', srcDirUrl)
@@ -52,6 +48,10 @@ export async function emitFrameworkPackage({
   }
   if (createIconTypesSource) {
     rootWrites.push(fs.writeFile(new URL('./create-icon.d.ts', srcDirUrl), createIconTypesSource(), 'utf8'))
+  }
+
+  for (const [relativePath, content] of Object.entries(sharedFiles)) {
+    rootWrites.push(fs.writeFile(new URL(`./${relativePath}`, srcDirUrl), content, 'utf8'))
   }
 
   await Promise.all(rootWrites)
@@ -74,5 +74,5 @@ export async function emitFrameworkPackage({
     ])
   })
 
-  console.warn(`${label} package generated (${iconNames.length} icons)`)
+  logInfo(`${label} package generated (${iconNames.length} icons)`)
 }
