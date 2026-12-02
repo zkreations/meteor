@@ -7,6 +7,7 @@ lab
 *.html
 *.txt
 .codegraph
+.workbench
 
 # jekyll
 _site
