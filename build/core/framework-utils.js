@@ -44,10 +44,9 @@ export async function mapConcurrent(items, limit, worker) {
   return results
 }
 
-export async function resetDir(dirUrl) {
-  await fs.rm(dirUrl, { recursive: true, force: true })
-  await fs.mkdir(dirUrl, { recursive: true })
-  await fs.writeFile(new URL('./.gitkeep', dirUrl), '')
+export async function resetDir(dir) {
+  await fs.rm(dir, { recursive: true, force: true })
+  await fs.mkdir(dir, { recursive: true })
 }
 
 export async function readIconMap(iconsJsonUrl = DEFAULT_ICONS_JSON) {

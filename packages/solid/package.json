@@ -38,10 +38,10 @@
     "src"
   ],
   "engines": {
-    "node": ">=18"
+    "node": ">=22.12.0"
   },
   "peerDependencies": {
-    "solid-js": ">=2",
-    "@solidjs/web": ">=2"
+    "@solidjs/web": ">=2",
+    "solid-js": ">=2"
   }
 }

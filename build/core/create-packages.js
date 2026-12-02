@@ -95,7 +95,23 @@ export function buildPackageManifest(packageKey, packagesConfig) {
     throw new Error(`Missing packages.entries.${packageKey} in icons.config.js`)
   }
 
-  return deepMerge(defaults, entry)
+  const manifest = deepMerge(defaults, entry)
+
+  if (manifest.peerDependencies) {
+    manifest.peerDependencies = Object.fromEntries(
+      Object.entries(manifest.peerDependencies).sort(([a], [b]) => {
+        if (a < b) {
+          return -1
+        }
+        if (a > b) {
+          return 1
+        }
+        return 0
+      }),
+    )
+  }
+
+  return manifest
 }
 
 // Writes package.json for one package implementation

@@ -56,7 +56,7 @@ export default {
       types: '',
       files: ['src'],
       engines: {
-        node: '>=18',
+        node: '>=22.12.0',
       },
     },
 
@@ -139,8 +139,8 @@ export default {
         peerVersion: '>=2',
         overrides: {
           peerDependencies: {
-            'solid-js': '>=2',
             '@solidjs/web': '>=2',
+            'solid-js': '>=2',
           },
         },
       }),

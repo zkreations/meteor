@@ -5,17 +5,11 @@ import process from 'node:process'
 import { generateCoreIncludable } from './core/create-core-includable.js'
 import { generateCoreSprite } from './core/create-core-sprite.js'
 import { generateCoreVanilla } from './core/create-core-vanilla.js'
-import { isDirectRun, mapConcurrent } from './core/framework-utils.js'
+import { isDirectRun, mapConcurrent, resetDir } from './core/framework-utils.js'
 import config from './icons.config.js'
 
 const SRC_ICONS = config.iconsDir
 const DIST_ICONS = config.coreIconsDir
-
-async function resetDir(dir) {
-  await fs.rm(dir, { recursive: true, force: true })
-  await fs.mkdir(dir, { recursive: true })
-  await fs.writeFile(path.join(dir, '.gitkeep'), '', 'utf8')
-}
 
 async function copySvgFiles(src, dest, iconIr) {
   await fs.mkdir(dest, { recursive: true })
