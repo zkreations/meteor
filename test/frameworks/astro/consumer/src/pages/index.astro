@@ -4,6 +4,13 @@ import AlarmClockByPath from '@meteor-icons/astro/icons/alarm-clock'
 ---
 
 <main>
-  <AlarmClock size={32} strokeWidth={1.25} data-testid='named-export' />
+  <AlarmClock
+    size={32}
+    strokeWidth={1.25}
+    color='tomato'
+    class='hero'
+    aria-label='alarm'
+    data-testid='named-export'
+  />
   <AlarmClockByPath minimal class='subpath' />
 </main>

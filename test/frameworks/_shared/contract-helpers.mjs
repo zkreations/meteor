@@ -4,6 +4,52 @@ import { expect } from 'vitest'
 
 export const WORKSPACE_ROOT = resolve(import.meta.dirname, '../../..')
 export const ICONS_DIR = resolve(WORKSPACE_ROOT, 'icons')
+const CORE_ICONS_JSON = resolve(WORKSPACE_ROOT, 'packages/core/exports/icons.json')
+
+let cachedCoreIcons = null
+
+function getCoreIconsMap() {
+  if (!cachedCoreIcons) {
+    cachedCoreIcons = JSON.parse(readFileSync(CORE_ICONS_JSON, 'utf8'))
+  }
+  return cachedCoreIcons
+}
+
+function assertElementNodesMatch(parentEl, expectedNodes) {
+  expect(parentEl).not.toBeNull()
+  const actualChildren = Array.from(parentEl.children)
+  expect(actualChildren.length).toBe(expectedNodes.length)
+
+  for (let i = 0; i < expectedNodes.length; i += 1) {
+    const child = actualChildren[i]
+    const expected = expectedNodes[i]
+    const expectedAttrs = expected.attrs || {}
+
+    expect(child.tagName.toLowerCase()).toBe(expected.tag.toLowerCase())
+
+    const actualAttrNames = Array.from(child.attributes).map(attr => attr.name).sort()
+    const expectedAttrNames = Object.keys(expectedAttrs).sort()
+    expect(actualAttrNames).toEqual(expectedAttrNames)
+
+    for (const [attrName, attrValue] of Object.entries(expectedAttrs)) {
+      expect(child.getAttribute(attrName)).toBe(String(attrValue))
+    }
+
+    if (expected.children?.length) {
+      assertElementNodesMatch(child, expected.children)
+    }
+    else {
+      expect(child.children.length).toBe(0)
+    }
+  }
+}
+
+export function assertSvgChildrenMatchCore(svgEl, iconName) {
+  const iconsMap = getCoreIconsMap()
+  const iconEntry = iconsMap[iconName]
+  expect(iconEntry).toBeDefined()
+  assertElementNodesMatch(svgEl, iconEntry.nodes)
+}
 
 export const SAMPLE_ICONS = [
   {

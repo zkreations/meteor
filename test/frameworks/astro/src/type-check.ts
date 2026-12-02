@@ -1,3 +1,4 @@
+import { AlarmClock, ArrowRight } from '@meteor-icons/astro'
 import AlarmClockSubpath from '@meteor-icons/astro/icons/alarm-clock'
 
 type IconProps = Parameters<typeof AlarmClockSubpath>[0]
@@ -12,5 +13,9 @@ const validProps: IconProps = {
 }
 
 export function checkTypes() {
-  return AlarmClockSubpath(validProps)
+  return [
+    AlarmClock(validProps),
+    ArrowRight({ minimal: true }),
+    AlarmClockSubpath(validProps),
+  ]
 }

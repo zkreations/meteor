@@ -3,7 +3,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "vitest run && tsc --noEmit"
+    "test": "vitest run && vue-tsc --noEmit"
   },
   "dependencies": {
     "@meteor-icons/vue": "link:../../../packages/vue",
@@ -13,6 +13,7 @@
     "happy-dom": "^21.0.4",
     "typescript": "^6.0.3",
     "vite": "^8.0.0",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "vue-tsc": "^3.3.14"
   }
 }

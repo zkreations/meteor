@@ -3,13 +3,14 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "vitest run && tsc --noEmit"
+    "test": "vitest run && tsc --noEmit && astro check --root consumer"
   },
   "dependencies": {
     "@meteor-icons/astro": "link:../../../packages/astro",
     "astro": "^7.4.13"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "happy-dom": "^21.0.4",
     "typescript": "^6.0.3",
     "vitest": "^4.1.12"

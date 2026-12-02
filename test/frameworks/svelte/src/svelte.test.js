@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import {
   assertBarrelExports,
   assertRenderedSvg,
+  assertSvgChildrenMatchCore,
   assertTreeShakenDist,
   WORKSPACE_ROOT,
 } from '../../_shared/contract-helpers.mjs'
@@ -81,6 +82,7 @@ describe('@meteor-icons/svelte (v5)', () => {
       const svg = el.querySelector('svg')
 
       assertRenderedSvg(svg, sample.name)
+      assertSvgChildrenMatchCore(svg, sample.name)
       expect(svg.getAttribute('width')).toBe('24')
       expect(svg.getAttribute('height')).toBe('24')
       expect(svg.getAttribute('stroke')).toBe('currentColor')

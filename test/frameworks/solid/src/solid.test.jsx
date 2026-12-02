@@ -14,6 +14,7 @@ import { createIcon } from '../../../../packages/solid/src/create-icon.jsx'
 import {
   assertBarrelExports,
   assertRenderedSvg,
+  assertSvgChildrenMatchCore,
   assertTreeShakenDist,
   WORKSPACE_ROOT,
 } from '../../_shared/contract-helpers.mjs'
@@ -82,6 +83,7 @@ describe('@meteor-icons/solid (v2)', () => {
       const svg = el.querySelector('svg')
 
       assertRenderedSvg(svg, sample.name)
+      assertSvgChildrenMatchCore(svg, sample.name)
       expect(svg.getAttribute('width')).toBe('24')
       expect(svg.getAttribute('height')).toBe('24')
       expect(svg.getAttribute('stroke')).toBe('currentColor')
