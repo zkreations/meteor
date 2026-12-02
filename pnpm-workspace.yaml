@@ -3,7 +3,6 @@ blockExoticSubdeps: true
 minimumReleaseAge: 10080
 minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
-  - cross-spawn@6.0.7
   - cross-spawn@7.1.0
 
 trustPolicy: no-downgrade

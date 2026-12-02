@@ -37,6 +37,9 @@ jobs:
       - name: Typecheck core package
         run: pnpm typecheck
 
+      - name: Typecheck docs site
+        run: pnpm --filter @meteor-icons/docs check
+
       - name: Build docs site
         run: pnpm docs:build
 

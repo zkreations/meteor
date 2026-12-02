@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
@@ -35,6 +36,23 @@ export default defineConfig({
         test: {
           name: 'pack',
           include: ['test/core/tarball-pack.test.js'],
+          environment: 'node',
+        },
+      },
+      {
+        resolve: {
+          alias: {
+            '@build': fileURLToPath(new URL('./build/core', import.meta.url)),
+            '@shared': fileURLToPath(new URL('./docs/src/shared', import.meta.url)),
+            '@features': fileURLToPath(new URL('./docs/src/features', import.meta.url)),
+            '@components': fileURLToPath(new URL('./docs/src/components', import.meta.url)),
+            '@layout': fileURLToPath(new URL('./docs/src/layout', import.meta.url)),
+            '@': fileURLToPath(new URL('./docs/src', import.meta.url)),
+          },
+        },
+        test: {
+          name: 'docs',
+          include: ['test/docs/**/*.test.js'],
           environment: 'node',
         },
       },
