@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join, relative, resolve } from 'node:path'
 import process from 'node:process'
 import { afterAll, describe, expect, it } from 'vitest'
 
@@ -137,10 +137,15 @@ describe('tarball packaging contract', () => {
     runPnpm(['pack', '--pack-destination', packDir], packageDir)
 
     const safePkgName = manifest.name.replace(/^@/, '').replace('/', '-')
-    const tarballPath = resolve(packDir, `${safePkgName}-${manifest.version}.tgz`)
+    const tarballName = `${safePkgName}-${manifest.version}.tgz`
+    const tarballPath = resolve(packDir, tarballName)
     expect(existsSync(tarballPath)).toBe(true)
 
-    const tarListRaw = execFileSync('tar', ['-tf', tarballPath], { encoding: 'utf8' })
+    // Pass relative paths via cwd so GNU tar on Windows does not parse `C:\...` as a remote host.
+    const tarListRaw = execFileSync('tar', ['-tf', tarballName], {
+      cwd: packDir,
+      encoding: 'utf8',
+    })
     const entries = tarListRaw
       .split(/\r?\n/)
       .map(line => line.trim())
@@ -150,7 +155,8 @@ describe('tarball packaging contract', () => {
     expect(entries.length).toBeGreaterThan(0)
     expect(entries.some(entry => entry.endsWith('.gitkeep'))).toBe(false)
 
-    execFileSync('tar', ['-xf', tarballPath, '-C', unpackDir])
+    const relativeTarballPath = relative(unpackDir, tarballPath).replaceAll('\\', '/')
+    execFileSync('tar', ['-xf', relativeTarballPath], { cwd: unpackDir })
     const unpackedPackageDir = resolve(unpackDir, 'package')
     const entrySet = new Set(entries)
 
