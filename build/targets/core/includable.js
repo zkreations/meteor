@@ -1,17 +1,17 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
-
-import config from '../icons.config.js'
-import svgoConfig from '../svgo.config.js'
-import { processAllIcons } from './icons-pipeline.js'
+import config from '../../config/icons.config.js'
+import { logInfo } from '../../pipeline/fs-utils.js'
+import { resolveIconIr } from '../../pipeline/icons-ir.js'
+import { escapeXmlAttr } from '../../pipeline/svg-utils.js'
 
 export function buildIncludableContent(processedIcons) {
   const items = processedIcons.map(({ iconName, innerContent }) => {
-    return `\n      <b:case value='${iconName}'/>${innerContent}`
+    return `\n      <b:case value='${escapeXmlAttr(iconName)}'/>${innerContent}`
   })
 
   return `<b:includable id='@meteor'>
-  <svg expr:class='"i i-" + data:icon' viewBox='0 0 24 24'>
+  <svg expr:class='"i i-" + data:icon' viewBox='${escapeXmlAttr(config.runtimeDefaults.viewBox)}'>
     <b:class cond='data:class' expr:name='data:class'/>
     <b:attr expr:value='data:color' name='stroke'/>
     <b:attr expr:value='data:size' name='width'/>
@@ -25,18 +25,12 @@ export function buildIncludableContent(processedIcons) {
 }
 
 export async function generateCoreIncludable(iconIr) {
-  const processed = iconIr?.processed ?? await processAllIcons({
-    iconsDir: config.iconsDir,
-    writeNormalized: false,
-    svgoConfig,
-    defaultSvgAttributes: config.defaultSvgAttributes,
-  })
-
+  const { processed } = await resolveIconIr(iconIr)
   const includable = buildIncludableContent(processed)
   const dist = path.join(config.outputDir, config.includableFilename)
 
   await fs.mkdir(path.dirname(dist), { recursive: true })
   await fs.writeFile(dist, includable, 'utf8')
 
-  console.warn('Includable file generated successfully.')
+  logInfo('Includable file generated successfully.')
 }
