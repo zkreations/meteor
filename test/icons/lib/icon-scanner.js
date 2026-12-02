@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { toPascalCase } from '../../../build/core/framework-utils.js'
-import { parseSvgPath } from '../../../build/core/svg-path-parser.js'
+import { toPascalCase } from '../../../shared/icon-metadata-schema.js'
+import { parseSvgPath } from '../../../shared/svg-path-parser.js'
 
 export const WORKSPACE_ROOT = resolve(import.meta.dirname, '../../..')
 export const ICONS_DIR = resolve(WORKSPACE_ROOT, 'icons')

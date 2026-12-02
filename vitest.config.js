@@ -42,7 +42,7 @@ export default defineConfig({
       {
         resolve: {
           alias: {
-            '@build': fileURLToPath(new URL('./build/core', import.meta.url)),
+            '@meteor-shared': fileURLToPath(new URL('./shared', import.meta.url)),
             '@shared': fileURLToPath(new URL('./docs/src/shared', import.meta.url)),
             '@features': fileURLToPath(new URL('./docs/src/features', import.meta.url)),
             '@components': fileURLToPath(new URL('./docs/src/components', import.meta.url)),

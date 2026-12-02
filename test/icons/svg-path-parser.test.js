@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { analyzeArrowheads, isCornerArc90, parseSvgPath } from '../../build/core/svg-path-parser.js'
+import { analyzeArrowheads, isCornerArc90, parseSvgPath } from '../../shared/svg-path-parser.js'
 
 describe('svg-path-parser', () => {
   it('parses compact SVGO arc flags without spaces (noSpaceAfterFlags)', () => {

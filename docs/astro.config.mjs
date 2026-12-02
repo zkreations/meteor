@@ -9,7 +9,7 @@ export default defineConfig({
   vite: {
     resolve: {
       alias: {
-        '@build': fileURLToPath(new URL('../build/core', import.meta.url)),
+        '@meteor-shared': fileURLToPath(new URL('../shared', import.meta.url)),
       },
     },
     plugins: [

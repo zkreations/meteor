@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { ICON_NAME_RE, validateIconMetadata } from '../../build/core/icon-metadata-schema.js'
-import { normalizeSvgContent } from '../../build/core/icons-pipeline.js'
-import config from '../../build/icons.config.js'
-import svgoConfig from '../../build/svgo.config.js'
+import config from '../../build/config/icons.config.js'
+import svgoConfig from '../../build/config/svgo.config.js'
+import { normalizeSvgContent } from '../../build/pipeline/svg-utils.js'
+import { ICON_NAME_RE, validateIconMetadata } from '../../shared/icon-metadata-schema.js'
 import { ALLOWED_TAGS, loadIconCollection } from './lib/icon-scanner.js'
 
 const JS_IDENTIFIER_RE = /^[A-Z][A-Za-z0-9]*$/

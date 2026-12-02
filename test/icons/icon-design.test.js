@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { analyzeArrowheads, isCornerArc90 } from '../../build/core/svg-path-parser.js'
+import { analyzeArrowheads, isCornerArc90 } from '../../shared/svg-path-parser.js'
 import {
   ALLOWED_BORDER_RADII,
   ALLOWED_DIAG_ARROW_LENGTHS,

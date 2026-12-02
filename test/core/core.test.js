@@ -2,8 +2,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { build as esbuild } from 'esbuild'
 import { describe, expect, it } from 'vitest'
-import { toPascalCase } from '../../build/core/framework-utils.js'
 import { createIcons, Star } from '../../packages/core/src/esm/index.js'
+import { toPascalCase } from '../../shared/icon-metadata-schema.js'
 
 const workspaceRoot = resolve(import.meta.dirname, '../..')
 const sourceIconsRoot = resolve(workspaceRoot, 'icons')

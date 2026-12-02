@@ -1,4 +1,4 @@
-import { parseSvgPath } from '@build/svg-path-parser.js'
+import { parseSvgPath } from '@meteor-shared/svg-path-parser.js'
 
 export const SKELETON_SHAPE_TAGS = [
   'path',

@@ -7,7 +7,7 @@
       "@features/*": ["./src/features/*"],
       "@components/*": ["./src/components/*"],
       "@layout/*": ["./src/layout/*"],
-      "@build/*": ["../build/core/*"]
+      "@meteor-shared/*": ["../shared/*"]
     }
   },
   "include": [".astro/types.d.ts", "**/*"],

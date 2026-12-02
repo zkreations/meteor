@@ -15,6 +15,19 @@ export const REQUIRED_META_KEYS = [
 ]
 
 /**
+ * Converts a kebab-case icon name to PascalCase.
+ *
+ * @param {string} value
+ * @returns {string} PascalCase identifier.
+ */
+export function toPascalCase(value) {
+  return value
+    .split('-')
+    .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+    .join('')
+}
+
+/**
  * Formats a kebab-case icon name into a human-readable default title.
  *
  * @param {string} iconName

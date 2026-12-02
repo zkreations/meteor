@@ -11,7 +11,7 @@ const ALL_FRAMEWORKS = [
   'svelte',
   'astro',
 ]
-const WORKSPACE_ROOT = resolve(import.meta.dirname, '..')
+const WORKSPACE_ROOT = resolve(import.meta.dirname, '../..')
 const FRAMEWORKS_DIR = resolve(WORKSPACE_ROOT, 'test/frameworks')
 const PNPM_CMD = process.platform === 'win32'
   ? 'pnpm.cmd'
