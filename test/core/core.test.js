@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { build as esbuild } from 'esbuild'
 import { describe, expect, it } from 'vitest'
 import { toPascalCase } from '../../build/core/framework-utils.js'
+import { createIcons, Star } from '../../packages/core/src/esm/index.js'
 
 const workspaceRoot = resolve(import.meta.dirname, '../..')
 const sourceIconsRoot = resolve(workspaceRoot, 'icons')
@@ -93,6 +94,18 @@ describe('core package contract', () => {
     expect(existsSync(resolve(coreRoot, pkg.exports['./icons'].default))).toBe(true)
     expect(existsSync(resolve(coreRoot, pkg.exports['./icons'].types))).toBe(true)
     expect(existsSync(resolve(coreRoot, pkg.exports['./browser'].default))).toBe(true)
+  })
+
+  it('returns safely without throwing in SSR/Node when document is undefined', () => {
+    expect(typeof document).toBe('undefined')
+    expect(() => createIcons({
+      icons: { Star },
+    })).not.toThrow()
+    expect(() => createIcons({
+      icons: { Star },
+      minimal: true,
+      attrs: { strokeWidth: 1.5 },
+    })).not.toThrow()
   })
 
   it('tree-shakes ESM imports so bundling createIcons + Star excludes other 408 icons', async () => {

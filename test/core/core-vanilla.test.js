@@ -43,6 +43,40 @@ describe('core vanilla api', () => {
     expect(Array.isArray(icons['arrow-right'])).toBe(true)
   })
 
+  it('supports minimal mode, data-i-minimal, and camelCase attrs normalization', () => {
+    document.body.innerHTML = '<i data-i="star" class="hero"></i><i data-i="hamlet" data-i-minimal></i>'
+
+    createIcons({
+      icons: { Star },
+      minimal: true,
+      attrs: {
+        strokeWidth: 1.5,
+        className: 'custom-cls',
+      },
+    })
+
+    const starSvg = document.querySelector('svg.i-star')
+    expect(starSvg).not.toBeNull()
+    expect(starSvg?.getAttribute('viewBox')).toBe('0 0 24 24')
+    expect(starSvg?.getAttribute('class')).toBe('i i-star custom-cls hero')
+    expect(starSvg?.getAttribute('stroke-width')).toBe('1.5')
+    expect(starSvg?.hasAttribute('xmlns')).toBe(false)
+    expect(starSvg?.hasAttribute('width')).toBe(false)
+    expect(starSvg?.hasAttribute('fill')).toBe(false)
+
+    createIcons({
+      icons,
+      attrs: { strokeWidth: 1.25 },
+    })
+
+    const hamletSvg = document.querySelector('svg.i-hamlet')
+    expect(hamletSvg).not.toBeNull()
+    expect(hamletSvg?.getAttribute('viewBox')).toBe('0 0 24 24')
+    expect(hamletSvg?.hasAttribute('data-i-minimal')).toBe(false)
+    expect(hamletSvg?.hasAttribute('xmlns')).toBe(false)
+    expect(hamletSvg?.getAttribute('stroke-width')).toBe('1.25')
+  })
+
   it('browser bundle exposes meteorIcons global and renders', () => {
     const workspaceRoot = resolve(import.meta.dirname, '../..')
     const browserBundle = readFileSync(resolve(workspaceRoot, 'packages/core/exports/icons.js'), 'utf8')

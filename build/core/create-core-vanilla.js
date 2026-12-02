@@ -1,5 +1,4 @@
 import fs from 'node:fs/promises'
-import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build as esbuild } from 'esbuild'
 import { resolveIconIr } from './emit-framework.js'
@@ -68,6 +67,32 @@ const DEFAULT_ATTRS = {
   'stroke-linejoin': 'round',
 }
 
+const PRESERVED_CAMEL_ATTRS = new Set(['viewBox', 'preserveAspectRatio'])
+
+function normalizeAttrName(name) {
+  if (name === 'className') {
+    return 'class'
+  }
+
+  if (PRESERVED_CAMEL_ATTRS.has(name) || name.includes('-') || !/[A-Z]/.test(name)) {
+    return name
+  }
+
+  return name.replace(/[A-Z]/g, ch => '-' + ch.toLowerCase())
+}
+
+function normalizeAttrs(attrs) {
+  const normalized = {}
+
+  for (const [key, value] of Object.entries(attrs || {})) {
+    if (value !== undefined && value !== null && value !== false) {
+      normalized[normalizeAttrName(key)] = value
+    }
+  }
+
+  return normalized
+}
+
 function toKebabCase(value) {
   return String(value)
     .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
@@ -118,10 +143,13 @@ function createNode(node) {
   return element
 }
 
-function createSvgElement(iconName, nodes, attrs, elementAttrs) {
+function createSvgElement(iconName, nodes, attrs, elementAttrs, minimal = false) {
   const svg = document.createElementNS(SVG_NS, 'svg')
-  const merged = { ...DEFAULT_ATTRS, ...(attrs || {}), ...elementAttrs }
-  const extraClassName = [attrs?.class, elementAttrs.class].filter(Boolean).join(' ')
+  const baseAttrs = minimal ? { viewBox: '0 0 24 24' } : DEFAULT_ATTRS
+  const normalizedAttrs = normalizeAttrs(attrs)
+  const normalizedElementAttrs = normalizeAttrs(elementAttrs)
+  const merged = { ...baseAttrs, ...normalizedAttrs, ...normalizedElementAttrs }
+  const extraClassName = [normalizedAttrs.class, normalizedElementAttrs.class].filter(Boolean).join(' ')
   const className = extraClassName ? 'i i-' + iconName + ' ' + extraClassName : 'i i-' + iconName
 
   delete merged.class
@@ -144,15 +172,21 @@ export function createIcons(options = {}) {
     icons: iconSet,
     nameAttr = 'data-i',
     attrs = {},
-    root = document,
+    minimal = false,
+    root,
   } = options
 
   if (!iconSet || typeof iconSet !== 'object') {
     throw new Error('[meteor-icons] createIcons({ icons }) requires an \`icons\` map in ESM.')
   }
 
+  const targetRoot = root ?? (typeof document !== 'undefined' ? document : null)
+  if (!targetRoot) {
+    return
+  }
+
   const iconMap = normalizeIcons(iconSet)
-  const nodes = root.querySelectorAll('[' + nameAttr + ']')
+  const nodes = targetRoot.querySelectorAll('[' + nameAttr + ']')
 
   for (const node of nodes) {
     const iconName = node.getAttribute(nameAttr)
@@ -162,15 +196,20 @@ export function createIcons(options = {}) {
       continue
     }
 
+    let isMinimal = Boolean(minimal)
     const inheritedAttrs = {}
 
     for (const attr of Array.from(node.attributes)) {
+      if (attr.name === 'data-i-minimal') {
+        isMinimal = attr.value !== 'false'
+        continue
+      }
       if (attr.name !== nameAttr) {
         inheritedAttrs[attr.name] = attr.value
       }
     }
 
-    const svg = createSvgElement(iconName, iconNodes, attrs, inheritedAttrs)
+    const svg = createSvgElement(iconName, iconNodes, attrs, inheritedAttrs, isMinimal)
     node.replaceWith(svg)
   }
 }
@@ -194,6 +233,7 @@ export interface CreateIconsOptions {
   icons: IconMap
   nameAttr?: string
   attrs?: Record<string, string | number | boolean>
+  minimal?: boolean
   root?: Document | Element
 }
 
@@ -286,6 +326,6 @@ export async function generateCoreVanilla(iconIr) {
   const browserBundle = await buildBrowserBundleSource()
   await fs.writeFile(new URL('./icons.js', CORE_EXPORTS_DIR), browserBundle, 'utf8')
 
-  const rootPath = path.normalize(ROOT_DIR.pathname)
+  const rootPath = fileURLToPath(ROOT_DIR)
   console.warn(`Vanilla core package generated (${iconNames.length} icons) at ${rootPath}`)
 }
