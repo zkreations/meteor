@@ -9,10 +9,10 @@ const icons = defineCollection({
   }),
   schema: z.object({
     name: z.string().min(1),
-    title: z.string().optional(),
-    categories: z.array(z.string()),
-    tags: z.array(z.string()),
-    keywords: z.array(z.string()).optional(),
+    title: z.string().min(1),
+    categories: z.array(z.string().min(1)).min(1),
+    tags: z.array(z.string().min(1)).min(1),
+    keywords: z.array(z.string().min(1)).min(1),
   }).strict(),
 })
 

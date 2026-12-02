@@ -3,27 +3,10 @@ import path from 'node:path'
 import process from 'node:process'
 
 import { isDirectRun, toPascalCase } from './core/framework-utils.js'
+import { createDraftIconMetadata } from './core/icon-metadata-schema.js'
 import { processAllIcons } from './core/icons-pipeline.js'
 import config from './icons.config.js'
 import svgoConfig from './svgo.config.js'
-
-function toTitleFromIconName(iconName) {
-  return iconName
-    .split('-')
-    .filter(Boolean)
-    .map(part => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(' ')
-}
-
-function getDefaultMetadata(iconName) {
-  return {
-    name: iconName,
-    title: toTitleFromIconName(iconName),
-    categories: [],
-    tags: [],
-    keywords: [],
-  }
-}
 
 function sortCaseInsensitive(a, b) {
   return a.localeCompare(b, undefined, { sensitivity: 'base' })
@@ -58,8 +41,21 @@ async function syncIconMetadata(iconsDir, svgIconNames, { checkOnly = false } = 
 
   for (const iconName of missingMetadata) {
     const metadataPath = path.join(iconsDir, `${iconName}.json`)
-    const metadataContent = JSON.stringify(getDefaultMetadata(iconName), null, 2)
+    const metadataContent = JSON.stringify(createDraftIconMetadata(iconName), null, 2)
     await fs.writeFile(metadataPath, `${metadataContent}\n`, 'utf8')
+  }
+
+  if (missingMetadata.length > 0) {
+    const createdFiles = missingMetadata.map(name => `icons/${name}.json`).join(', ')
+    console.warn(
+      `[meteor-icons] Created draft metadata (${createdFiles}). Fill "categories", "tags", and "keywords" before running \`pnpm test\`.`,
+    )
+  }
+
+  if (missingMetadata.length > 0) {
+    console.warn(
+      `Created draft metadata (${missingMetadata.map(name => `icons/${name}.json`).join(', ')}). Fill in categories, tags, and keywords before running \`pnpm test\`.`,
+    )
   }
 
   for (const iconName of orphanMetadata) {

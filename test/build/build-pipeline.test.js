@@ -15,6 +15,10 @@ import {
   normalizeJsxNodes,
   toPascalCase,
 } from '../../build/core/framework-utils.js'
+import {
+  createDraftIconMetadata,
+  validateIconMetadata,
+} from '../../build/core/icon-metadata-schema.js'
 import { normalizeSvgContent } from '../../build/core/icons-pipeline.js'
 import config from '../../build/icons.config.js'
 import svgoConfig from '../../build/svgo.config.js'
@@ -142,5 +146,30 @@ describe('build pipeline utilities', () => {
       },
     )
     expect(output).toBeDefined()
+  })
+
+  it('validates icon metadata schema and generates draft templates cleanly', () => {
+    const draft = createDraftIconMetadata('sample-icon')
+    expect(draft).toEqual({
+      name: 'sample-icon',
+      title: 'Sample Icon',
+      categories: [],
+      tags: [],
+      keywords: [],
+    })
+    expect(validateIconMetadata(draft, 'sample-icon')).toEqual([
+      'Empty or invalid array "categories"',
+      'Empty or invalid array "tags"',
+      'Empty or invalid array "keywords"',
+    ])
+
+    const valid = {
+      name: 'sample-icon',
+      title: 'Sample Icon',
+      categories: ['ui'],
+      tags: ['sample'],
+      keywords: ['icon'],
+    }
+    expect(validateIconMetadata(valid, 'sample-icon')).toEqual([])
   })
 })

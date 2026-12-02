@@ -1,18 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { ICON_NAME_RE, validateIconMetadata } from '../../build/core/icon-metadata-schema.js'
 import { normalizeSvgContent } from '../../build/core/icons-pipeline.js'
 import config from '../../build/icons.config.js'
 import svgoConfig from '../../build/svgo.config.js'
 import { ALLOWED_TAGS, loadIconCollection } from './lib/icon-scanner.js'
 
-const KEBAB_CASE_RE = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/
 const JS_IDENTIFIER_RE = /^[A-Z][A-Za-z0-9]*$/
-const EXPECTED_META_KEYS = [
-  'categories',
-  'keywords',
-  'name',
-  'tags',
-  'title',
-]
 const FORBIDDEN_ATTRS = ['id', 'style', 'transform']
 
 describe('icon structural integrity', () => {
@@ -36,7 +29,7 @@ describe('icon structural integrity', () => {
     const collisions = []
 
     for (const { name, pascalName } of collection.records) {
-      if (!KEBAB_CASE_RE.test(name) || !JS_IDENTIFIER_RE.test(pascalName)) {
+      if (!ICON_NAME_RE.test(name) || !JS_IDENTIFIER_RE.test(pascalName)) {
         invalidNames.push({ name, pascalName })
       }
       if (seenPascal.has(pascalName)) {
@@ -62,31 +55,8 @@ describe('icon structural integrity', () => {
         continue
       }
 
-      const meta = rec.meta
-      const keys = Object.keys(meta).sort()
-      if (JSON.stringify(keys) !== JSON.stringify(EXPECTED_META_KEYS)) {
-        errors.push({ icon: rec.name, error: `Unexpected keys: ${keys.join(',')}` })
-        continue
-      }
-
-      if (meta.name !== rec.name) {
-        errors.push({ icon: rec.name, error: `meta.name "${meta.name}" !== "${rec.name}"` })
-      }
-
-      if (typeof meta.title !== 'string' || meta.title.trim().length === 0) {
-        errors.push({ icon: rec.name, error: 'Empty title' })
-      }
-
-      for (const field of ['categories', 'tags', 'keywords']) {
-        const list = meta[field]
-        if (!Array.isArray(list) || list.length === 0) {
-          errors.push({ icon: rec.name, error: `Empty or invalid array "${field}"` })
-          continue
-        }
-        const invalidItem = list.some(item => typeof item !== 'string' || item.trim().length === 0)
-        if (invalidItem || new Set(list).size !== list.length) {
-          errors.push({ icon: rec.name, error: `Invalid or duplicate entries in "${field}"` })
-        }
+      for (const error of validateIconMetadata(rec.meta, rec.name)) {
+        errors.push({ icon: rec.name, error })
       }
     }
 
