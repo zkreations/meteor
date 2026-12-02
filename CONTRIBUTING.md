@@ -105,20 +105,16 @@ You can also target a single framework harness (for example, `pnpm test:fw vue`)
 The build pipeline is orchestrated by `build/index.js` (supporting `--check` and `--only=<targets>`). Do not modify generated files under `packages/*/src/`, `packages/core/exports/`, or `packages/core/icons/`. Edit sources in `icons/` or generators in `build/` instead and run `pnpm build`.
 
 ```
-build/index.js             Unified build orchestrator (--check, --only=...)
-build/generate-svg.js      Normalizes SVGs, syncs metadata, writes icons.json
-build/generate-core.js     Vanilla JS package, browser bundle, sprite, Blogger includable
-build/generate-astro.js    Astro components
-build/generate-react.js    React components
-build/generate-preact.js   Preact components
-build/generate-vue.js      Vue 3 components
-build/generate-solid.js    SolidJS components
-build/generate-svelte.js   Svelte 5 components
-build/generate-readme.js   README.md for each package
-build/generate-packages.js Generates package.json for each package
+build/index.js                 Unified build orchestrator (--check, --only=...)
+build/config/                  Configuration (icons.config.js, svgo.config.js)
+build/pipeline/                SVG normalization/sync, pure IR loader, and framework emitter
+build/targets/core/            Vanilla JS package, browser bundle, sprite, Blogger includable
+build/targets/frameworks/      Astro, React, Preact, Vue 3, SolidJS, and Svelte 5 targets
+build/targets/packages.js      Generates package.json for each package
+build/targets/readme.js        Generates README.md for each package
 ```
 
-Shared utilities and the metadata schema live in `build/core/`.
+Shared SVG domain utilities and the metadata schema live in `shared/`.
 
 ---
 
