@@ -27,10 +27,11 @@ const frameworks = [
           <a
             href={`https://www.npmjs.com/package/@meteor-icons/${pkg}`}
             title={`${name} Package`}
+            aria-label={`${name} Package`}
             target="_blank"
             rel="noopener noreferrer"
           >
-            <Icon minimal class="w-8 h-8 stroke-1" />
+            <Icon minimal class="w-8 h-8 stroke-1" aria-hidden="true" />
           </a>
         ))}
       </div>
