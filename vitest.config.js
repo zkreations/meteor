@@ -31,6 +31,13 @@ export default defineConfig({
           environment: 'happy-dom',
         },
       },
+      {
+        test: {
+          name: 'pack',
+          include: ['test/core/tarball-pack.test.js'],
+          environment: 'node',
+        },
+      },
     ],
   },
 })
