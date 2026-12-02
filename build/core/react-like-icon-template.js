@@ -1,55 +1,18 @@
 export function buildReactLikeCreateIconSource(runtimeImport) {
   return `import * as IconRuntime from '${runtimeImport}'
 
-const ATTR_MAP = {
-  class: 'className',
-  'stroke-width': 'strokeWidth',
-  'stroke-linecap': 'strokeLinecap',
-  'stroke-linejoin': 'strokeLinejoin',
-  'fill-rule': 'fillRule',
-  'clip-rule': 'clipRule',
-}
-
-function normalizeAttrName(name) {
-  if (ATTR_MAP[name]) {
-    return ATTR_MAP[name]
-  }
-
-  if (name.includes('-')) {
-    return name.replace(/-([a-z])/g, (_, c) => c.toUpperCase())
-  }
-
-  return name
-}
-
-function normalizeNodes(nodes) {
+function renderNodes(nodes) {
   return nodes.map((node, index) => {
-    const attrs = {}
-    for (const [key, value] of Object.entries(node.attrs || {})) {
-      attrs[normalizeAttrName(key)] = value
-    }
-
-    return {
-      tag: node.tag,
-      props: { key: node.tag + '-' + index, ...attrs },
-      children: node.children ? normalizeNodes(node.children) : [],
-    }
+    const children = node.children ? renderNodes(node.children) : []
+    return IconRuntime.createElement(
+      node.tag,
+      { key: node.tag + '-' + index, ...(node.attrs || {}) },
+      ...children,
+    )
   })
 }
 
-function renderPreparedNodes(nodes) {
-  return nodes.map(node =>
-    IconRuntime.createElement(
-      node.tag,
-      node.props,
-      ...renderPreparedNodes(node.children),
-    ),
-  )
-}
-
 export function createIcon(iconName, iconNode) {
-  const preparedNodes = normalizeNodes(iconNode)
-
   const component = IconRuntime.forwardRef(function MeteorIcon(props, ref) {
     const {
       size = 24,
@@ -73,7 +36,7 @@ export function createIcon(iconName, iconNode) {
           className: mergedClassName,
           ...rest,
         },
-        ...renderPreparedNodes(preparedNodes),
+        ...renderNodes(iconNode),
       )
     }
 
@@ -93,7 +56,7 @@ export function createIcon(iconName, iconNode) {
         className: mergedClassName,
         ...rest,
       },
-      ...renderPreparedNodes(preparedNodes),
+      ...renderNodes(iconNode),
     )
   })
 

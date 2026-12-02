@@ -14,6 +14,7 @@ import { createIcon } from '../../../../packages/react/src/create-icon.js'
 import {
   assertBarrelExports,
   assertRenderedSvg,
+  assertSvgChildrenMatchCore,
   assertTreeShakenDist,
   WORKSPACE_ROOT,
 } from '../../_shared/contract-helpers.mjs'
@@ -85,6 +86,7 @@ describe('@meteor-icons/react', () => {
       const svg = el.querySelector('svg')
 
       assertRenderedSvg(svg, sample.name)
+      assertSvgChildrenMatchCore(svg, sample.name)
       expect(svg.getAttribute('width')).toBe('24')
       expect(svg.getAttribute('height')).toBe('24')
       expect(svg.getAttribute('stroke')).toBe('currentColor')
@@ -135,11 +137,11 @@ describe('@meteor-icons/react', () => {
     const Custom = createIcon('custom-shape', [
       {
         tag: 'g',
-        attrs: { 'class': 'grp', 'stroke-width': '3', 'fill-rule': 'evenodd' },
+        attrs: { className: 'grp', strokeWidth: '3', fillRule: 'evenodd' },
         children: [
           {
             tag: 'path',
-            attrs: { 'd': 'M0 0h1', 'clip-rule': 'evenodd' },
+            attrs: { d: 'M0 0h1', clipRule: 'evenodd' },
           },
         ],
       },
