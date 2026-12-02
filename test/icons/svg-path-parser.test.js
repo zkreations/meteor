@@ -71,4 +71,42 @@ describe('svg-path-parser', () => {
       diagHeads: [],
     })
   })
+
+  it('resolves cubic, quadratic, reflected, and arc geometry when includeGeometry is enabled', () => {
+    const baseCmds = parseSvgPath('M0 0C2 0 4 2 6 4S10 8 12 6')
+    expect(baseCmds[1].resolved).toBeUndefined()
+
+    const cubicCmds = parseSvgPath('M0 0C2 0 4 2 6 4s4 4 6 2', { includeGeometry: true })
+    expect(cubicCmds[1].resolved).toEqual({
+      c1: [2, 0],
+      c2: [4, 2],
+      reflected: false,
+    })
+    expect(cubicCmds[2].resolved).toEqual({
+      c1: [8, 6],
+      c2: [10, 8],
+      reflected: true,
+    })
+
+    const quadCmds = parseSvgPath('M2 10Q6 2 10 10t8 0', { includeGeometry: true })
+    expect(quadCmds[1].resolved).toEqual({
+      cp: [6, 2],
+      reflected: false,
+    })
+    expect(quadCmds[2].resolved).toEqual({
+      cp: [14, 18],
+      reflected: true,
+    })
+
+    const arcCmds = parseSvgPath('M8 9a4 4 15 10-4 4', { includeGeometry: true })
+    expect(arcCmds[1].resolved).toEqual({
+      arc: {
+        rx: 4,
+        ry: 4,
+        rotation: 15,
+        largeArc: 1,
+        sweep: 0,
+      },
+    })
+  })
 })

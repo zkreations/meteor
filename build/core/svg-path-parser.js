@@ -35,13 +35,15 @@ function skipSeparators(str, index) {
  * including compact 1-bit arc flags emitted by SVGO (`noSpaceAfterFlags: true`).
  *
  * @param {string} d
- * @returns {Array<{ cmd: string, params: number[], rawParams: string[], start: [number, number], end: [number, number] }>} Parsed path commands with start and end coordinates.
+ * @param {{ includeGeometry?: boolean }} [options]
+ * @returns {Array<{ cmd: string, params: number[], rawParams: string[], start: [number, number], end: [number, number], resolved?: Record<string, unknown> }>} Parsed path commands with start and end coordinates.
  */
-export function parseSvgPath(d) {
+export function parseSvgPath(d, options = {}) {
   if (typeof d !== 'string') {
     throw new TypeError('SVG path `d` must be a string')
   }
 
+  const includeGeometry = Boolean(options?.includeGeometry)
   const len = d.length
   const commands = []
   let i = 0
@@ -50,6 +52,15 @@ export function parseSvgPath(d) {
   let cy = 0
   let sx = 0
   let sy = 0
+  let prevCPX = null
+  let prevCPY = null
+  let prevCPType = null
+
+  const resetControlPoint = () => {
+    prevCPX = null
+    prevCPY = null
+    prevCPType = null
+  }
 
   while (true) {
     i = skipSeparators(d, i)
@@ -72,6 +83,7 @@ export function parseSvgPath(d) {
         cx = sx
         cy = sy
         cmd = null
+        resetControlPoint()
         continue
       }
     }
@@ -117,6 +129,7 @@ export function parseSvgPath(d) {
     let nx = cx
     let ny = cy
     const emittedCmd = cmd
+    let resolved
 
     if (upper === 'M') {
       nx = isRel
@@ -129,40 +142,134 @@ export function parseSvgPath(d) {
       sy = ny
       // Subsequent coordinate pairs after M/m are implicit L/l
       cmd = isRel ? 'l' : 'L'
+      resetControlPoint()
     }
-    else if (upper === 'L' || upper === 'T') {
+    else if (upper === 'L') {
       nx = isRel
         ? cx + params[0]
         : params[0]
       ny = isRel
         ? cy + params[1]
         : params[1]
+      resetControlPoint()
     }
     else if (upper === 'H') {
       nx = isRel
         ? cx + params[0]
         : params[0]
+      resetControlPoint()
     }
     else if (upper === 'V') {
       ny = isRel
         ? cy + params[0]
         : params[0]
+      resetControlPoint()
     }
     else if (upper === 'C') {
+      const c1x = isRel
+        ? cx + params[0]
+        : params[0]
+      const c1y = isRel
+        ? cy + params[1]
+        : params[1]
+      const c2x = isRel
+        ? cx + params[2]
+        : params[2]
+      const c2y = isRel
+        ? cy + params[3]
+        : params[3]
       nx = isRel
         ? cx + params[4]
         : params[4]
       ny = isRel
         ? cy + params[5]
         : params[5]
+      prevCPX = c2x
+      prevCPY = c2y
+      prevCPType = 'C'
+      if (includeGeometry) {
+        resolved = {
+          c1: [c1x, c1y],
+          c2: [c2x, c2y],
+          reflected: false,
+        }
+      }
     }
-    else if (upper === 'S' || upper === 'Q') {
+    else if (upper === 'S') {
+      const c1x = prevCPType === 'C' && prevCPX !== null
+        ? 2 * cx - prevCPX
+        : cx
+      const c1y = prevCPType === 'C' && prevCPY !== null
+        ? 2 * cy - prevCPY
+        : cy
+      const c2x = isRel
+        ? cx + params[0]
+        : params[0]
+      const c2y = isRel
+        ? cy + params[1]
+        : params[1]
       nx = isRel
         ? cx + params[2]
         : params[2]
       ny = isRel
         ? cy + params[3]
         : params[3]
+      prevCPX = c2x
+      prevCPY = c2y
+      prevCPType = 'C'
+      if (includeGeometry) {
+        resolved = {
+          c1: [c1x, c1y],
+          c2: [c2x, c2y],
+          reflected: true,
+        }
+      }
+    }
+    else if (upper === 'Q') {
+      const qx = isRel
+        ? cx + params[0]
+        : params[0]
+      const qy = isRel
+        ? cy + params[1]
+        : params[1]
+      nx = isRel
+        ? cx + params[2]
+        : params[2]
+      ny = isRel
+        ? cy + params[3]
+        : params[3]
+      prevCPX = qx
+      prevCPY = qy
+      prevCPType = 'Q'
+      if (includeGeometry) {
+        resolved = {
+          cp: [qx, qy],
+          reflected: false,
+        }
+      }
+    }
+    else if (upper === 'T') {
+      const qx = prevCPType === 'Q' && prevCPX !== null
+        ? 2 * cx - prevCPX
+        : cx
+      const qy = prevCPType === 'Q' && prevCPY !== null
+        ? 2 * cy - prevCPY
+        : cy
+      nx = isRel
+        ? cx + params[0]
+        : params[0]
+      ny = isRel
+        ? cy + params[1]
+        : params[1]
+      prevCPX = qx
+      prevCPY = qy
+      prevCPType = 'Q'
+      if (includeGeometry) {
+        resolved = {
+          cp: [qx, qy],
+          reflected: true,
+        }
+      }
     }
     else if (upper === 'A') {
       nx = isRel
@@ -171,15 +278,31 @@ export function parseSvgPath(d) {
       ny = isRel
         ? cy + params[6]
         : params[6]
+      resetControlPoint()
+      if (includeGeometry) {
+        resolved = {
+          arc: {
+            rx: params[0],
+            ry: params[1],
+            rotation: params[2],
+            largeArc: params[3],
+            sweep: params[4],
+          },
+        }
+      }
     }
 
-    commands.push({
+    const entry = {
       cmd: emittedCmd,
       params,
       rawParams,
       start,
       end: [nx, ny],
-    })
+    }
+    if (resolved !== undefined) {
+      entry.resolved = resolved
+    }
+    commands.push(entry)
 
     cx = nx
     cy = ny
