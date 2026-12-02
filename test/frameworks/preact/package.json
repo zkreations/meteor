@@ -1,0 +1,18 @@
+{
+  "name": "meteor-icons-test-preact",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "vitest run && tsc --noEmit"
+  },
+  "dependencies": {
+    "@meteor-icons/preact": "link:../../../packages/preact",
+    "preact": "^10.29.8"
+  },
+  "devDependencies": {
+    "happy-dom": "^21.0.4",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.0",
+    "vitest": "^4.1.12"
+  }
+}

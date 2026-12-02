@@ -1,0 +1,20 @@
+{
+  "name": "meteor-icons-test-svelte",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "vitest run && svelte-check --tsconfig ./tsconfig.json"
+  },
+  "dependencies": {
+    "@meteor-icons/svelte": "link:../../../packages/svelte",
+    "svelte": "^5.59.1"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "happy-dom": "^21.0.4",
+    "svelte-check": "^4.7.9",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.0",
+    "vitest": "^4.1.12"
+  }
+}
