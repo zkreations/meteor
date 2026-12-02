@@ -58,6 +58,9 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            test/frameworks/${{ matrix.fw }}/pnpm-lock.yaml
 
       - name: Install root build dependencies
         run: pnpm install --frozen-lockfile

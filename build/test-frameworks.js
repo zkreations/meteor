@@ -20,14 +20,15 @@ const PNPM_CMD = process.platform === 'win32'
 function parseArgs(argv) {
   const runAll = argv.includes('--all')
   const reinstall = argv.includes('--reinstall')
+  const updateLockfile = argv.includes('--update-lockfile')
   const targets = argv.filter(arg => !arg.startsWith('-'))
 
   if (runAll) {
-    return { targets: ALL_FRAMEWORKS, reinstall }
+    return { targets: ALL_FRAMEWORKS, reinstall, updateLockfile }
   }
 
   if (targets.length === 0) {
-    console.error(`Usage: pnpm test:fw <${ALL_FRAMEWORKS.join('|')}|--all> [--reinstall]`)
+    console.error(`Usage: pnpm test:fw <${ALL_FRAMEWORKS.join('|')}|--all> [--reinstall] [--update-lockfile]`)
     process.exit(1)
   }
 
@@ -38,7 +39,7 @@ function parseArgs(argv) {
     }
   }
 
-  return { targets, reinstall }
+  return { targets, reinstall, updateLockfile }
 }
 
 function runPnpm(args, cwd) {
@@ -56,7 +57,7 @@ function runPnpm(args, cwd) {
   })
 }
 
-const { targets, reinstall } = parseArgs(process.argv.slice(2))
+const { targets, reinstall, updateLockfile } = parseArgs(process.argv.slice(2))
 
 for (const fw of targets) {
   const fwDir = resolve(FRAMEWORKS_DIR, fw)
@@ -64,8 +65,12 @@ for (const fw of targets) {
 
   console.warn(`\n=== Framework harness: ${fw} ===`)
 
-  if (reinstall || !existsSync(nodeModulesDir)) {
-    runPnpm(['install', '--ignore-workspace'], fwDir)
+  if (reinstall || updateLockfile || !existsSync(nodeModulesDir)) {
+    const installArgs = ['install', '--ignore-workspace']
+    if (!updateLockfile) {
+      installArgs.push('--frozen-lockfile')
+    }
+    runPnpm(installArgs, fwDir)
   }
 
   runPnpm(['run', 'test'], fwDir)
