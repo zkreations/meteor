@@ -40,6 +40,5 @@ jobs:
           pnpm --filter @meteor-icons/solid publish --access public --no-git-checks
           pnpm --filter @meteor-icons/svelte publish --access public --no-git-checks
           pnpm --filter @meteor-icons/astro publish --access public --no-git-checks
-          pnpm --filter @meteor-icons/hamlet publish --access public --no-git-checks
         env:
           NPM_CONFIG_PROVENANCE: true

@@ -25,7 +25,6 @@
     "build:solid": "node ./build/generate-solid.js",
     "build:svelte": "node ./build/generate-svelte.js",
     "build:astro": "node ./build/generate-astro.js",
-    "build:hamlet": "node ./build/generate-hamlet.js",
     "build:readme": "node ./build/generate-readme.js",
     "build:packages": "node ./build/generate-packages.js",
     "test": "vitest run",
@@ -37,7 +36,6 @@
     "test:solid": "vitest run test/solid --environment jsdom",
     "test:svelte": "vitest run test/svelte --environment jsdom",
     "test:astro": "vitest run test/astro --environment jsdom",
-    "test:hamlet": "vitest run test/hamlet",
     "docs:dev": "pnpm --filter @meteor-icons/docs dev",
     "docs:build": "pnpm --filter @meteor-icons/docs build",
     "docs:preview": "pnpm --filter @meteor-icons/docs preview"
@@ -53,7 +51,6 @@
     "astro": "^7.4.13",
     "cheerio": "^1.2.0",
     "eslint": "^10.15.0",
-    "hamlet-builder": "^1.8.0",
     "jsdom": "^30.1.3",
     "npm-run-all": "^4.1.5",
     "preact": "^10.29.8",

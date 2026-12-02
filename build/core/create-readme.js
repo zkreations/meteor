@@ -372,70 +372,6 @@ import { Code } from '@meteor-icons/astro'
 <Code size={48} color='red' strokeWidth={1} class='icon-large' aria-label='code icon' />
 \`\`\``,
   },
-
-  hamlet: {
-    type: 'hamlet',
-    packageName: '@meteor-icons/hamlet',
-    installPkg: '@meteor-icons/hamlet',
-    about: 'A [Hamlet](https://github.com/zkreations/hamlet) plugin that exposes Meteor Icons partials for inline SVG output and Blogger includes.',
-    features: [
-      'Registers the Meteor namespace',
-      'Provides svg, include, and includable partials',
-      'Reuses the same generated icon map as the rest of the project',
-      'Keeps Blogger and SVG output aligned with the core package',
-    ],
-    usageSnippet: `\`\`\`js
-import Meteor from '@meteor-icons/hamlet'
-
-export default {
-  plugins: [
-    Meteor()
-  ]
-}
-\`\`\``,
-    usageOptions: `\`\`\`js
-import Meteor from '@meteor-icons/hamlet'
-
-export default {
-  plugins: [
-    Meteor({ minimalSvgAttrs: true })
-  ]
-}
-\`\`\``,
-    commonSnippet: `\`\`\`handlebars
-<b:defaultmarkups>
-  <b:defaultmarkup type='common'>
-    {{> Meteor.includable}}
-  </b:defaultmarkup>
-</b:defaultmarkups>
-\`\`\``,
-    minimalSnippet: `\`\`\`handlebars
-{{> Meteor.svg icon="github" minimal=true}}
-\`\`\``,
-    partials: [
-      { name: '`Meteor.svg`', description: 'SVG partial for inline icon markup' },
-      { name: '`Meteor.include`', description: 'Blogger <b:include> helper partial' },
-      { name: '`Meteor.includable`', description: 'Blogger includable XML partial' },
-    ],
-    parameters: [
-      { name: '`icon`', description: 'Icon name' },
-      { name: '`class`', description: 'Additional classes' },
-      { name: '`color`', description: 'Stroke color' },
-      { name: '`size`', description: 'Width and height' },
-      { name: '`strokeWidth`', description: 'Stroke thickness' },
-      { name: '`minimal`', description: 'Renders only essential SVG attributes (class and viewBox)' },
-    ],
-    options: [
-      { name: '`minimalSvgAttrs`', description: 'Generates SVGs with only the essential attributes (class, viewBox)' },
-    ],
-    exampleSnippet: `\`\`\`handlebars
-{{> Meteor.includable}}
-
-{{> Meteor.include icon="github"}}
-
-{{> Meteor.svg icon="github"}}
-\`\`\``,
-  },
 }
 
 function buildTable(headers, rows) {
@@ -610,85 +546,9 @@ ${buildSharedFooter()}
 `
 }
 
-function buildHamletReadme({ installPkg, packageName, about, features, usageSnippet, usageOptions, partials, parameters, options, exampleSnippet, commonSnippet, minimalSnippet }) {
-  return `${buildHeader(installPkg, packageName)}
-
-## About
-
-${about}
-
-## Features
-
-${features.map(f => `- ${f}`).join('\n')}
-
-## Installation
-
-\`\`\`sh
-npm install ${installPkg}
-\`\`\`
-
-## Usage
-
-Add the plugin to your \`hamlet.config.js\` configuration file:
-
-${usageSnippet}
-
-## Partials
-
-${buildTable(['Partial', 'Description'], partials.map(p => [p.name, p.description]))}
-
-## Parameters
-
-${buildTable(['Parameter', 'Description'], parameters.map(a => [a.name, a.description]))}
-
-### Minimal mode
-
-Use the \`minimal\` prop to keep only essential attributes in the generated SVG root (\`class\` and \`viewBox\`).
-
-${minimalSnippet}
-
-If you use minimal mode, you should add the following CSS to your styles for proper icon rendering:
-
-\`\`\`css
-.i {
-  stroke-width: var(--i-stroke, 2);
-  width: var(--i-size, 24px);
-  height: var(--i-size, 24px);
-  stroke: var(--i-color, currentColor);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  fill: none;
-}
-\`\`\`
-
-## Options
-
-${buildTable(['Option', 'Description'], options.map(o => [o.name, o.description]))}
-
-### Example
-
-You can use the partials in your Hamlet templates like this:
-
-${exampleSnippet}
-
-Please note that if you use the \`Meteor.include\` partial, you **must** include the \`Meteor.includable\` partial in your template within Blogger's default \`common\` markup, for example:
-
-${commonSnippet}
-
-If, instead, you are using the \`Meteor.svg\` partial, you do not need to include anything else. You can use it directly in your template. If you want to use the \`minimalSvgAttrs\` option, you can enable it in your configuration like this:
-
-${usageOptions}
-
-${buildSharedFooter()}
-`
-}
-
 export function buildReadme(config) {
   if (config.type === 'core')
     return buildCoreReadme(config)
-
-  if (config.type === 'hamlet')
-    return buildHamletReadme(config)
 
   return buildFrameworkReadme(config)
 }
