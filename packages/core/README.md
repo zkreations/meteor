@@ -13,12 +13,12 @@
 
 ## About
 
-A lightweight, source-first icon package that contains the base Meteor Icons assets and generated exports. Unlike the framework wrappers, this package gives you direct access to the raw SVGs, the canonical icon map, and a vanilla JS runtime — making it suitable for custom build pipelines, CDN usage, and non-framework environments.
+A lightweight, source-first icon package that contains the base Meteor Icons assets and generated exports. Unlike the framework wrappers, this package gives you direct access to the raw SVGs, the canonical icon map, and an ESM tree-shakeable vanilla JS runtime — making it suitable for custom build pipelines, CDN usage, and non-framework environments.
 
 ## Features
 
-- Tree-shakeable: import only what you use
-- Vanilla JS runtime with no dependencies
+- Tree-shakeable ESM runtime (v5) with minimal SVG mode support
+- Vanilla JS runtime with no dependencies and full TypeScript declarations
 - Raw SVG files and canonical icon map included
 - Browser bundle ready for CDN usage
 - SVG sprite and Blogger includable outputs
@@ -41,6 +41,7 @@ This package is not a framework wrapper. Instead, it provides base assets and ge
 - `exports/icons.xml`: Blogger inclusion output
 - `exports/icons.js`: browser-ready vanilla runtime (minified)
 - `src/esm/*`: ESM runtime and per-icon modules
+- `src/esm/*.d.ts`: TypeScript declarations for runtime and icons
 
 ### Vanilla JS (Browser)
 
@@ -58,13 +59,14 @@ Load the browser bundle from a CDN and call `createIcons()` to replace all `data
 
 ### Vanilla JS (ESM)
 
-Pass `icons` explicitly so unused icons are tree-shaken cleanly:
+In v5, `createIcons` requires an explicit `icons` map in ESM so unused icons are tree-shaken cleanly. Pass `minimal: true` (or `data-i-minimal` per element) to emit only `class` and `viewBox`:
 
 ```js
 import { Code, createIcons, Star } from 'meteor-icons'
 
 createIcons({
-  icons: { Star, Code }
+  icons: { Star, Code },
+  minimal: true,
 })
 ```
 
@@ -84,7 +86,7 @@ Use the generated sprite file and reference symbols by icon name:
 
 ```xml
 <svg class="i i-github">
-  <use href="svg-sprite.svg#github"/>
+  <use href="icons.svg#github"/>
 </svg>
 ```
 
@@ -135,6 +137,7 @@ Use this helper class for consistent rendering when using inline SVG or sprite:
 | `exports/icons.xml` | Blogger includable |
 | `exports/icons.js` | Browser-ready vanilla runtime |
 | `src/esm/` | ESM runtime and per-icon modules |
+| `src/esm/*.d.ts` | TypeScript declarations for runtime and icons |
 
 ## Best Practices
 

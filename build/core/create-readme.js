@@ -69,7 +69,7 @@ const REST = {
     description: 'Any valid SVG attribute',
   },
   svelte: {
-    name: '`...$$restProps`',
+    name: '`...rest`',
     type: '*SVG attrs*',
     default: '-',
     description: 'Any valid SVG attribute',
@@ -99,10 +99,10 @@ export const PACKAGE_README_CONFIGS = {
     type: 'core',
     packageName: 'meteor-icons',
     installPkg: 'meteor-icons',
-    about: 'A lightweight, source-first icon package that contains the base Meteor Icons assets and generated exports. Unlike the framework wrappers, this package gives you direct access to the raw SVGs, the canonical icon map, and a vanilla JS runtime — making it suitable for custom build pipelines, CDN usage, and non-framework environments.',
+    about: 'A lightweight, source-first icon package that contains the base Meteor Icons assets and generated exports. Unlike the framework wrappers, this package gives you direct access to the raw SVGs, the canonical icon map, and an ESM tree-shakeable vanilla JS runtime — making it suitable for custom build pipelines, CDN usage, and non-framework environments.',
     features: [
-      'Tree-shakeable: import only what you use',
-      'Vanilla JS runtime with no dependencies',
+      'Tree-shakeable ESM runtime (v5) with minimal SVG mode support',
+      'Vanilla JS runtime with no dependencies and full TypeScript declarations',
       'Raw SVG files and canonical icon map included',
       'Browser bundle ready for CDN usage',
       'SVG sprite and Blogger includable outputs',
@@ -114,6 +114,7 @@ export const PACKAGE_README_CONFIGS = {
       { path: '`exports/icons.xml`', description: 'Blogger includable' },
       { path: '`exports/icons.js`', description: 'Browser-ready vanilla runtime' },
       { path: '`src/esm/`', description: 'ESM runtime and per-icon modules' },
+      { path: '`src/esm/*.d.ts`', description: 'TypeScript declarations for runtime and icons' },
     ],
     usageSections: [
       {
@@ -124,7 +125,8 @@ export const PACKAGE_README_CONFIGS = {
 - \`exports/icons.svg\`: sprite output
 - \`exports/icons.xml\`: Blogger inclusion output
 - \`exports/icons.js\`: browser-ready vanilla runtime (minified)
-- \`src/esm/*\`: ESM runtime and per-icon modules`,
+- \`src/esm/*\`: ESM runtime and per-icon modules
+- \`src/esm/*.d.ts\`: TypeScript declarations for runtime and icons`,
       },
       {
         title: 'Vanilla JS (Browser)',
@@ -141,12 +143,13 @@ export const PACKAGE_README_CONFIGS = {
       },
       {
         title: 'Vanilla JS (ESM)',
-        description: 'Pass `icons` explicitly so unused icons are tree-shaken cleanly:',
+        description: 'In v5, `createIcons` requires an explicit `icons` map in ESM so unused icons are tree-shaken cleanly. Pass `minimal: true` (or `data-i-minimal` per element) to emit only `class` and `viewBox`:',
         snippet: `\`\`\`js
 import { Code, createIcons, Star } from 'meteor-icons'
 
 createIcons({
-  icons: { Star, Code }
+  icons: { Star, Code },
+  minimal: true,
 })
 \`\`\`
 
@@ -166,7 +169,7 @@ createIcons({ icons })
         description: 'Use the generated sprite file and reference symbols by icon name:',
         snippet: `\`\`\`xml
 <svg class="i i-github">
-  <use href="svg-sprite.svg#github"/>
+  <use href="icons.svg#github"/>
 </svg>
 \`\`\``,
       },
@@ -345,6 +348,7 @@ import { Code } from '@meteor-icons/vue'
     packageName: '@meteor-icons/solid',
     peerLabel: 'SolidJS',
     installPkg: '@meteor-icons/solid',
+    installNote: 'Requires `solid-js >= 2` and `@solidjs/web >= 2`.',
     usageSnippet: `\`\`\`jsx
 import { Code, Star } from '@meteor-icons/solid'
 
@@ -381,6 +385,7 @@ export default function App() {
     packageName: '@meteor-icons/svelte',
     peerLabel: 'Svelte',
     installPkg: '@meteor-icons/svelte',
+    installNote: 'Requires `svelte >= 5` (uses Svelte 5 `$props()` runes and `...rest` attribute forwarding).',
     usageSnippet: `\`\`\`svelte
 <script>
   import { Code, Star } from '@meteor-icons/svelte'
@@ -554,7 +559,17 @@ ${buildSharedFooter()}
 `
 }
 
-function buildFrameworkReadme({ peerLabel, installPkg, usageSnippet, subpathSnippet, minimalSnippet, props, exampleSnippet, packageName }) {
+function buildFrameworkReadme({ peerLabel, installPkg, installNote, usageSnippet, subpathSnippet, minimalSnippet, props, exampleSnippet, packageName }) {
+  const installationBlock = installNote
+    ? `\`\`\`sh
+npm install ${installPkg}
+\`\`\`
+
+${installNote}`
+    : `\`\`\`sh
+npm install ${installPkg}
+\`\`\``
+
   return `${buildHeader(installPkg, packageName)}
 
 ## About
@@ -572,9 +587,7 @@ A lightweight, tree-shakeable icon library for ${peerLabel} applications based o
 
 ## Installation
 
-\`\`\`sh
-npm install ${installPkg}
-\`\`\`
+${installationBlock}
 
 ## Usage
 

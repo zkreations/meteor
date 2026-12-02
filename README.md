@@ -37,31 +37,28 @@ The result is SVG code that could not be made smaller without changing what it d
 - **Readable source.** The coordinates are intentional, not arbitrary floating-point artifacts. You can read a path and understand what it's doing.
 - **Framework-ready.** Packages for Astro, React, Preact, Vue, SolidJS, and Svelte are generated from the same optimized source. The optimization carries through to every target.
 
-## What's next
-
-The icon set is live, but the work is ongoing. A few directions that are actively being pursued:
-
-- **Deeper path audits.** Every icon already passes through manual review, but older icons in the set were designed before the current standard was fully established. These are being revisited one by one to bring them to the same level.
-- **Visual consistency pass.** Optimization and consistency are sometimes in tension — a shape that is visually consistent with the rest of the set might require a less efficient path than one drawn in isolation. The goal is to resolve those trade-offs deliberately, not by defaulting to either extreme.
-- **Expanded coverage.** New icons are added regularly, each held to the same authoring standard as the rest.
-- **Tooling for contributors.** Making it easier for contributors to understand what "optimal" looks like in practice — better guidelines, reference examples, and possibly tooling to catch common inefficiencies before review.
-
 ## Packages
 
-| Package | npm |
-| --- | --- |
-| [`packages/core`](./packages/core) | [`meteor-icons`](https://www.npmjs.com/package/meteor-icons) |
-| [`packages/astro`](./packages/astro) | [`@meteor-icons/astro`](https://www.npmjs.com/package/@meteor-icons/astro) |
-| [`packages/react`](./packages/react) | [`@meteor-icons/react`](https://www.npmjs.com/package/@meteor-icons/react) |
-| [`packages/preact`](./packages/preact) | [`@meteor-icons/preact`](https://www.npmjs.com/package/@meteor-icons/preact) |
-| [`packages/vue`](./packages/vue) | [`@meteor-icons/vue`](https://www.npmjs.com/package/@meteor-icons/vue) |
-| [`packages/solid`](./packages/solid) | [`@meteor-icons/solid`](https://www.npmjs.com/package/@meteor-icons/solid) |
-| [`packages/svelte`](./packages/svelte) | [`@meteor-icons/svelte`](https://www.npmjs.com/package/@meteor-icons/svelte) |
+| Package | npm | Peer requirements |
+| --- | --- | --- |
+| [`packages/core`](./packages/core) | [`meteor-icons`](https://www.npmjs.com/package/meteor-icons) | Node.js `>= 22.12.0` (ESM/tooling) |
+| [`packages/astro`](./packages/astro) | [`@meteor-icons/astro`](https://www.npmjs.com/package/@meteor-icons/astro) | `astro >= 4` |
+| [`packages/react`](./packages/react) | [`@meteor-icons/react`](https://www.npmjs.com/package/@meteor-icons/react) | `react >= 17` |
+| [`packages/preact`](./packages/preact) | [`@meteor-icons/preact`](https://www.npmjs.com/package/@meteor-icons/preact) | `preact >= 10` |
+| [`packages/vue`](./packages/vue) | [`@meteor-icons/vue`](https://www.npmjs.com/package/@meteor-icons/vue) | `vue >= 3` |
+| [`packages/solid`](./packages/solid) | [`@meteor-icons/solid`](https://www.npmjs.com/package/@meteor-icons/solid) | `solid-js >= 2`, `@solidjs/web >= 2` |
+| [`packages/svelte`](./packages/svelte) | [`@meteor-icons/svelte`](https://www.npmjs.com/package/@meteor-icons/svelte) | `svelte >= 5` |
+
+### Highlights in v5
+
+- **Removed `@meteor-icons/hamlet`:** the standalone wrapper package was retired; `hamlet` remains available as a standard icon across all remaining packages.
+- **Tree-shakeable `meteor-icons` ESM:** `createIcons({ icons })` requires explicit icon imports in ESM (and supports `minimal: true`).
+- **Modern framework baselines:** `@meteor-icons/solid` targets Solid `>= 2`, `@meteor-icons/svelte` targets Svelte `>= 5` (`$props()` + `...rest`), and all packages declare `engines.node >= 22.12.0`.
 
 ## Repository structure
 
 ```
-icons/          SVG source files (one file per icon)
+icons/          SVG source files and JSON metadata (one pair per icon)
 packages/       Published npm packages
   core/         Vanilla JS, browser bundle, sprite, and raw SVGs
   astro/        Astro components
@@ -69,16 +66,16 @@ packages/       Published npm packages
   preact/       Preact components
   vue/          Vue 3 components
   solid/        SolidJS components
-  svelte/       Svelte components
-build/          Code generation scripts
-  core/         Shared utilities used by the generators
-  generate-*.js One generator per package
+  svelte/       Svelte 5 components
+build/          Unified build orchestrator (`index.js`) and generators
+  core/         Shared utilities and metadata schema
+test/           Unit, integrity, packaging, docs, and isolated framework harnesses
 docs/           Documentation site (meteoricons.com)
 ```
 
 ## Development
 
-This repository uses [pnpm workspaces](https://pnpm.io/workspaces). Node.js >= 22.12.0 is required.
+This repository uses [pnpm workspaces](https://pnpm.io/workspaces). Node.js `>= 22.12.0` is required.
 
 Install dependencies:
 
@@ -86,30 +83,42 @@ Install dependencies:
 pnpm install
 ```
 
-Build all packages from the SVG sources:
+Build all packages from the SVG sources (runs `build/index.js`):
 
 ```sh
 pnpm build
 ```
 
-Run the documentation site locally:
+Verify SVG/metadata sync and rebuild without mutating `icons/`:
+
+```sh
+pnpm build:check
+```
+
+Run lint, typechecks, root tests, and isolated framework harnesses:
+
+```sh
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm test:fw --all
+```
+
+Run the documentation site locally or check/build it:
 
 ```sh
 pnpm docs:dev
-```
-
-Run the test suite:
-
-```sh
-pnpm test
+pnpm --filter @meteor-icons/docs check
+pnpm docs:build
 ```
 
 ## How the build works
 
-1. `generate-svg.js` reads every `.svg` file in `icons/`, normalizes and optimizes it with SVGO, and writes `packages/core/exports/icons.json` — the canonical icon map that all other generators consume.
-2. `generate-core.js` produces the vanilla JS package: ESM modules, browser bundle, SVG sprite, and Blogger includable.
-3. Each `generate-<framework>.js` reads `icons.json` and emits the framework-specific component files under `packages/<framework>/src/`.
-4. `generate-readme.js` writes a consistent `README.md` to each framework package from a single shared template.
+1. `build/index.js` is the single build orchestrator (supports `--check` and `--only=<targets>`).
+2. `generate-svg.js` reads every `.svg` file in `icons/`, normalizes and optimizes it with SVGO, synchronizes JSON metadata, and produces an in-memory IR alongside `packages/core/exports/icons.json`.
+3. `generate-core.js` emits the vanilla JS ESM runtime, browser bundle, SVG sprite, and Blogger includable.
+4. Each `generate-<framework>.js` consumes the IR and writes framework components and `.d.ts` definitions under `packages/<framework>/src/`.
+5. `generate-packages.js` and `generate-readme.js` sync every `packages/*/package.json` and `packages/*/README.md` from `build/icons.config.js` and `build/core/create-readme.js`.
 
 ## Contributing
 

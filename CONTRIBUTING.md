@@ -44,7 +44,7 @@ The [SVG Path Editor](https://yqnn.github.io/svg-path-editor/) is the primary to
 - One pull request per icon or per closely related group (e.g. `arrow-up` and `arrow-down` belong together; `arrow-up` and `shopping-cart` do not).
 - Include a screenshot of the icon in your PR description.
 - The SVG file goes in the `icons/` directory, named in kebab-case (e.g. `my-icon.svg`).
-- Run `pnpm build` after adding the file to generate the metadata and all package outputs.
+- Run `pnpm build` after adding the file to normalize the SVG, create the draft `<name>.json` metadata, and regenerate all packages. Then populate `categories`, `tags`, and `keywords` in `icons/<name>.json` before running `pnpm test`.
 
 ---
 
@@ -62,10 +62,16 @@ pnpm install
 
 ### Build
 
-Generates all packages from the SVG sources:
+Generates all packages, manifests, and package READMEs from `icons/` via the unified `build/index.js` orchestrator:
 
 ```sh
 pnpm build
+```
+
+Verify everything builds cleanly without mutating `icons/`:
+
+```sh
+pnpm build:check
 ```
 
 ### Development server
@@ -76,30 +82,43 @@ Runs the documentation site locally:
 pnpm docs:dev
 ```
 
-### Tests
+Verify Astro diagnostics and production docs build:
 
 ```sh
-pnpm test
+pnpm --filter @meteor-icons/docs check
+pnpm docs:build
 ```
+
+### Tests and checks
+
+```sh
+pnpm lint          # ESLint across repository
+pnpm typecheck     # TypeScript check for core package
+pnpm test          # Root Vitest projects (icons, build, core-node, core-dom, pack, docs)
+pnpm test:fw --all # Isolated framework harnesses (react, preact, vue, solid, svelte, astro)
+```
+
+You can also target a single framework harness (for example, `pnpm test:fw vue`). Add `--reinstall` to reinstall its frozen lockfile or `--update-lockfile` when updating harness dependencies intentionally.
 
 ### How the generators work
 
-The build pipeline is fully code-generated. Do not modify the files in `packages/` directly. Instead, edit the SVG sources in `icons/` and run the build to regenerate all outputs.
+The build pipeline is orchestrated by `build/index.js` (supporting `--check` and `--only=<targets>`). Do not modify generated files under `packages/*/src/`, `packages/core/exports/`, or `packages/core/icons/`. Edit sources in `icons/` or generators in `build/` instead and run `pnpm build`.
 
 ```
+build/index.js             Unified build orchestrator (--check, --only=...)
 build/generate-svg.js      Normalizes SVGs, syncs metadata, writes icons.json
 build/generate-core.js     Vanilla JS package, browser bundle, sprite, Blogger includable
 build/generate-astro.js    Astro components
 build/generate-react.js    React components
 build/generate-preact.js   Preact components
-build/generate-vue.js      Vue components
+build/generate-vue.js      Vue 3 components
 build/generate-solid.js    SolidJS components
-build/generate-svelte.js   Svelte components
-build/generate-readme.js   README.md for each framework package
-build/generate-packages.js  Generates package.json for each framework package
+build/generate-svelte.js   Svelte 5 components
+build/generate-readme.js   README.md for each package
+build/generate-packages.js Generates package.json for each package
 ```
 
-Shared utilities live in `build/core/`.
+Shared utilities and the metadata schema live in `build/core/`.
 
 ---
 

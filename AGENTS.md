@@ -2,10 +2,11 @@
 
 ## Source of truth & build pipeline
 
-- **Edit `icons/` and `build/`, never generated files in `packages/`.** Package outputs (`packages/*/src/*`, `packages/core/exports/*`, `packages/core/icons/*`) are gitignored and overwritten by `pnpm build`.
-- **`pnpm build` mutates `icons/` in-place.** `prebuild` (`build/generate-svg.js`) normalizes every SVG via SVGO (`build/svgo.config.js`), enforces `defaultSvgAttributes` (`build/icons.config.js`), creates missing `<name>.json` metadata files, and deletes orphan `.json` files.
-- **Run `pnpm build` before `pnpm test`** on a fresh checkout or after changing `icons/` or `build/`—the test suites import the generated package outputs.
-- **Package config lives in `build/icons.config.js`.** Update package exports, peer dependencies, or default SVG attributes there and run `pnpm build` rather than editing `packages/*/package.json` by hand.
+- **Edit `icons/` and `build/`, never generated files in `packages/`.** Generated package outputs (`packages/*/src/`, `packages/core/exports/`, `packages/core/icons/`) are gitignored and overwritten by `pnpm build` (no `.gitkeep` files are created).
+- **`pnpm build` runs `build/index.js` and mutates `icons/` in-place.** `generate-svg.js` normalizes every SVG via SVGO (`build/svgo.config.js`), enforces `defaultSvgAttributes` (`build/icons.config.js`), creates missing `<name>.json` draft metadata files (warning to fill `categories`, `tags`, `keywords`), and deletes orphan `.json` files. Use `pnpm build:check` to verify without mutating `icons/`.
+- **Run `pnpm build` before `pnpm test`** on a fresh checkout or after changing `icons/` or `build/`—the test suites import and pack the generated package outputs.
+- **Framework validation runs isolated in `test/frameworks/*`.** Run `pnpm test:fw --all` (or `pnpm test:fw <name>`) to verify each framework harness with frozen lockfiles, Vite/Astro consumer builds, and `tsc`/`vue-tsc`/`svelte-check`/`astro check`.
+- **Package config lives in `build/icons.config.js` and metadata schema in `build/core/icon-metadata-schema.js`.** Update package exports, peer dependencies, or default SVG attributes in `icons.config.js` and run `pnpm build` rather than editing `packages/*/package.json` by hand.
 
 ## Icon design rules
 
