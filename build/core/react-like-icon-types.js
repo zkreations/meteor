@@ -13,6 +13,7 @@ export interface MeteorIconProps extends Omit<React.SVGProps<SVGSVGElement>, 'co
   size?: string | number
   strokeWidth?: string | number
   color?: string
+  minimal?: boolean
 }
 
 export type MeteorIconComponent = React.ForwardRefExoticComponent<
@@ -24,8 +25,7 @@ export declare function createIcon(iconName: string, iconNode: IconNode[]): Mete
 }
 
 export function buildPreactCreateIconTypesSource() {
-  return `import type { JSX } from 'preact'
-import type { Ref } from 'preact'
+  return `import type { JSX, Ref } from 'preact'
 
 export type IconAttrs = Record<string, string | number | boolean>
 

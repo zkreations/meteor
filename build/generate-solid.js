@@ -1,99 +1,77 @@
-import fs from 'node:fs/promises'
 import process from 'node:process'
-import {
-  buildNamedExportsIndex,
-  getSortedIconNames,
-  jsLiteral,
-  readIconMap,
-  resetDir,
-  toPascalCase,
-} from './core/framework-utils.js'
+import { emitFrameworkPackage } from './core/emit-framework.js'
+import { isDirectRun, nodeToMarkup } from './core/framework-utils.js'
 
 const SOLID_DIR = new URL('../packages/solid/src/', import.meta.url)
-const SOLID_ICONS_DIR = new URL('../packages/solid/src/icons/', import.meta.url)
 
 function buildCreateIconSource() {
-  return `import { splitProps } from 'solid-js'
-import { Dynamic } from 'solid-js/web'
+  return `import { omit } from 'solid-js'
 
-function renderNodes (nodes) {
-  return nodes.map((node) => {
-    const children = node.children ? renderNodes(node.children) : []
+export function createIcon(iconName, renderChildren) {
+  return function MeteorIcon(props) {
+    const rest = omit(props, ['size', 'strokeWidth', 'color', 'class', 'minimal'])
+    const mergedClass = () => (props.class ? 'i i-' + iconName + ' ' + props.class : 'i i-' + iconName)
 
     return (
-      <Dynamic component={node.tag} {...(node.attrs || {})}>
-        {children}
-      </Dynamic>
+      <svg
+        {...rest}
+        xmlns={props.minimal ? undefined : 'http://www.w3.org/2000/svg'}
+        width={props.minimal ? undefined : (props.size ?? 24)}
+        height={props.minimal ? undefined : (props.size ?? 24)}
+        viewBox="0 0 24 24"
+        fill={props.minimal ? undefined : 'none'}
+        stroke={props.minimal ? undefined : (props.color ?? 'currentColor')}
+        stroke-width={props.minimal ? undefined : (props.strokeWidth ?? 2)}
+        stroke-linecap={props.minimal ? undefined : 'round'}
+        stroke-linejoin={props.minimal ? undefined : 'round'}
+        class={mergedClass()}
+      >
+        {renderChildren()}
+      </svg>
     )
-  })
-}
-
-export function createIcon (iconName, iconNode) {
-  return function MeteorIcon (props) {
-    const [local, rest] = splitProps(props, ['size', 'strokeWidth', 'color', 'class', 'minimal'])
-    const mergedClass = local.class ? 'i i-' + iconName + ' ' + local.class : 'i i-' + iconName
-
-    const minimalProps = { viewBox: '0 0 24 24', class: mergedClass, ...rest }
-    const fullProps = {
-      xmlns: 'http://www.w3.org/2000/svg',
-      width: local.size ?? 24,
-      height: local.size ?? 24,
-      viewBox: '0 0 24 24',
-      fill: 'none',
-      stroke: local.color ?? 'currentColor',
-      'stroke-width': local.strokeWidth ?? 2,
-      'stroke-linecap': 'round',
-      'stroke-linejoin': 'round',
-      class: mergedClass,
-      ...rest,
-    }
-
-    return <svg {...(local.minimal ? minimalProps : fullProps)}>{renderNodes(iconNode)}</svg>
   }
 }
 `
 }
 
 function buildCreateIconTypesSource() {
-  return `import type { Component, JSX } from 'solid-js'
-
-export type IconAttrs = Record<string, string | number | boolean>
-
-export interface IconNode {
-  tag: string
-  attrs: IconAttrs
-  children?: IconNode[]
-}
+  return `import type { Component } from 'solid-js'
+import type { JSX } from '@solidjs/web'
 
 export interface MeteorIconProps extends Omit<JSX.SvgSVGAttributes<SVGSVGElement>, 'color'> {
   size?: string | number
   strokeWidth?: string | number
   color?: string
+  minimal?: boolean
 }
 
 export type MeteorIconComponent = Component<MeteorIconProps>
 
-export declare function createIcon(iconName: string, iconNode: IconNode[]): MeteorIconComponent
+export declare function createIcon(
+  iconName: string,
+  renderChildren: () => JSX.Element,
+): MeteorIconComponent
 `
 }
 
-function buildIconModuleSource(iconName, nodes) {
-  const componentName = toPascalCase(iconName)
-  const iconNodeLiteral = jsLiteral(nodes)
+function buildIconModuleSource(iconName, nodes, componentName) {
+  const indent = nodes.length > 1
+    ? '\n    '
+    : '\n'
+  const markup = nodes.map(node => nodeToMarkup(node, { selfClosing: true })).join(indent)
+  const childrenBody = nodes.length > 1
+    ? `(\n  <>\n    ${markup}\n  </>\n)`
+    : markup
 
   return `import { createIcon } from '../create-icon.jsx'
 
-const iconNode = ${iconNodeLiteral}
-
-const ${componentName} = createIcon('${iconName}', iconNode)
+const ${componentName} = /*#__PURE__*/ createIcon('${iconName}', () => ${childrenBody})
 
 export default ${componentName}
 `
 }
 
-function buildIconTypesSource(iconName) {
-  const componentName = toPascalCase(iconName)
-
+function buildIconTypesSource(_iconName, componentName) {
   return `import type { MeteorIconComponent } from '../create-icon.jsx'
 
 declare const ${componentName}: MeteorIconComponent
@@ -102,39 +80,22 @@ export default ${componentName}
 `
 }
 
-async function generateSolidPackage() {
-  const icons = await readIconMap()
-  const iconNames = getSortedIconNames(icons)
-
-  await resetDir(SOLID_ICONS_DIR)
-  await fs.mkdir(SOLID_DIR, { recursive: true })
-
-  await fs.writeFile(new URL('./create-icon.jsx', SOLID_DIR), buildCreateIconSource(), 'utf8')
-  await fs.writeFile(new URL('./create-icon.d.ts', SOLID_DIR), buildCreateIconTypesSource(), 'utf8')
-
-  for (const iconName of iconNames) {
-    const nodes = icons[iconName].nodes || []
-    await fs.writeFile(
-      new URL(`./${iconName}.jsx`, SOLID_ICONS_DIR),
-      buildIconModuleSource(iconName, nodes),
-      'utf8',
-    )
-
-    await fs.writeFile(
-      new URL(`./${iconName}.d.ts`, SOLID_ICONS_DIR),
-      buildIconTypesSource(iconName),
-      'utf8',
-    )
-  }
-
-  const indexSource = buildNamedExportsIndex(iconNames, 'jsx')
-  await fs.writeFile(new URL('./index.jsx', SOLID_DIR), indexSource, 'utf8')
-  await fs.writeFile(new URL('./index.d.ts', SOLID_DIR), indexSource, 'utf8')
-
-  console.warn(`Solid package generated (${iconNames.length} icons)`)
+export async function generateSolidPackage(iconIr) {
+  await emitFrameworkPackage({
+    label: 'Solid',
+    srcDirUrl: SOLID_DIR,
+    ext: 'jsx',
+    iconIr,
+    createIconSource: buildCreateIconSource,
+    createIconTypesSource: buildCreateIconTypesSource,
+    buildIconSource: buildIconModuleSource,
+    buildIconTypesSource,
+  })
 }
 
-generateSolidPackage().catch((error) => {
-  console.error('Error generating Solid package:', error.message)
-  process.exit(1)
-})
+if (isDirectRun(import.meta.url)) {
+  generateSolidPackage().catch((error) => {
+    console.error('Error generating Solid package:', error.message)
+    process.exit(1)
+  })
+}

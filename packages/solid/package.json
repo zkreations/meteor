@@ -41,6 +41,7 @@
     "node": ">=18"
   },
   "peerDependencies": {
-    "solid-js": ">=1.8"
+    "solid-js": ">=2",
+    "@solidjs/web": ">=2"
   }
 }

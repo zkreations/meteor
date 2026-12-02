@@ -43,7 +43,7 @@
     "node": ">=18"
   },
   "peerDependencies": {
-    "svelte": ">=4"
+    "svelte": ">=5"
   },
   "svelte": "src/index.js"
 }

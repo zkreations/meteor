@@ -7,10 +7,10 @@ const ATTR_MAP = {
   'stroke-linecap': 'strokeLinecap',
   'stroke-linejoin': 'strokeLinejoin',
   'fill-rule': 'fillRule',
-  'clip-rule': 'clipRule'
+  'clip-rule': 'clipRule',
 }
 
-function normalizeAttrName (name) {
+function normalizeAttrName(name) {
   if (ATTR_MAP[name]) {
     return ATTR_MAP[name]
   }
@@ -22,26 +22,35 @@ function normalizeAttrName (name) {
   return name
 }
 
-function normalizeAttrs (attrs = {}) {
-  return Object.fromEntries(
-    Object.entries(attrs).map(([key, value]) => [normalizeAttrName(key), value])
-  )
-}
-
-function renderNodes (nodes) {
+function normalizeNodes(nodes) {
   return nodes.map((node, index) => {
-    const props = {
-      key: node.tag + '-' + index,
-      ...normalizeAttrs(node.attrs)
+    const attrs = {}
+    for (const [key, value] of Object.entries(node.attrs || {})) {
+      attrs[normalizeAttrName(key)] = value
     }
 
-    const children = node.children ? renderNodes(node.children) : []
-    return IconRuntime.createElement(node.tag, props, ...children)
+    return {
+      tag: node.tag,
+      props: { key: node.tag + '-' + index, ...attrs },
+      children: node.children ? normalizeNodes(node.children) : [],
+    }
   })
 }
 
-export function createIcon (iconName, iconNode) {
-  const component = IconRuntime.forwardRef(function MeteorIcon (props, ref) {
+function renderPreparedNodes(nodes) {
+  return nodes.map(node =>
+    IconRuntime.createElement(
+      node.tag,
+      node.props,
+      ...renderPreparedNodes(node.children),
+    ),
+  )
+}
+
+export function createIcon(iconName, iconNode) {
+  const preparedNodes = normalizeNodes(iconNode)
+
+  const component = IconRuntime.forwardRef(function MeteorIcon(props, ref) {
     const {
       size = 24,
       strokeWidth = 2,
@@ -62,9 +71,9 @@ export function createIcon (iconName, iconNode) {
           ref,
           viewBox: '0 0 24 24',
           className: mergedClassName,
-          ...rest
+          ...rest,
         },
-        ...renderNodes(iconNode)
+        ...renderPreparedNodes(preparedNodes),
       )
     }
 
@@ -82,9 +91,9 @@ export function createIcon (iconName, iconNode) {
         strokeLinecap: 'round',
         strokeLinejoin: 'round',
         className: mergedClassName,
-        ...rest
+        ...rest,
       },
-      ...renderNodes(iconNode)
+      ...renderPreparedNodes(preparedNodes),
     )
   })
 
