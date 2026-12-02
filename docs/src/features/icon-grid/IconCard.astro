@@ -1,19 +1,25 @@
 ---
-import type { AstroComponentFactory } from 'astro/runtime/server/index.js'
+import CatalogIcon from '@components/CatalogIcon.astro'
 import IconActions from '../icon-export/IconActions.astro'
 
 interface Props {
   name: string
-  IconComponent: AstroComponentFactory
 }
 
-const { name, IconComponent } = Astro.props
+const { name } = Astro.props
 ---
 
-<div data-open-icon-modal data-name={name} class="icon-card group" role="button" tabindex="0" aria-label={`Open modal for ${name} icon`}>
-  <div class="icon-preview icon-customize">
-    <IconComponent minimal />
-    <p class="icon-text">{name}</p>
-  </div>
+<article data-name={name} class="icon-card group">
+  <button
+    type="button"
+    data-open-icon-modal
+    class="icon-card-trigger"
+    aria-label={`Open modal for ${name} icon`}
+  >
+    <div class="icon-preview icon-customize">
+      <CatalogIcon name={name} minimal />
+      <p class="icon-text">{name}</p>
+    </div>
+  </button>
   <IconActions variant="compact" />
-</div>
+</article>

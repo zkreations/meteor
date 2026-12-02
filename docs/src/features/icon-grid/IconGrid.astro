@@ -1,31 +1,24 @@
 ---
-import * as MeteorIcons from '@meteor-icons/astro'
 import { getCollection } from 'astro:content'
-import { getIconList } from './iconList'
 import { capitalize } from '@shared/stringCase'
 import IconFilters from './IconFilters.astro'
 import IconCard from './IconCard.astro'
 import IconModal from '../icon-modal/IconModal.astro'
 
-const icons = getIconList(MeteorIcons)
 const entries = await getCollection('icons')
-
-const categoryMap = new Map(
-  entries.map((entry) => [
-    entry.data.name,
-    entry.data.categories ?? []
-  ])
-)
+const icons = entries
+  .map(entry => ({
+    name: entry.data.name,
+    categories: entry.data.categories ?? ['uncategorized'],
+  }))
+  .sort((a, b) => a.name.localeCompare(b.name))
 
 const groupedIcons = new Map<string, typeof icons>()
 
 icons.forEach((icon) => {
-  const categories = categoryMap.get(icon.name) ?? ['uncategorized']
-
-  categories.forEach((category) => {
+  icon.categories.forEach((category) => {
     if (!groupedIcons.has(category)) {
-      groupedIcons.set(category, []
-      )
+      groupedIcons.set(category, [])
     }
 
     groupedIcons.get(category)?.push(icon)
@@ -49,7 +42,7 @@ const sortedGroups = Array.from(groupedIcons.entries()).sort(([a], [b]) =>
         <div class="section-content">
 
           {items.map((icon) => (
-            <IconCard {...icon} />
+            <IconCard name={icon.name} />
           ))}
 
         </div>

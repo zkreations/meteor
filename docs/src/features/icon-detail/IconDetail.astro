@@ -1,10 +1,8 @@
 ---
-import * as MeteorIcons from '@meteor-icons/astro'
-
+import CatalogIcon from '@components/CatalogIcon.astro'
 import IconSkeleton from '../icon-skeleton/IconSkeleton.astro'
 import TabsFramework from '../framework-tabs/FrameworkTabs.astro'
 import IconApplications from './IconApplications.astro'
-import IconSettings from '../icon-settings/IconSettings.astro'
 import IconActions from '../icon-export/IconActions.astro'
 
 import { toPascalCase } from '@shared/stringCase'
@@ -28,7 +26,6 @@ const title = icon.title ?? icon.name
 const name = icon.name
 const componentName = toPascalCase(icon.name)
 const htmlCode = `<i data-i="${slug}"></i>`
-const IconComponent = MeteorIcons[componentName as keyof typeof MeteorIcons]
 ---
 
 <div class="wrapper py-10 md:py-18" data-icon-detail>
@@ -54,7 +51,7 @@ const IconComponent = MeteorIcons[componentName as keyof typeof MeteorIcons]
         <IconActions />
       </div>
       <IconSkeleton customClass="max-w-sm flex-shrink-0">
-        <IconComponent />
+        <CatalogIcon name={name} />
       </IconSkeleton>
     </div>
   </section>
