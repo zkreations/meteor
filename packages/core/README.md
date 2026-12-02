@@ -126,6 +126,7 @@ Use this helper class for consistent rendering when using inline SVG or sprite:
 | --- | --- |
 | `--i-stroke` | `2` |
 | `--i-size` | `24px` |
+| `--i-color` | `currentColor` |
 
 ## Package contents
 

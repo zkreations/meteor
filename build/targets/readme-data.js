@@ -93,12 +93,9 @@ function frameworkProps(classKey, restKey) {
   ]
 }
 
-// @type {Record<string, ReadmeConfig>}
 export const PACKAGE_README_CONFIGS = {
   core: {
     type: 'core',
-    packageName: 'meteor-icons',
-    installPkg: 'meteor-icons',
     about: 'A lightweight, source-first icon package that contains the base Meteor Icons assets and generated exports. Unlike the framework wrappers, this package gives you direct access to the raw SVGs, the canonical icon map, and an ESM tree-shakeable vanilla JS runtime — making it suitable for custom build pipelines, CDN usage, and non-framework environments.',
     features: [
       'Tree-shakeable ESM runtime (v5) with minimal SVG mode support',
@@ -209,6 +206,7 @@ createIcons({ icons })
           rows: [
             ['`--i-stroke`', '`2`'],
             ['`--i-size`', '`24px`'],
+            ['`--i-color`', '`currentColor`'],
           ],
         },
       },
@@ -221,9 +219,7 @@ createIcons({ icons })
   },
 
   react: {
-    packageName: '@meteor-icons/react',
     peerLabel: 'React',
-    installPkg: '@meteor-icons/react',
     usageSnippet: `\`\`\`jsx
 import { Code, Star } from '@meteor-icons/react'
 
@@ -264,9 +260,7 @@ export default function App() {
   },
 
   preact: {
-    packageName: '@meteor-icons/preact',
     peerLabel: 'Preact',
-    installPkg: '@meteor-icons/preact',
     usageSnippet: `\`\`\`jsx
 import { Code, Star } from '@meteor-icons/preact'
 
@@ -307,9 +301,7 @@ export default function App() {
   },
 
   vue: {
-    packageName: '@meteor-icons/vue',
     peerLabel: 'Vue',
-    installPkg: '@meteor-icons/vue',
     usageSnippet: `\`\`\`vue
 <script setup>
 import { Code, Star } from '@meteor-icons/vue'
@@ -345,9 +337,7 @@ import { Code } from '@meteor-icons/vue'
   },
 
   solid: {
-    packageName: '@meteor-icons/solid',
     peerLabel: 'SolidJS',
-    installPkg: '@meteor-icons/solid',
     installNote: 'Requires `solid-js >= 2` and `@solidjs/web >= 2`.',
     usageSnippet: `\`\`\`jsx
 import { Code, Star } from '@meteor-icons/solid'
@@ -382,9 +372,7 @@ export default function App() {
   },
 
   svelte: {
-    packageName: '@meteor-icons/svelte',
     peerLabel: 'Svelte',
-    installPkg: '@meteor-icons/svelte',
     installNote: 'Requires `svelte >= 5` (uses Svelte 5 `$props()` runes and `...rest` attribute forwarding).',
     usageSnippet: `\`\`\`svelte
 <script>
@@ -417,9 +405,7 @@ export default function App() {
   },
 
   astro: {
-    packageName: '@meteor-icons/astro',
     peerLabel: 'Astro',
-    installPkg: '@meteor-icons/astro',
     usageSnippet: `\`\`\`astro
 ---
 import { Code, Star } from '@meteor-icons/astro'
@@ -449,201 +435,4 @@ import { Code } from '@meteor-icons/astro'
 <Code size={48} color='red' strokeWidth={1} class='icon-large' aria-label='code icon' />
 \`\`\``,
   },
-}
-
-function buildTable(headers, rows) {
-  const header = `| ${headers.join(' | ')} |`
-  const divider = `| ${headers.map(() => '---').join(' | ')} |`
-  const body = rows.map(row => `| ${row.join(' | ')} |`).join('\n')
-  return `${header}\n${divider}\n${body}`
-}
-
-function buildPropsTable(props) {
-  return buildTable(
-    [
-      'Prop',
-      'Type',
-      'Default',
-      'Description',
-    ],
-    props.map(p => [
-      p.name,
-      p.type,
-      p.default,
-      p.description,
-    ]),
-  )
-}
-
-function buildBadges(installPkg) {
-  const npm = `https://www.npmjs.com/package/${installPkg}`
-  const gh = 'https://github.com/zkreations/meteor/blob/main/LICENSE'
-  return `<p align="center">
-  <a href="${gh}"><img src="https://img.shields.io/badge/license-MIT-teal" alt="License"></a>
-  <a href="${npm}"><img src="https://img.shields.io/npm/v/${installPkg}" alt="Version"></a>
-  <a href="${npm}"><img src="https://img.shields.io/npm/dt/${installPkg}" alt="Total Downloads"></a>
-  <a href="${npm}"><img src="https://img.shields.io/github/release-date/zkreations/meteor" alt="Last Release"></a>
-</p>`
-}
-
-function buildSharedFooter() {
-  return `## Contributing
-
-All icons are created by [Daniel Abel](https://twitter.com/danieI_abel), but contributions are welcome.
-
-### Guidelines
-
-- Ensure visual consistency across icons
-- Keep SVG code clean and optimized
-- Provide clear references when requesting new icons
-- Contributions must be original work
-
-## Support
-
-For more information, see [CONTRIBUTING.md](https://github.com/zkreations/meteor/blob/main/CONTRIBUTING.md). You can also support the project by [buying a coffee](https://ko-fi.com/zkreations).
-
-## License
-
-Meteor Icons is licensed under the MIT License.`
-}
-
-function buildHeader(installPkg, packageName) {
-  return `![cover](https://raw.githubusercontent.com/zkreations/meteor/main/packages/${packageName}/assets/cover.png)
-
-${buildBadges(installPkg)}
-
-<p align="center">
-  <a href="https://meteoricons.com/"><strong>Browse at meteoricons.com →</strong></a>
-</p>`
-}
-
-function buildSection({ title, description, snippet, table }) {
-  const parts = [`### ${title}`, '', description]
-  if (snippet)
-    parts.push('', snippet)
-  if (table)
-    parts.push('', buildTable(table.headers, table.rows))
-  return parts.join('\n')
-}
-
-function buildCoreReadme({ installPkg, about, features, contents, usageSections, bestPractices, packageName }) {
-  return `${buildHeader(installPkg, packageName)}
-
-## About
-
-${about}
-
-## Features
-
-${features.map(f => `- ${f}`).join('\n')}
-
-## Installation
-
-\`\`\`sh
-npm install ${installPkg}
-\`\`\`
-
-## Usage
-
-${usageSections.map(buildSection).join('\n\n')}
-
-## Package contents
-
-${buildTable(['Path', 'Description'], contents.map(c => [c.path, c.description]))}
-
-## Best Practices
-
-${bestPractices.map(p => `- ${p}`).join('\n')}
-
-${buildSharedFooter()}
-`
-}
-
-function buildFrameworkReadme({ peerLabel, installPkg, installNote, usageSnippet, subpathSnippet, minimalSnippet, props, exampleSnippet, packageName }) {
-  const installationBlock = installNote
-    ? `\`\`\`sh
-npm install ${installPkg}
-\`\`\`
-
-${installNote}`
-    : `\`\`\`sh
-npm install ${installPkg}
-\`\`\``
-
-  return `${buildHeader(installPkg, packageName)}
-
-## About
-
-A lightweight, tree-shakeable icon library for ${peerLabel} applications based on Meteor Icons.
-
-## Features
-
-- Tree-shakeable: import only what you use
-- Designed for ${peerLabel}
-- Fully customizable through props
-- Inline SVG rendering
-- Optional minimal SVG attributes mode
-- Optimized for performance
-
-## Installation
-
-${installationBlock}
-
-## Usage
-
-Use named imports for a compact developer experience.
-
-${usageSnippet}
-
-You can also import by subpath if you prefer explicit per-file imports.
-
-${subpathSnippet}
-
-Both styles are tree-shakeable in modern production bundlers.
-
-## Props
-
-All icons share the same props:
-
-${buildPropsTable(props)}
-
-### Minimal mode
-
-Use the \`minimal\` prop to keep only essential attributes in the generated SVG root (\`class\` and \`viewBox\`).
-
-${minimalSnippet}
-
-If you use minimal mode, you should add the following CSS to your styles for proper icon rendering:
-
-\`\`\`css
-.i {
-  stroke-width: var(--i-stroke, 2);
-  width: var(--i-size, 24px);
-  height: var(--i-size, 24px);
-  stroke: var(--i-color, currentColor);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  fill: none;
-}
-\`\`\`
-
-### Example
-
-${exampleSnippet}
-
-## Best Practices
-
-- Import only the icons you need
-- Use currentColor to inherit color from parent elements
-- Prefer CSS classes over inline styles for consistency
-
-${buildSharedFooter()}
-`
-}
-
-export function buildReadme(config) {
-  if (config.type === 'core')
-    return buildCoreReadme(config)
-
-  return buildFrameworkReadme(config)
 }

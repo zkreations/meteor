@@ -1,23 +1,20 @@
 import process from 'node:process'
-import { generateAstroPackage } from './generate-astro.js'
-import { generateCorePackage } from './generate-core.js'
-import { generatePackageManifests } from './generate-packages.js'
-import { generatePreactPackage } from './generate-preact.js'
-import { generateReactPackage } from './generate-react.js'
-import { generateReadmes } from './generate-readme.js'
-import { generateSolidPackage } from './generate-solid.js'
-import { generateSveltePackage } from './generate-svelte.js'
-import { generateIconsFiles } from './generate-svg.js'
-import { generateVuePackage } from './generate-vue.js'
+import { logInfo } from './pipeline/fs-utils.js'
+import { resolveIconIr } from './pipeline/icons-ir.js'
+import { syncIcons } from './pipeline/icons-sync.js'
+import { generateCorePackage } from './targets/core/index.js'
+import { FRAMEWORK_GENERATORS } from './targets/frameworks/index.js'
+import { generatePackageManifests } from './targets/packages.js'
+import { generateReadmes } from './targets/readme.js'
 
-const FRAMEWORK_GENERATORS = {
-  react: generateReactPackage,
-  preact: generatePreactPackage,
-  vue: generateVuePackage,
-  solid: generateSolidPackage,
-  svelte: generateSveltePackage,
-  astro: generateAstroPackage,
-}
+const VALID_TARGETS = new Set([
+  'svg',
+  'core',
+  'frameworks',
+  'packages',
+  'readme',
+  ...Object.keys(FRAMEWORK_GENERATORS),
+])
 
 function parseArgs(argv) {
   const checkOnly = argv.includes('--check')
@@ -26,6 +23,14 @@ function parseArgs(argv) {
     ? new Set(onlyArg.slice('--only='.length).split(',').map(s => s.trim()).filter(Boolean))
     : null
 
+  if (only) {
+    for (const target of only) {
+      if (!VALID_TARGETS.has(target)) {
+        throw new Error(`Unknown build target "${target}". Valid targets: ${[...VALID_TARGETS].join(', ')}`)
+      }
+    }
+  }
+
   return { checkOnly, only }
 }
 
@@ -33,11 +38,22 @@ async function runBuild() {
   const start = performance.now()
   const { checkOnly, only } = parseArgs(process.argv.slice(2))
 
-  const iconIr = await generateIconsFiles({ checkOnly })
+  const needsSync = !only || only.has('svg')
+  const needsCore = !only || only.has('core')
+  const needsFrameworks = !only || only.has('frameworks') || Object.keys(FRAMEWORK_GENERATORS).some(k => only.has(k))
+  const needsIr = needsCore || needsFrameworks
+
+  let iconIr = null
+  if (needsSync) {
+    iconIr = await syncIcons({ checkOnly })
+  }
+  else if (needsIr) {
+    iconIr = await resolveIconIr(null, { includeSvg: needsCore })
+  }
 
   const tasks = []
 
-  if (!only || only.has('core')) {
+  if (needsCore) {
     tasks.push(generateCorePackage(iconIr))
   }
 
@@ -58,7 +74,10 @@ async function runBuild() {
   await Promise.all(tasks)
 
   const elapsedMs = Math.round(performance.now() - start)
-  console.warn(`Build completed in ${elapsedMs}ms (${iconIr.iconNames.length} icons)`)
+  const suffix = iconIr
+    ? ` (${iconIr.iconNames.length} icons)`
+    : ''
+  logInfo(`Build completed in ${elapsedMs}ms${suffix}`)
 }
 
 runBuild().catch((error) => {
