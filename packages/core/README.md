@@ -58,13 +58,7 @@ Load the browser bundle from a CDN and call `createIcons()` to replace all `data
 
 ### Vanilla JS (ESM)
 
-Import all icons at once, or only the ones you need (recommended to reduce bundle size).
-
-```js
-import { createIcons, icons } from 'meteor-icons'
-
-createIcons({ icons })
-```
+Pass `icons` explicitly so unused icons are tree-shaken cleanly:
 
 ```js
 import { Code, createIcons, Star } from 'meteor-icons'
@@ -72,6 +66,12 @@ import { Code, createIcons, Star } from 'meteor-icons'
 createIcons({
   icons: { Star, Code }
 })
+```
+
+```js
+import { createIcons, icons } from 'meteor-icons'
+
+createIcons({ icons })
 ```
 
 ### Inline SVG

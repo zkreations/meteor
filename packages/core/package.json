@@ -23,12 +23,15 @@
   "sideEffects": false,
   "exports": {
     ".": {
+      "types": "./src/esm/index.d.ts",
       "default": "./src/esm/index.js"
     },
     "./icons": {
+      "types": "./src/esm/icons.d.ts",
       "default": "./src/esm/icons.js"
     },
     "./icons/*": {
+      "types": "./src/esm/icons/*.d.ts",
       "default": "./src/esm/icons/*.js"
     },
     "./browser": {
@@ -38,7 +41,7 @@
   },
   "main": "src/esm/index.js",
   "module": "src/esm/index.js",
-  "types": "",
+  "types": "src/esm/index.d.ts",
   "files": [
     "exports",
     "icons",
@@ -46,6 +49,5 @@
   ],
   "engines": {
     "node": ">=18"
-  },
-  "peerDependencies": {}
+  }
 }

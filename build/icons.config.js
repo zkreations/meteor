@@ -58,7 +58,6 @@ export default {
       engines: {
         node: '>=18',
       },
-      peerDependencies: {},
     },
 
     entries: {
@@ -66,12 +65,15 @@ export default {
         name: 'meteor-icons',
         exports: {
           '.': {
+            types: './src/esm/index.d.ts',
             default: './src/esm/index.js',
           },
           './icons': {
+            types: './src/esm/icons.d.ts',
             default: './src/esm/icons.js',
           },
           './icons/*': {
+            types: './src/esm/icons/*.d.ts',
             default: './src/esm/icons/*.js',
           },
           './browser': {
@@ -81,6 +83,7 @@ export default {
         },
         main: 'src/esm/index.js',
         module: 'src/esm/index.js',
+        types: 'src/esm/index.d.ts',
         files: [
           'exports',
           'icons',
@@ -133,7 +136,13 @@ export default {
         name: '@meteor-icons/solid',
         ext: 'jsx',
         peer: 'solid-js',
-        peerVersion: '>=1.8',
+        peerVersion: '>=2',
+        overrides: {
+          peerDependencies: {
+            'solid-js': '>=2',
+            '@solidjs/web': '>=2',
+          },
+        },
       }),
 
       svelte: makeFrameworkEntry({
@@ -141,7 +150,7 @@ export default {
         ext: 'svelte',
         indexExt: 'js',
         peer: 'svelte',
-        peerVersion: '>=4',
+        peerVersion: '>=5',
         extraConditions: {
           svelte: './src/index.js',
         },

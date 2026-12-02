@@ -1,24 +1,96 @@
 const PROP = {
-  size: { name: '`size`', type: '*string \\| number*', default: '24', description: 'Sets width and height' },
-  color: { name: '`color`', type: '*string*', default: 'currentColor', description: 'Defines the stroke color' },
-  strokeWidth: { name: '`strokeWidth`', type: '*string \\| number*', default: '2', description: 'Controls stroke thickness' },
-  minimal: { name: '`minimal`', type: '*boolean*', default: 'false', description: 'Renders only essential SVG attributes (class and viewBox)' },
-  className: { name: '`className`', type: '*string*', default: '-', description: 'Additional CSS classes' },
-  class: { name: '`class`', type: '*string*', default: '-', description: 'Additional CSS classes' },
-  classEmpty: { name: '`class`', type: '*string*', default: '\'\'', description: 'Additional CSS classes' },
+  size: {
+    name: '`size`',
+    type: '*string \\| number*',
+    default: '24',
+    description: 'Sets width and height',
+  },
+  color: {
+    name: '`color`',
+    type: '*string*',
+    default: 'currentColor',
+    description: 'Defines the stroke color',
+  },
+  strokeWidth: {
+    name: '`strokeWidth`',
+    type: '*string \\| number*',
+    default: '2',
+    description: 'Controls stroke thickness',
+  },
+  minimal: {
+    name: '`minimal`',
+    type: '*boolean*',
+    default: 'false',
+    description: 'Renders only essential SVG attributes (class and viewBox)',
+  },
+  className: {
+    name: '`className`',
+    type: '*string*',
+    default: '-',
+    description: 'Additional CSS classes',
+  },
+  class: {
+    name: '`class`',
+    type: '*string*',
+    default: '-',
+    description: 'Additional CSS classes',
+  },
+  classEmpty: {
+    name: '`class`',
+    type: '*string*',
+    default: '\'\'',
+    description: 'Additional CSS classes',
+  },
 }
 
 const REST = {
-  react: { name: '`...rest`', type: '*React.SVGProps\\<SVGSVGElement\\>*', default: '-', description: 'Any valid SVG attribute' },
-  preact: { name: '`...rest`', type: '*JSX.SVGAttributes\\<SVGSVGElement\\>*', default: '-', description: 'Any valid SVG attribute' },
-  vue: { name: '`...attrs`', type: '*HTML/SVG attrs*', default: '-', description: 'Forwarded to the root SVG' },
-  solid: { name: '`...rest`', type: '*SVG attrs*', default: '-', description: 'Any valid SVG attribute' },
-  svelte: { name: '`...$$restProps`', type: '*SVG attrs*', default: '-', description: 'Any valid SVG attribute' },
-  astro: { name: '`...rest`', type: '*SVG attrs*', default: '-', description: 'Any valid SVG attribute' },
+  react: {
+    name: '`...rest`',
+    type: '*React.SVGProps\\<SVGSVGElement\\>*',
+    default: '-',
+    description: 'Any valid SVG attribute',
+  },
+  preact: {
+    name: '`...rest`',
+    type: '*JSX.SVGAttributes\\<SVGSVGElement\\>*',
+    default: '-',
+    description: 'Any valid SVG attribute',
+  },
+  vue: {
+    name: '`...attrs`',
+    type: '*HTML/SVG attrs*',
+    default: '-',
+    description: 'Forwarded to the root SVG',
+  },
+  solid: {
+    name: '`...rest`',
+    type: '*SVG attrs*',
+    default: '-',
+    description: 'Any valid SVG attribute',
+  },
+  svelte: {
+    name: '`...$$restProps`',
+    type: '*SVG attrs*',
+    default: '-',
+    description: 'Any valid SVG attribute',
+  },
+  astro: {
+    name: '`...rest`',
+    type: '*SVG attrs*',
+    default: '-',
+    description: 'Any valid SVG attribute',
+  },
 }
 
 function frameworkProps(classKey, restKey) {
-  return [PROP.size, PROP.color, PROP.strokeWidth, PROP.minimal, PROP[classKey], REST[restKey]]
+  return [
+    PROP.size,
+    PROP.color,
+    PROP.strokeWidth,
+    PROP.minimal,
+    PROP[classKey],
+    REST[restKey],
+  ]
 }
 
 // @type {Record<string, ReadmeConfig>}
@@ -69,19 +141,19 @@ export const PACKAGE_README_CONFIGS = {
       },
       {
         title: 'Vanilla JS (ESM)',
-        description: 'Import all icons at once, or only the ones you need (recommended to reduce bundle size).',
+        description: 'Pass `icons` explicitly so unused icons are tree-shaken cleanly:',
         snippet: `\`\`\`js
-import { createIcons, icons } from 'meteor-icons'
-
-createIcons({ icons })
-\`\`\`
-
-\`\`\`js
 import { Code, createIcons, Star } from 'meteor-icons'
 
 createIcons({
   icons: { Star, Code }
 })
+\`\`\`
+
+\`\`\`js
+import { createIcons, icons } from 'meteor-icons'
+
+createIcons({ icons })
 \`\`\``,
       },
       {
@@ -383,8 +455,18 @@ function buildTable(headers, rows) {
 
 function buildPropsTable(props) {
   return buildTable(
-    ['Prop', 'Type', 'Default', 'Description'],
-    props.map(p => [p.name, p.type, p.default, p.description]),
+    [
+      'Prop',
+      'Type',
+      'Default',
+      'Description',
+    ],
+    props.map(p => [
+      p.name,
+      p.type,
+      p.default,
+      p.description,
+    ]),
   )
 }
 
