@@ -29,6 +29,7 @@
     "build:packages": "node ./build/generate-packages.js",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:icons": "vitest run test/icons --environment node",
     "test:core": "vitest run test/core --environment jsdom",
     "test:react": "vitest run test/react --environment jsdom",
     "test:preact": "vitest run test/preact --environment jsdom",
