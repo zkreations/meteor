@@ -1,12 +1,47 @@
 import fs from 'node:fs/promises'
+import path from 'node:path'
+import process from 'node:process'
+import { fileURLToPath } from 'node:url'
 
 const DEFAULT_ICONS_JSON = new URL('../../packages/core/exports/icons.json', import.meta.url)
+
+const JSX_ATTR_MAP = {
+  'class': 'className',
+  'stroke-width': 'strokeWidth',
+  'stroke-linecap': 'strokeLinecap',
+  'stroke-linejoin': 'strokeLinejoin',
+  'fill-rule': 'fillRule',
+  'clip-rule': 'clipRule',
+}
+
+export function isDirectRun(importMetaUrl, argv = process.argv) {
+  if (!argv[1]) {
+    return false
+  }
+  return path.resolve(argv[1]) === path.resolve(fileURLToPath(importMetaUrl))
+}
 
 export function toPascalCase(value) {
   return value
     .split('-')
     .map(part => part.charAt(0).toUpperCase() + part.slice(1))
     .join('')
+}
+
+export async function mapConcurrent(items, limit, worker) {
+  const results = Array.from({ length: items.length })
+  let cursor = 0
+
+  async function runWorker() {
+    while (cursor < items.length) {
+      const idx = cursor++
+      results[idx] = await worker(items[idx], idx)
+    }
+  }
+
+  const workerCount = Math.min(limit, items.length)
+  await Promise.all(Array.from({ length: workerCount }, runWorker))
+  return results
 }
 
 export async function resetDir(dirUrl) {
@@ -22,6 +57,23 @@ export async function readIconMap(iconsJsonUrl = DEFAULT_ICONS_JSON) {
 
 export function getSortedIconNames(icons) {
   return Object.keys(icons).sort((a, b) => a.localeCompare(b))
+}
+
+export function createIconIrFromMap(iconMap) {
+  const iconNames = getSortedIconNames(iconMap)
+  return {
+    iconMap,
+    iconNames,
+    processed: iconNames.map((iconName) => {
+      const nodes = iconMap[iconName]?.nodes || []
+      return {
+        iconName,
+        pascalName: toPascalCase(iconName),
+        nodes,
+        innerContent: nodes.map(node => nodeToMarkup(node, { selfClosing: true })).join(''),
+      }
+    }),
+  }
 }
 
 export function jsLiteral(value) {
@@ -54,19 +106,54 @@ export function escapeXmlAttr(value) {
     .replaceAll('"', '&quot;')
 }
 
-export function nodeToMarkup(node) {
+export function nodeToMarkup(node, options = {}) {
+  const { selfClosing = false } = options
   const attrs = Object.entries(node.attrs || {})
     .map(([key, value]) => `${key}="${escapeXmlAttr(value)}"`)
     .join(' ')
 
-  const openTag = attrs.length ? `<${node.tag} ${attrs}>` : `<${node.tag}>`
+  const openTag = attrs.length
+    ? `<${node.tag} ${attrs}`
+    : `<${node.tag}`
 
   if (!node.children || node.children.length === 0) {
-    return `${openTag}</${node.tag}>`
+    return selfClosing
+      ? `${openTag}/>`
+      : `${openTag}></${node.tag}>`
   }
 
-  const children = node.children.map(nodeToMarkup).join('')
-  return `${openTag}${children}</${node.tag}>`
+  const children = node.children.map(child => nodeToMarkup(child, options)).join('')
+  return `${openTag}>${children}</${node.tag}>`
+}
+
+export function normalizeJsxAttrName(name) {
+  if (JSX_ATTR_MAP[name]) {
+    return JSX_ATTR_MAP[name]
+  }
+  if (name.includes('-')) {
+    return name.replace(/-([a-z])/g, (_, ch) => ch.toUpperCase())
+  }
+  return name
+}
+
+export function normalizeJsxNodes(nodes) {
+  return nodes.map((node) => {
+    const attrs = Object.fromEntries(
+      Object.entries(node.attrs || {}).map(([key, value]) => [
+        normalizeJsxAttrName(key),
+        value,
+      ]),
+    )
+    return {
+      tag: node.tag,
+      attrs,
+      ...(node.children?.length
+        ? {
+            children: normalizeJsxNodes(node.children),
+          }
+        : {}),
+    }
+  })
 }
 
 export function buildNamedExportsIndex(iconNames, extension) {

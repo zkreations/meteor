@@ -3,11 +3,12 @@ import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { buildReadme, PACKAGE_README_CONFIGS } from './core/create-readme.js'
+import { isDirectRun } from './core/framework-utils.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const PACKAGES_DIR = path.resolve(__dirname, '../packages')
 
-async function generateReadmes() {
+export async function generateReadmes() {
   const entries = Object.entries(PACKAGE_README_CONFIGS)
 
   await Promise.all(
@@ -22,7 +23,9 @@ async function generateReadmes() {
   console.warn(`Done — ${entries.length} READMEs generated.`)
 }
 
-generateReadmes().catch((error) => {
-  console.error('Error generating READMEs:', error.message)
-  process.exit(1)
-})
+if (isDirectRun(import.meta.url)) {
+  generateReadmes().catch((error) => {
+    console.error('Error generating READMEs:', error.message)
+    process.exit(1)
+  })
+}

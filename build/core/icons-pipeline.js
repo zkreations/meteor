@@ -1,51 +1,76 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import * as cheerio from 'cheerio'
 import { optimize } from 'svgo'
 
+import { mapConcurrent, nodeToMarkup, toPascalCase } from './framework-utils.js'
 import { readIconFiles } from './icon-file-utils.js'
 
-function serializeNode(el) {
+function serializeXastNode(el) {
   return {
-    tag: el.tagName,
+    tag: el.name,
     attrs: Object.fromEntries(
-      Object.entries(el.attribs || {}).map(([k, v]) => {
+      Object.entries(el.attributes || {}).map(([k, v]) => {
         const num = Number(v)
-        return [k, Number.isNaN(num) ? v : num]
+        return [
+          k,
+          Number.isNaN(num)
+            ? v
+            : num,
+        ]
       }),
     ),
     ...(el.children?.length
-      ? { children: el.children.filter(c => c.type === 'tag').map(serializeNode) }
+      ? {
+          children: el.children
+            .filter(child => child.type === 'element')
+            .map(serializeXastNode),
+        }
       : {}),
   }
 }
 
-function extractNodes($svg) {
-  return $svg.children()
-    .toArray()
-    .filter(el => el.type === 'tag')
-    .map(serializeNode)
-}
-
 export function normalizeSvgContent(rawSvg, iconName, options) {
   const { svgoConfig, defaultSvgAttributes } = options
-  const optimizedSvg = optimize(rawSvg, svgoConfig)
+  let extractedChildren = []
 
-  const $ = cheerio.load(optimizedSvg.data, { xmlMode: true })
-  const originalContent = $('svg').contents().toString()
+  const plugins = [
+    ...(svgoConfig.plugins || []),
+    {
+      name: 'meteor-normalize-root',
+      fn: () => ({
+        element: {
+          enter(node, parentNode) {
+            if (parentNode.type === 'root' && node.name === 'svg') {
+              node.attributes = Object.fromEntries(
+                Object.entries(defaultSvgAttributes).map(([attr, value]) => [
+                  attr,
+                  attr === 'class'
+                    ? `i i-${iconName}`
+                    : value,
+                ]),
+              )
+              extractedChildren = node.children || []
+            }
+          },
+        },
+      }),
+    },
+  ]
 
-  const $newSvg = cheerio.load('<svg></svg>', { xmlMode: true })('svg')
+  const optimizedSvg = optimize(rawSvg, {
+    ...svgoConfig,
+    plugins,
+  })
 
-  for (const [attr, value] of Object.entries(defaultSvgAttributes)) {
-    $newSvg.attr(attr, attr === 'class' ? `i i-${iconName}` : value)
-  }
-
-  $newSvg.append(originalContent)
+  const finalSvg = optimizedSvg.data.trimEnd()
+  const nodes = extractedChildren
+    .filter(child => child.type === 'element')
+    .map(serializeXastNode)
 
   return {
-    finalSvg: $newSvg.toString(),
-    nodes: extractNodes($newSvg),
-    innerContent: $newSvg.children().toString(),
+    finalSvg,
+    nodes,
+    innerContent: nodes.map(node => nodeToMarkup(node, { selfClosing: true })).join(''),
   }
 }
 
@@ -65,25 +90,29 @@ export async function processIconFile(filePath, options = {}) {
     defaultSvgAttributes,
   })
 
-  if (writeNormalized && finalSvg !== rawSvg) {
+  const changed = finalSvg !== rawSvg
+  if (writeNormalized && changed) {
     await fs.writeFile(filePath, finalSvg, 'utf8')
   }
 
   return {
     iconName,
+    pascalName: toPascalCase(iconName),
     filePath,
     nodes,
     finalSvg,
     innerContent,
+    changed,
   }
 }
 
 export async function processAllIcons(options) {
   const {
     iconsDir,
+    concurrency = 32,
     ...rest
   } = options
 
   const files = await readIconFiles(iconsDir)
-  return Promise.all(files.map(filePath => processIconFile(filePath, rest)))
+  return mapConcurrent(files, concurrency, filePath => processIconFile(filePath, rest))
 }
