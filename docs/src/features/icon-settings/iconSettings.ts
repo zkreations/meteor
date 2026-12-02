@@ -3,6 +3,7 @@ import { applyIconCustomizeVars } from '@shared/dom/iconCustomizeVars'
 import { ICON_SETTINGS_CHANGE } from '@shared/events/iconSettingsChange'
 import { clamp, safeParseInt } from '@shared/number'
 import { SIZE_MAX, SIZE_MIN, sizeToSlider, sliderToSize } from './iconSizeScale'
+import { DEFAULT_ICON_SETTINGS, setIconSettings } from './settingsStore'
 
 // Initializes the icon settings panel functionality within a given root element.
 // @param root - The root element containing the settings panel controls
@@ -16,8 +17,7 @@ export function initIconSettings(root: HTMLElement) {
   const sizePresetButtons = root.querySelectorAll<HTMLButtonElement>('[data-size-preset]')
   const btnReset = root.querySelector('[data-reset-settings]')
 
-  const DEFAULTS: IconCustomizeConfig = { color: 'currentColor', stroke: '2', size: '24' }
-  let currentConfig: IconCustomizeConfig = { ...DEFAULTS }
+  let currentConfig: IconCustomizeConfig = { ...DEFAULT_ICON_SETTINGS }
 
   const updateSliderProgress = (input: HTMLInputElement | null) => {
     if (!input)
@@ -79,6 +79,7 @@ export function initIconSettings(root: HTMLElement) {
 
     syncSizeInput()
     syncSizePresetState()
+    setIconSettings(currentConfig)
     applyIconCustomizeVars(root, currentConfig)
     notifySettingsChange()
   }
@@ -99,7 +100,7 @@ export function initIconSettings(root: HTMLElement) {
   }
 
   const reset = () => {
-    currentConfig = { ...DEFAULTS }
+    currentConfig = { ...DEFAULT_ICON_SETTINGS }
 
     if (colorInput)
       colorInput.value = ''

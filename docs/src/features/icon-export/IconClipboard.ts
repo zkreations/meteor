@@ -1,21 +1,8 @@
+import type { IconCustomizeConfig } from '@shared/dom/iconCustomizeVars'
 import { downloadBlob } from '@shared/svg/download'
 import { cloneSvg, svgToPng } from '@shared/svg/svg'
 import { showToast } from '@shared/ui/toast'
-
-// Get the current icon configuration from the UI controls
-// @param root - The root element to query for controls (defaults to document.body)
-function getActiveConfig(root: HTMLElement = document.body) {
-  const sizeInput = root.querySelector<HTMLInputElement>('[data-setting-size]')
-  const size = sizeInput?.dataset.sizeActual || '24'
-  const stroke = root.querySelector<HTMLInputElement>('[data-setting-stroke]')?.value || '2'
-  const colorInput = root.querySelector<HTMLInputElement>('[data-setting-color]')
-
-  return {
-    size,
-    stroke,
-    color: colorInput?.dataset.colorActual || 'currentColor',
-  }
-}
+import { getIconSettings } from '../icon-settings/settingsStore'
 
 // Remove all attributes from an element
 // @param element - The element to clear attributes from
@@ -31,7 +18,7 @@ function clearAttributes(element: Element): void {
 function getProcessedSvgString(
   svg: SVGElement,
   name: string,
-  config: ReturnType<typeof getActiveConfig>,
+  config: IconCustomizeConfig,
 ): string {
   const clone = cloneSvg(svg)
 
@@ -85,7 +72,7 @@ export async function copyIconMinimalSvg(svg: SVGElement, name: string) {
 // Copy Full SVG string to clipboard
 // @param svg SVG element to copy
 export async function copyIconSvg(svg: SVGElement, name: string) {
-  const config = getActiveConfig()
+  const config = getIconSettings()
   const svgStr = getProcessedSvgString(svg, name, config)
 
   try {
@@ -101,7 +88,7 @@ export async function copyIconSvg(svg: SVGElement, name: string) {
 // @param svg SVG element to download
 // @param name Base name for the downloaded file (without extension)
 export function downloadIconSvg(svg: SVGElement, name: string) {
-  const config = getActiveConfig()
+  const config = getIconSettings()
   const svgStr = getProcessedSvgString(svg, name, config)
   downloadBlob(svgStr, `${name}.svg`, 'image/svg+xml')
   showToast('SVG downloaded!')
@@ -112,7 +99,7 @@ export function downloadIconSvg(svg: SVGElement, name: string) {
 // @param name Base name for the downloaded file (without extension)
 // @param fallbackSize Size to use if the config size is invalid
 export async function downloadIconPng(svg: SVGElement, name: string, fallbackSize: number) {
-  const config = getActiveConfig()
+  const config = getIconSettings()
   const svgStr = getProcessedSvgString(svg, name, config)
   const size = Number.parseInt(config.size, 10) || fallbackSize
 

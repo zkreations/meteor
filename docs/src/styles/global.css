@@ -187,11 +187,15 @@ body {
 
   .icon-card {
     contain: layout style paint;
-    @apply flex flex-col items-center justify-center gap-2 rounded-lg border border-outline text-center aspect-square transition hover:border-brand-active cursor-pointer relative;
+    @apply flex flex-col items-center justify-center gap-2 rounded-lg border border-outline text-center aspect-square transition hover:border-brand-active focus-within:border-brand-active relative;
+  }
+
+  .icon-card-trigger {
+    @apply flex flex-col items-center justify-center w-full h-full rounded-lg cursor-pointer focus-visible:outline-2 focus-visible:outline-brand-active;
   }
 
   .icon-preview {
-    @apply flex flex-col gap-2 items-center justify-center sm:group-hover:-translate-y-4 transition text-on-surface;
+    @apply flex flex-col gap-2 items-center justify-center sm:group-hover:-translate-y-4 sm:group-focus-within:-translate-y-4 transition text-on-surface;
   }
 
   .icon-text {
@@ -199,7 +203,7 @@ body {
   }
 
   .icon-actions {
-    @apply inset-0.75 sm:flex hidden gap-0.75 group-hover:opacity-100 opacity-0 transition group-hover:translate-y-0 translate-y-4 absolute group-hover:pointer-events-auto pointer-events-none top-auto;
+    @apply inset-0.75 sm:flex hidden gap-0.75 group-hover:opacity-100 group-focus-within:opacity-100 opacity-0 transition group-hover:translate-y-0 group-focus-within:translate-y-0 translate-y-4 absolute group-hover:pointer-events-auto group-focus-within:pointer-events-auto pointer-events-none top-auto;
   }
 
   .icon-action {

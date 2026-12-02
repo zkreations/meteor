@@ -53,12 +53,12 @@ export function initThemeToggle(button: HTMLElement): void {
   updateButton(isDark)
 
   button.addEventListener('click', () => {
-    const nowDark = document.documentElement.classList.toggle(DARK_CLASS)
-    document.documentElement.classList.toggle(DARK_CLASS, !nowDark)
-    const theme: Theme = nowDark ? 'dark' : 'light'
-    applyThemeWithoutTransitions(theme)
-    saveTheme(theme)
-    updateButton(nowDark)
+    const nextTheme: Theme = document.documentElement.classList.contains(DARK_CLASS)
+      ? 'light'
+      : 'dark'
+    applyThemeWithoutTransitions(nextTheme)
+    saveTheme(nextTheme)
+    updateButton(nextTheme === 'dark')
   })
 
   window.addEventListener('storage', (e) => {

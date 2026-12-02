@@ -86,19 +86,10 @@ export function initIconModal(root: HTMLElement) {
 
   root.addEventListener('click', (e) => {
     const t = e.target as HTMLElement
-    const card = t.closest<HTMLElement>('[data-open-icon-modal][data-name]')
-    if (card && !t.closest('button') && !t.closest('a'))
+    const trigger = t.closest<HTMLElement>('[data-open-icon-modal]')
+    const card = trigger?.closest<HTMLElement>('[data-name]')
+    if (card)
       open(card)
-  })
-
-  root.addEventListener('keydown', (e) => {
-    if (!(e.target instanceof HTMLElement))
-      return
-    const card = e.target.closest<HTMLElement>('[data-open-icon-modal][data-name]')
-    if (card && (e.key === 'Enter' || e.key === ' ')) {
-      e.preventDefault()
-      open(card)
-    }
   })
 
   modal.querySelector('[data-modal-backdrop]')?.addEventListener('click', close)

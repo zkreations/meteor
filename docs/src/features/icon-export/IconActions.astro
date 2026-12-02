@@ -11,16 +11,16 @@ const { variant = 'full' } = Astro.props
 
 {variant === 'compact' ? (
   <div class="icon-actions">
-    <button type="button" data-action-copy-minimal class="btn icon-action square" title="Copy Minimal SVG" tabindex="-1">
+    <button type="button" data-action-copy-minimal class="btn icon-action square" title="Copy Minimal SVG">
       <Sparkles minimal class="w-4 h-4" />
     </button>
-    <button type="button" data-action-copy-svg class="btn icon-action square" title="Copy Full SVG" tabindex="-1">
+    <button type="button" data-action-copy-svg class="btn icon-action square" title="Copy Full SVG">
       <Copy minimal class="w-4 h-4" />
     </button>
-    <button type="button" data-action-download-png class="btn icon-action square" title="Download PNG" tabindex="-1">
+    <button type="button" data-action-download-png class="btn icon-action square" title="Download PNG">
       <Image minimal class="w-4 h-4" />
     </button>
-    <button type="button" data-action-download-svg class="btn icon-action square" title="Download SVG" tabindex="-1">
+    <button type="button" data-action-download-svg class="btn icon-action square" title="Download SVG">
       <Download minimal class="w-4 h-4" />
     </button>
   </div>
