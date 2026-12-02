@@ -24,3 +24,9 @@ packages/core/exports/*
 !packages/core/exports/.gitkeep
 packages/core/icons/*
 !packages/core/icons/.gitkeep
+
+# Isolated framework test harnesses
+test/frameworks/*/node_modules
+test/frameworks/*/dist
+test/frameworks/*/.astro
+test/frameworks/*/pnpm-lock.yaml

@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest'
 import { createIcons, icons, Star } from '../../packages/core/src/esm/index.js'
 
 describe('core vanilla api', () => {
-  it('renders svg elements from data-i using esm createIcons', () => {
+  it('renders svg elements from data-i using esm createIcons with explicit icons', () => {
     document.body.innerHTML = '<i data-i="star" class="my-class" width="32"></i>'
 
-    createIcons()
+    createIcons({ icons })
 
     const svg = document.querySelector('svg')
     expect(svg).not.toBeNull()
@@ -15,6 +15,10 @@ describe('core vanilla api', () => {
     expect(svg?.getAttribute('class')).toContain('my-class')
     expect(svg?.getAttribute('width')).toBe('32')
     expect(svg?.querySelector('path')).not.toBeNull()
+  })
+
+  it('throws in ESM when createIcons is called without icons', () => {
+    expect(() => createIcons()).toThrow(/requires an `icons` map/)
   })
 
   it('supports custom attribute name and selective icon set', () => {

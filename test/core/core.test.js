@@ -1,68 +1,120 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { build as esbuild } from 'esbuild'
 import { describe, expect, it } from 'vitest'
+import { toPascalCase } from '../../build/core/framework-utils.js'
 
 const workspaceRoot = resolve(import.meta.dirname, '../..')
+const sourceIconsRoot = resolve(workspaceRoot, 'icons')
 const coreRoot = resolve(workspaceRoot, 'packages/core')
 const exportsRoot = resolve(coreRoot, 'exports')
 const iconsRoot = resolve(coreRoot, 'icons')
+const esmRoot = resolve(coreRoot, 'src/esm')
 
 describe('core package contract', () => {
-  it('contains generated export files and raw icons', () => {
-    expect(existsSync(resolve(exportsRoot, 'icons.json'))).toBe(true)
-    expect(existsSync(resolve(exportsRoot, 'icons.svg'))).toBe(true)
-    expect(existsSync(resolve(exportsRoot, 'icons.xml'))).toBe(true)
-    expect(existsSync(resolve(iconsRoot, 'alarm-clock.svg'))).toBe(true)
-    expect(existsSync(resolve(iconsRoot, 'arrow-right.svg'))).toBe(true)
-    expect(existsSync(resolve(iconsRoot, 'github.svg'))).toBe(true)
-  })
+  const sourceSvgNames = readdirSync(sourceIconsRoot)
+    .filter(file => file.endsWith('.svg'))
+    .map(file => file.slice(0, -4))
+    .sort()
 
-  it('exports a valid JSON icon map', () => {
-    const iconsJson = JSON.parse(readFileSync(resolve(exportsRoot, 'icons.json'), 'utf8'))
-    const iconNames = Object.keys(iconsJson)
+  it('contains generated export files, raw icons, and TypeScript definitions for every icon', () => {
+    for (const file of [
+      'icons.json',
+      'icons.svg',
+      'icons.xml',
+      'icons.js',
+    ]) {
+      expect(existsSync(resolve(exportsRoot, file))).toBe(true)
+    }
 
-    expect(iconNames.length).toBeGreaterThan(100)
+    for (const file of [
+      'index.js',
+      'index.d.ts',
+      'icons.js',
+      'icons.d.ts',
+      'create-icons.js',
+      'create-icons.d.ts',
+    ]) {
+      expect(existsSync(resolve(esmRoot, file))).toBe(true)
+    }
 
-    for (const iconName of ['alarm-clock', 'arrow-right', 'github']) {
-      expect(iconsJson[iconName]).toBeDefined()
-      expect(Array.isArray(iconsJson[iconName].nodes)).toBe(true)
-      expect(iconsJson[iconName].nodes.length).toBeGreaterThan(0)
+    const copiedSvgs = readdirSync(iconsRoot).filter(file => file.endsWith('.svg')).map(f => f.slice(0, -4)).sort()
+    expect(copiedSvgs).toEqual(sourceSvgNames)
+
+    const esmIconFiles = readdirSync(resolve(esmRoot, 'icons'))
+    for (const name of sourceSvgNames) {
+      expect(esmIconFiles).toContain(`${name}.js`)
+      expect(esmIconFiles).toContain(`${name}.d.ts`)
     }
   })
 
-  it('keeps icons.json and icons folder in sync for sampled icons', () => {
+  it('keeps icons.json, icons.svg, and icons.xml in 100% sync with icons/', () => {
     const iconsJson = JSON.parse(readFileSync(resolve(exportsRoot, 'icons.json'), 'utf8'))
-    const iconFiles = readdirSync(iconsRoot).filter(file => file.endsWith('.svg'))
+    expect(Object.keys(iconsJson).sort()).toEqual(sourceSvgNames)
 
-    expect(iconFiles.length).toBeGreaterThan(100)
-
-    for (const sample of ['alarm-clock', 'arrow-right', 'github', 'google', 'youtube']) {
-      expect(iconsJson[sample]).toBeDefined()
-      expect(iconFiles).toContain(`${sample}.svg`)
+    for (const name of sourceSvgNames) {
+      expect(Array.isArray(iconsJson[name].nodes)).toBe(true)
+      expect(iconsJson[name].nodes.length).toBeGreaterThan(0)
     }
-  })
 
-  it('includes sampled icons in SVG sprite output', () => {
     const sprite = readFileSync(resolve(exportsRoot, 'icons.svg'), 'utf8')
-    const symbolCount = (sprite.match(/<symbol\b/g) ?? []).length
+    const symbolMatches = sprite.match(/<symbol\b/g) ?? []
+    expect(symbolMatches.length).toBe(sourceSvgNames.length)
+    expect(sprite).toContain('id="hamlet"')
 
-    expect(sprite).toContain('<svg')
-    expect(sprite).toContain('xmlns="http://www.w3.org/2000/svg"')
-    expect(symbolCount).toBeGreaterThan(100)
+    const includable = readFileSync(resolve(exportsRoot, 'icons.xml'), 'utf8')
+    const caseMatches = includable.match(/<b:case\b/g) ?? []
+    expect(caseMatches.length).toBe(sourceSvgNames.length)
+    expect(includable).toContain('<b:includable id=\'@meteor\'>')
+    expect(includable).toContain('<b:case value=\'hamlet\'/>')
+  })
 
-    for (const sample of ['alarm-clock', 'arrow-right', 'github']) {
-      expect(sprite).toContain(`id="${sample}"`)
+  it('exposes complete named exports in index.js and index.d.ts without importing the barrel', () => {
+    const indexJs = readFileSync(resolve(esmRoot, 'index.js'), 'utf8')
+    const indexDts = readFileSync(resolve(esmRoot, 'index.d.ts'), 'utf8')
+
+    expect(indexJs).toContain('export { createIcons } from \'./create-icons.js\'')
+    expect(indexDts).toContain('export type { IconName } from \'./icons.js\'')
+
+    for (const name of sourceSvgNames) {
+      const pascal = toPascalCase(name)
+      const expectedLine = `export { default as ${pascal} } from './icons/${name}.js'`
+      expect(indexJs).toContain(expectedLine)
+      expect(indexDts).toContain(expectedLine)
     }
   })
 
-  it('includes Blogger template switch and sampled cases', () => {
-    const includable = readFileSync(resolve(exportsRoot, 'icons.xml'), 'utf8')
+  it('validates package.json exports targets exist on disk', () => {
+    const pkg = JSON.parse(readFileSync(resolve(coreRoot, 'package.json'), 'utf8'))
+    expect(pkg.types).toBe('src/esm/index.d.ts')
+    expect(pkg.peerDependencies).toBeUndefined()
+    expect(existsSync(resolve(coreRoot, pkg.exports['.'].default))).toBe(true)
+    expect(existsSync(resolve(coreRoot, pkg.exports['.'].types))).toBe(true)
+    expect(existsSync(resolve(coreRoot, pkg.exports['./icons'].default))).toBe(true)
+    expect(existsSync(resolve(coreRoot, pkg.exports['./icons'].types))).toBe(true)
+    expect(existsSync(resolve(coreRoot, pkg.exports['./browser'].default))).toBe(true)
+  })
 
-    expect(includable).toContain('<b:includable id=\'@meteor\'>')
-    expect(includable).toContain('<b:switch var=\'data:icon\'>')
+  it('tree-shakes ESM imports so bundling createIcons + Star excludes other 408 icons', async () => {
+    const result = await esbuild({
+      stdin: {
+        contents: `import { createIcons, Star } from 'meteor-icons'\ncreateIcons({ icons: { Star } })`,
+        resolveDir: workspaceRoot,
+        loader: 'js',
+      },
+      alias: {
+        'meteor-icons': resolve(esmRoot, 'index.js'),
+      },
+      bundle: true,
+      minify: true,
+      write: false,
+      format: 'esm',
+    })
 
-    for (const sample of ['alarm-clock', 'arrow-right', 'github']) {
-      expect(includable).toContain(`<b:case value='${sample}'/>`)
-    }
+    const code = result.outputFiles[0].text
+    expect(code.length).toBeLessThan(3000)
+    expect(code).toContain('m12 1.5 2.939')
+    expect(code).not.toContain('1.4 17q')
+    expect(code).not.toContain('i-hamlet')
   })
 })
