@@ -1,0 +1,34 @@
+{
+  "name": "database",
+  "title": "Database",
+  "categories": [
+    "devices",
+    "development"
+  ],
+  "tags": [
+    "data",
+    "backend",
+    "server",
+    "programming",
+    "management",
+    "technology",
+    "storage"
+  ],
+  "keywords": [
+    "db",
+    "sql",
+    "mysql",
+    "postgresql",
+    "mongodb",
+    "sqlite",
+    "database server",
+    "data management",
+    "data warehouse",
+    "data repository",
+    "tables",
+    "records",
+    "queries",
+    "relational database",
+    "nosql"
+  ]
+}
