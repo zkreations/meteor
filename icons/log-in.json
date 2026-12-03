@@ -1,0 +1,25 @@
+{
+  "name": "log-in",
+  "title": "Log In",
+  "categories": [
+    "arrows",
+    "navigation"
+  ],
+  "tags": [
+    "authentication",
+    "account",
+    "access",
+    "session",
+    "credentials"
+  ],
+  "keywords": [
+    "user authentication",
+    "account access",
+    "enter account",
+    "username and password",
+    "start session",
+    "sign into account",
+    "user identification",
+    "access portal"
+  ]
+}
