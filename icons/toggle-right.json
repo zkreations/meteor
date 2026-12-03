@@ -1,0 +1,25 @@
+{
+  "name": "toggle-right",
+  "title": "Toggle Right",
+  "categories": [
+    "layout",
+    "development"
+  ],
+  "tags": [
+    "ui",
+    "switch",
+    "control",
+    "checkbox",
+    "state"
+  ],
+  "keywords": [
+    "toggle button",
+    "switch control",
+    "enabled state",
+    "on state",
+    "on off control",
+    "boolean input",
+    "interface control",
+    "settings toggle"
+  ]
+}
