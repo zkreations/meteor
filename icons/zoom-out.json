@@ -2,11 +2,12 @@
   "name": "zoom-out",
   "title": "Zoom Out",
   "categories": [
-    "media",
+    "multimedia",
     "navigation"
   ],
   "tags": [
     "ui",
+    "media",
     "zoom",
     "magnify",
     "shrink",

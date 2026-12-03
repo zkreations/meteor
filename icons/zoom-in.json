@@ -2,11 +2,12 @@
   "name": "zoom-in",
   "title": "Zoom In",
   "categories": [
-    "media",
+    "multimedia",
     "navigation"
   ],
   "tags": [
     "ui",
+    "media",
     "zoom",
     "magnify",
     "enlarge",
