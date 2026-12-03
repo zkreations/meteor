@@ -1,7 +1,26 @@
 {
   "name": "bell-off",
   "title": "Bell Off",
-  "categories": [],
-  "tags": [],
-  "keywords": []
+  "categories": [
+    "communication"
+  ],
+  "tags": [
+    "alert",
+    "reminder",
+    "ring",
+    "message",
+    "alarm",
+    "disabled"
+  ],
+  "keywords": [
+    "disable notifications",
+    "turn off alerts",
+    "silence notifications",
+    "do not disturb",
+    "mute alerts",
+    "notification settings",
+    "silent mode",
+    "disable sound",
+    "no notifications"
+  ]
 }
