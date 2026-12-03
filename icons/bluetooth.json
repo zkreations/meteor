@@ -1,0 +1,29 @@
+{
+  "name": "bluetooth",
+  "title": "Bluetooth",
+  "categories": [
+    "devices"
+  ],
+  "tags": [
+    "wireless",
+    "connection",
+    "technology",
+    "pairing",
+    "communication",
+    "network"
+  ],
+  "aliases": [
+    "bt",
+    "bluetooth connection"
+  ],
+  "keywords": [
+    "wireless devices",
+    "device pairing",
+    "data transfer",
+    "headphones",
+    "speakers",
+    "file sharing",
+    "short range communication",
+    "connected devices"
+  ]
+}
