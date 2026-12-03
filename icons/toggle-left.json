@@ -1,0 +1,25 @@
+{
+  "name": "toggle-left",
+  "title": "Toggle Left",
+  "categories": [
+    "layout",
+    "development"
+  ],
+  "tags": [
+    "ui",
+    "switch",
+    "control",
+    "checkbox",
+    "state"
+  ],
+  "keywords": [
+    "toggle button",
+    "switch control",
+    "disabled state",
+    "off state",
+    "on off control",
+    "boolean input",
+    "interface control",
+    "settings toggle"
+  ]
+}
