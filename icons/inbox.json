@@ -1,0 +1,25 @@
+{
+  "name": "inbox",
+  "title": "Inbox",
+  "categories": [
+    "communication"
+  ],
+  "tags": [
+    "mail",
+    "messages",
+    "storage",
+    "received",
+    "tray"
+  ],
+  "keywords": [
+    "email inbox",
+    "unread messages",
+    "incoming messages",
+    "mailbox",
+    "received files",
+    "message folder",
+    "inbox tray",
+    "new mail",
+    "communications"
+  ]
+}
