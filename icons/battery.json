@@ -1,0 +1,29 @@
+{
+  "name": "battery",
+  "title": "Battery",
+  "categories": [
+    "devices"
+  ],
+  "tags": [
+    "energy",
+    "charge",
+    "electronics",
+    "status",
+    "technology",
+    "power"
+  ],
+  "aliases": [
+    "battery level",
+    "battery indicator"
+  ],
+  "keywords": [
+    "battery percentage",
+    "power level",
+    "charge status",
+    "remaining charge",
+    "low battery",
+    "recharge",
+    "portable power",
+    "device energy"
+  ]
+}
