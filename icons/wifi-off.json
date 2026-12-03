@@ -1,0 +1,25 @@
+{
+  "name": "wifi-off",
+  "title": "Wi-Fi Off",
+  "categories": [
+    "devices",
+    "development"
+  ],
+  "tags": [
+    "wireless",
+    "offline",
+    "disconnected",
+    "disabled",
+    "signal"
+  ],
+  "keywords": [
+    "internet unavailable",
+    "no internet connection",
+    "wifi disconnected",
+    "disable wireless",
+    "network unavailable",
+    "lost signal",
+    "offline device",
+    "connection lost"
+  ]
+}
