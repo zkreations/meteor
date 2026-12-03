@@ -5,11 +5,8 @@
     "security"
   ],
   "tags": [
-    "biometrics",
-    "fingerprint",
     "identity",
     "authentication",
-    "biometric",
     "technology"
   ],
   "keywords": [
@@ -20,6 +17,7 @@
     "secure access",
     "user identity",
     "touch authentication",
-    "digital security"
+    "digital security",
+    "biometric"
   ]
 }

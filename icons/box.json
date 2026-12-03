@@ -8,7 +8,6 @@
     "ecommerce",
     "objects",
     "package",
-    "parcel",
     "delivery",
     "container",
     "store"
@@ -21,6 +20,6 @@
     "packing",
     "unboxing",
     "cargo",
-    "delivery package"
+    "parcel"
   ]
 }

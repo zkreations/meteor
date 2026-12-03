@@ -6,10 +6,8 @@
   ],
   "tags": [
     "mail",
-    "messages",
-    "storage",
-    "received",
-    "tray"
+    "message",
+    "storage"
   ],
   "keywords": [
     "email inbox",
@@ -20,6 +18,7 @@
     "message folder",
     "inbox tray",
     "new mail",
-    "communications"
+    "received",
+    "tray"
   ]
 }

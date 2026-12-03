@@ -6,20 +6,17 @@
     "files"
   ],
   "tags": [
-    "compress",
-    "zip",
-    "reduce",
-    "archive",
-    "file"
+    "archive"
   ],
   "keywords": [
     "file compression",
     "reduce size",
-    "archive files",
     "zip folder",
     "data optimization",
     "storage saving",
     "bundle files",
-    "compressed folder"
+    "compressed folder",
+    "zip",
+    "reduce"
   ]
 }

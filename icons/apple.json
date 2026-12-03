@@ -5,8 +5,6 @@
     "brands"
   ],
   "tags": [
-    "iphone",
-    "mac",
     "ios",
     "hardware",
     "software",
@@ -22,6 +20,8 @@
     "airpods",
     "macos",
     "technology company",
-    "consumer electronics"
+    "consumer electronics",
+    "iphone",
+    "mac"
   ]
 }

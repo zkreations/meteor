@@ -6,7 +6,6 @@
     "editing"
   ],
   "tags": [
-    "layers",
     "ui",
     "graphics",
     "composition",
@@ -14,9 +13,7 @@
     "stack"
   ],
   "keywords": [
-    "graphic design",
     "image editing",
-    "design layer",
     "layer panel",
     "overlay",
     "object hierarchy",

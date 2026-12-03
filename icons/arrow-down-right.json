@@ -5,8 +5,6 @@
     "arrows"
   ],
   "tags": [
-    "down",
-    "right",
     "diagonal",
     "direction",
     "corner"
@@ -18,7 +16,7 @@
     "south east direction",
     "corner pointer",
     "arrow southeast",
-    "downward right icon",
+    "downward right",
     "diagonal navigation"
   ]
 }

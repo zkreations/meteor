@@ -8,13 +8,11 @@
     "typography",
     "content",
     "formatting",
-    "hierarchy",
     "editor",
     "text",
     "structure"
   ],
   "keywords": [
-    "text heading",
     "document title",
     "page title",
     "heading style",
@@ -23,6 +21,7 @@
     "h3",
     "section title",
     "rich text editor",
-    "text hierarchy"
+    "text hierarchy",
+    "hierarchy"
   ]
 }

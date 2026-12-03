@@ -8,7 +8,6 @@
     "lock",
     "access",
     "open",
-    "permission",
     "authentication"
   ],
   "keywords": [
@@ -19,6 +18,7 @@
     "disable lock",
     "security permissions",
     "access control",
-    "unlock device"
+    "unlock device",
+    "permission"
   ]
 }

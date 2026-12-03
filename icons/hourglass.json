@@ -10,18 +10,15 @@
     "ui",
     "timer",
     "countdown",
-    "waiting",
-    "duration",
-    "time"
+    "duration"
   ],
   "keywords": [
     "time passing",
-    "countdown timer",
     "waiting period",
     "time limit",
-    "duration",
     "measurement of time",
     "deadline",
-    "delay"
+    "delay",
+    "waiting"
   ]
 }

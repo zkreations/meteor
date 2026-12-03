@@ -6,19 +6,18 @@
     "editing"
   ],
   "tags": [
-    "error",
-    "rejected",
-    "cancelled",
-    "invalid"
+    "error"
   ],
   "keywords": [
     "document rejected",
     "failed validation",
     "cancelled document",
     "invalid form",
-    "clipboard error",
     "disapproved document",
     "task failed",
-    "incorrect information"
+    "incorrect information",
+    "rejected",
+    "cancelled",
+    "invalid"
   ]
 }

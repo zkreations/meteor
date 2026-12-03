@@ -7,9 +7,7 @@
   "tags": [
     "sound",
     "audio",
-    "volume",
     "speaker",
-    "quiet",
     "media"
   ],
   "keywords": [
@@ -19,7 +17,7 @@
     "lower sound",
     "mute low",
     "background sound",
-    "media audio",
-    "volume control"
+    "volume control",
+    "quiet"
   ]
 }

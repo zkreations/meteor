@@ -9,7 +9,7 @@
   "tags": [
     "messaging",
     "chat",
-    "calls",
+    "call",
     "mobile",
     "logo"
   ],
@@ -20,7 +20,6 @@
     "video call",
     "groups",
     "status updates",
-    "end to end encryption",
-    "mobile messaging"
+    "end to end encryption"
   ]
 }

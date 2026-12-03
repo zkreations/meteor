@@ -9,7 +9,6 @@
     "marker",
     "ui",
     "bookmark",
-    "report",
     "status"
   ],
   "keywords": [
@@ -20,6 +19,7 @@
     "important notice",
     "country flag",
     "highlight",
-    "notification marker"
+    "notification marker",
+    "report"
   ]
 }

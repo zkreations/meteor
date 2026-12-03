@@ -5,12 +5,8 @@
     "navigation"
   ],
   "tags": [
-    "search",
     "find",
-    "lookup",
-    "query",
-    "filter",
-    "explore"
+    "filter"
   ],
   "keywords": [
     "search engine",
@@ -21,6 +17,9 @@
     "magnifying glass",
     "web search",
     "database search",
-    "quick find"
+    "quick find",
+    "lookup",
+    "query",
+    "explore"
   ]
 }

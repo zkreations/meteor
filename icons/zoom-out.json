@@ -8,9 +8,7 @@
   "tags": [
     "ui",
     "media",
-    "zoom",
     "magnify",
-    "shrink",
     "scale",
     "view"
   ],
@@ -22,6 +20,7 @@
     "zoom level",
     "map zoom out",
     "fit to screen",
-    "wider view"
+    "wider view",
+    "shrink"
   ]
 }

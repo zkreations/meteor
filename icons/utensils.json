@@ -6,11 +6,6 @@
   ],
   "tags": [
     "cooking",
-    "kitchen",
-    "dining",
-    "eating",
-    "restaurant",
-    "tableware",
     "objects"
   ],
   "keywords": [
@@ -23,6 +18,10 @@
     "dining set",
     "restaurant",
     "table setting",
-    "meal"
+    "meal",
+    "kitchen",
+    "dining",
+    "eating",
+    "tableware"
   ]
 }

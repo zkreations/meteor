@@ -8,9 +8,7 @@
   "tags": [
     "data",
     "backend",
-    "server",
     "programming",
-    "management",
     "technology",
     "storage"
   ],
@@ -29,6 +27,8 @@
     "records",
     "queries",
     "relational database",
-    "nosql"
+    "nosql",
+    "server",
+    "management"
   ]
 }

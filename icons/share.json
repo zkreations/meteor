@@ -6,12 +6,8 @@
     "social"
   ],
   "tags": [
-    "share",
     "send",
-    "export",
-    "forward",
-    "publish",
-    "connect"
+    "forward"
   ],
   "keywords": [
     "send file",
@@ -22,6 +18,9 @@
     "distribute content",
     "publish post",
     "external sharing",
-    "collaboration"
+    "collaboration",
+    "export",
+    "publish",
+    "connect"
   ]
 }

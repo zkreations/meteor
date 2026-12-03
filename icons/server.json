@@ -7,12 +7,10 @@
   ],
   "tags": [
     "backend",
-    "infrastructure",
     "network",
     "hosting",
     "technology",
-    "hardware",
-    "computing"
+    "hardware"
   ],
   "keywords": [
     "dedicated server",
@@ -25,6 +23,8 @@
     "remote server",
     "computer network",
     "virtual machine",
-    "client server"
+    "client server",
+    "infrastructure",
+    "computing"
   ]
 }

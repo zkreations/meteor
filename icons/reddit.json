@@ -7,11 +7,8 @@
     "communication"
   ],
   "tags": [
-    "forum",
     "discussion",
     "community",
-    "threads",
-    "voting",
     "logo"
   ],
   "keywords": [
@@ -24,6 +21,8 @@
     "AMA",
     "discussion board",
     "internet forum",
-    "communities"
+    "forum",
+    "threads",
+    "voting"
   ]
 }

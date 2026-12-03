@@ -9,20 +9,18 @@
   "tags": [
     "chat",
     "messaging",
-    "encryption",
-    "channels",
-    "groups",
+    "group",
     "logo"
   ],
   "keywords": [
     "instant messaging",
     "private chat",
     "channels",
-    "groups",
     "stickers",
     "bots",
     "secure messaging",
     "voice chat",
-    "file sharing"
+    "file sharing",
+    "encryption"
   ]
 }

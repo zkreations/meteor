@@ -5,11 +5,7 @@
     "arrows"
   ],
   "tags": [
-    "arrow",
-    "turn",
     "direction",
-    "right",
-    "down",
     "redirect"
   ],
   "keywords": [
@@ -20,7 +16,6 @@
     "ui navigation",
     "forward navigation",
     "movement path",
-    "turn indicator",
-    "direction change"
+    "turn indicator"
   ]
 }

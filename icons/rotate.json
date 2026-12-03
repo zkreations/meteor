@@ -5,11 +5,6 @@
     "navigation"
   ],
   "tags": [
-    "rotate",
-    "turn",
-    "spin",
-    "transform",
-    "orientation",
     "refresh"
   ],
   "keywords": [
@@ -21,6 +16,10 @@
     "counterclockwise",
     "canvas rotation",
     "edit shape",
-    "adjust angle"
+    "adjust angle",
+    "turn",
+    "spin",
+    "transform",
+    "orientation"
   ]
 }

@@ -8,7 +8,6 @@
     "typography",
     "content",
     "formatting",
-    "font-weight",
     "emphasis",
     "editor"
   ],
@@ -20,6 +19,7 @@
     "emphasize text",
     "rich text editor",
     "text weight",
-    "bold font"
+    "bold font",
+    "font-weight"
   ]
 }

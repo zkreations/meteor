@@ -6,8 +6,6 @@
   ],
   "tags": [
     "energy",
-    "charge",
-    "electronics",
     "status",
     "technology",
     "power"
@@ -20,6 +18,7 @@
     "low battery",
     "recharge",
     "portable power",
-    "device energy"
+    "charge",
+    "electronics"
   ]
 }

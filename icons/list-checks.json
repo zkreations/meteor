@@ -5,10 +5,7 @@
     "editing"
   ],
   "tags": [
-    "checklist",
-    "list",
     "tasks",
-    "completion",
     "organization"
   ],
   "keywords": [
@@ -18,8 +15,9 @@
     "work list",
     "action items",
     "progress tracking",
-    "list of tasks",
     "rich text editor",
-    "checkable list"
+    "checkable list",
+    "checklist",
+    "completion"
   ]
 }

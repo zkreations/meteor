@@ -7,8 +7,6 @@
   ],
   "tags": [
     "wireless",
-    "offline",
-    "disconnected",
     "disabled",
     "signal"
   ],
@@ -20,6 +18,8 @@
     "network unavailable",
     "lost signal",
     "offline device",
-    "connection lost"
+    "connection lost",
+    "offline",
+    "disconnected"
   ]
 }

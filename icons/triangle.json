@@ -2,11 +2,9 @@
   "name": "triangle",
   "title": "Triangle",
   "categories": [
-    "shapes",
     "design"
   ],
   "tags": [
-    "triangle",
     "shape",
     "geometry",
     "polygon",
@@ -18,7 +16,6 @@
     "geometric shape",
     "math shape",
     "arrow indicator",
-    "direction icon",
     "UI shape",
     "diagram element",
     "pointed shape",

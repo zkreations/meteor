@@ -5,11 +5,9 @@
     "multimedia"
   ],
   "tags": [
-    "wave",
     "signal",
     "audio",
     "sound",
-    "animation",
     "media"
   ],
   "keywords": [
@@ -20,6 +18,7 @@
     "radio waves",
     "frequency lines",
     "oscillation",
-    "wave animation"
+    "wave animation",
+    "animation"
   ]
 }

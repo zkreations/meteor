@@ -5,8 +5,6 @@
     "food"
   ],
   "tags": [
-    "carrot",
-    "vegetable",
     "nutrition",
     "fresh",
     "organic",
@@ -20,6 +18,7 @@
     "vitamins",
     "natural food",
     "diet",
-    "farm vegetable"
+    "farm vegetable",
+    "vegetable"
   ]
 }

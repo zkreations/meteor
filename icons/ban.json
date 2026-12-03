@@ -5,10 +5,6 @@
     "security"
   ],
   "tags": [
-    "prohibited",
-    "blocked",
-    "restricted",
-    "forbidden",
     "access-control"
   ],
   "keywords": [
@@ -19,6 +15,10 @@
     "not allowed",
     "restricted area",
     "banned user",
-    "disallow action"
+    "disallow action",
+    "prohibited",
+    "blocked",
+    "restricted",
+    "forbidden"
   ]
 }

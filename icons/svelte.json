@@ -9,8 +9,7 @@
     "javascript",
     "frontend",
     "framework",
-    "ui",
-    "compiler"
+    "ui"
   ],
   "keywords": [
     "web development",
@@ -19,7 +18,7 @@
     "spa",
     "sveltekit",
     "reactive",
-    "frontend framework",
-    "compile-time framework"
+    "compile-time framework",
+    "compiler"
   ]
 }

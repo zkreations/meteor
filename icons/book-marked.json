@@ -5,9 +5,7 @@
     "education"
   ],
   "tags": [
-    "book",
     "bookmark",
-    "saved",
     "library",
     "study",
     "reading"
@@ -20,6 +18,7 @@
     "library item",
     "bookmark page",
     "reading progress",
-    "education resource"
+    "education resource",
+    "saved"
   ]
 }

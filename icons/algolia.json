@@ -10,7 +10,6 @@
     "hosting",
     "software",
     "cloud",
-    "saas",
     "logo"
   ],
   "keywords": [
@@ -21,6 +20,7 @@
     "search engine",
     "frontend search",
     "backend search",
-    "hosted search"
+    "hosted search",
+    "saas"
   ]
 }

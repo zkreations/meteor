@@ -2,14 +2,10 @@
   "name": "meteor",
   "title": "Meteor",
   "categories": [
-    "astronomy",
     "nature"
   ],
   "tags": [
-    "meteor",
     "space",
-    "falling star",
-    "comet",
     "science"
   ],
   "keywords": [
@@ -20,6 +16,8 @@
     "celestial event",
     "astronomy phenomenon",
     "burning rock",
-    "sky streak"
+    "sky streak",
+    "falling star",
+    "comet"
   ]
 }

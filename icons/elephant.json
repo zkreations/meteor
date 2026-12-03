@@ -2,14 +2,10 @@
   "name": "elephant",
   "title": "Elephant",
   "categories": [
-    "animals",
     "nature"
   ],
   "tags": [
-    "mammal",
-    "jungle",
-    "safari",
-    "large"
+    "mammal"
   ],
   "keywords": [
     "trunk",
@@ -19,6 +15,9 @@
     "savannah",
     "herbivore",
     "big mammal",
-    "wildlife icon"
+    "wildlife",
+    "jungle",
+    "safari",
+    "large"
   ]
 }

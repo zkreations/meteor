@@ -5,8 +5,6 @@
     "editing"
   ],
   "tags": [
-    "list",
-    "numbered",
     "formatting",
     "editor",
     "organization"
@@ -20,6 +18,7 @@
     "instructions",
     "rich text editor",
     "list numbering",
-    "ordered items"
+    "ordered items",
+    "numbered"
   ]
 }

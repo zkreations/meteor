@@ -5,7 +5,6 @@
     "arrows"
   ],
   "tags": [
-    "left",
     "direction",
     "back",
     "previous",
@@ -18,7 +17,6 @@
     "return action",
     "move left",
     "horizontal navigation",
-    "back button",
-    "left direction"
+    "back button"
   ]
 }

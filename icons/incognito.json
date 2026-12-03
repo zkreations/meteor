@@ -5,8 +5,6 @@
     "security"
   ],
   "tags": [
-    "private",
-    "anonymous",
     "hidden",
     "browser",
     "privacy"
@@ -18,7 +16,8 @@
     "hidden activity",
     "secure mode",
     "privacy protection",
-    "browser privacy",
-    "stealth mode"
+    "stealth mode",
+    "private",
+    "anonymous"
   ]
 }

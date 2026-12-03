@@ -6,11 +6,7 @@
   ],
   "tags": [
     "code",
-    "pattern",
-    "matching",
-    "search",
-    "validation",
-    "parsing"
+    "search"
   ],
   "keywords": [
     "pattern matching",
@@ -20,6 +16,10 @@
     "text parsing",
     "string validation",
     "regex pattern",
-    "search pattern"
+    "search pattern",
+    "pattern",
+    "matching",
+    "validation",
+    "parsing"
   ]
 }

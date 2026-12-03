@@ -6,14 +6,9 @@
     "social"
   ],
   "tags": [
-    "symbol",
-    "number",
-    "punctuation",
-    "hashtag",
-    "special-character"
+    "symbols"
   ],
   "keywords": [
-    "hash symbol",
     "social media tag",
     "HTML anchor",
     "markdown heading",
@@ -21,6 +16,10 @@
     "CSS selector",
     "URL fragment",
     "number sign",
-    "hexadecimal prefix"
+    "hexadecimal prefix",
+    "number",
+    "punctuation",
+    "hashtag",
+    "special-character"
   ]
 }

@@ -9,7 +9,6 @@
     "settings",
     "cog",
     "options",
-    "config",
     "preferences"
   ],
   "keywords": [
@@ -20,6 +19,7 @@
     "adjust settings",
     "control panel",
     "configuration tool",
-    "settings menu"
+    "settings menu",
+    "config"
   ]
 }

@@ -9,17 +9,16 @@
     "authentication",
     "account",
     "access",
-    "session",
-    "credentials"
+    "session"
   ],
   "keywords": [
     "user authentication",
-    "account access",
     "enter account",
     "username and password",
     "start session",
     "sign into account",
     "user identification",
-    "access portal"
+    "access portal",
+    "credentials"
   ]
 }

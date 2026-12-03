@@ -2,27 +2,24 @@
   "name": "star",
   "title": "Star",
   "categories": [
-    "astronomy",
-    "shapes",
+    "nature",
     "design"
   ],
   "tags": [
-    "star",
     "favorite",
-    "rating",
     "bookmark",
-    "highlight",
-    "award"
+    "highlight"
   ],
   "keywords": [
     "rate item",
     "favorite content",
     "save",
-    "bookmark",
     "top rated",
     "like",
     "highlight choice",
     "featured",
-    "review rating"
+    "review rating",
+    "rating",
+    "award"
   ]
 }

@@ -7,9 +7,7 @@
   "tags": [
     "power",
     "electricity",
-    "connector",
-    "objects",
-    "socket"
+    "objects"
   ],
   "keywords": [
     "electronics",
@@ -20,6 +18,8 @@
     "wall socket",
     "electric connector",
     "energy connection",
-    "appliance plug"
+    "appliance plug",
+    "connector",
+    "socket"
   ]
 }

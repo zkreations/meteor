@@ -7,21 +7,20 @@
   ],
   "tags": [
     "history",
-    "repeat",
     "restore",
-    "forward",
-    "reapply"
+    "forward"
   ],
   "keywords": [
     "redo changes",
     "restore undone action",
     "repeat last action",
     "reverse undo",
-    "editing history",
     "go forward",
     "recover previous changes",
     "text editor",
     "command shift z",
-    "ctrl y"
+    "ctrl y",
+    "repeat",
+    "reapply"
   ]
 }

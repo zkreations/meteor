@@ -5,11 +5,7 @@
     "multimedia"
   ],
   "tags": [
-    "forward",
     "next",
-    "skip",
-    "step",
-    "advance",
     "control",
     "media"
   ],
@@ -19,8 +15,9 @@
     "advance media",
     "next item",
     "fast forward step",
-    "media control",
     "navigation control",
-    "playback control"
+    "playback control",
+    "skip",
+    "advance"
   ]
 }

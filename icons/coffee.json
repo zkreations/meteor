@@ -5,11 +5,6 @@
     "food"
   ],
   "tags": [
-    "lifestyle",
-    "coffee",
-    "beverage",
-    "cup",
-    "cafe",
     "hot drink"
   ],
   "keywords": [
@@ -20,6 +15,10 @@
     "caffeine",
     "break time",
     "hot beverage",
-    "coffee shop"
+    "coffee shop",
+    "lifestyle",
+    "beverage",
+    "cup",
+    "cafe"
   ]
 }

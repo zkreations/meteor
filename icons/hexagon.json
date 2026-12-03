@@ -2,14 +2,11 @@
   "name": "hexagon",
   "title": "Hexagon",
   "categories": [
-    "shapes",
     "design"
   ],
   "tags": [
-    "hexagon",
     "shape",
     "polygon",
-    "six-sided",
     "geometry"
   ],
   "keywords": [
@@ -20,6 +17,7 @@
     "design element",
     "math shape",
     "polygon figure",
-    "UI badge shape"
+    "UI badge shape",
+    "six-sided"
   ]
 }

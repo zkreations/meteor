@@ -2,15 +2,12 @@
   "name": "circle",
   "title": "Circle",
   "categories": [
-    "shapes",
     "design"
   ],
   "tags": [
-    "round",
     "shape",
-    "dot",
-    "outline",
-    "symbol",
+    "dots",
+    "symbols",
     "geometry"
   ],
   "keywords": [
@@ -19,8 +16,8 @@
     "radio unchecked",
     "circular form",
     "design element",
-    "geometry symbol",
-    "round icon",
-    "simple circle"
+    "round",
+    "simple circle",
+    "outline"
   ]
 }

@@ -5,10 +5,8 @@
     "security"
   ],
   "tags": [
-    "forms",
-    "check",
+    "form",
     "checkbox",
-    "select",
     "done",
     "verified",
     "confirm",
@@ -23,6 +21,7 @@
     "toggle on",
     "selection control",
     "checkmark",
-    "confirmation"
+    "confirmation",
+    "select"
   ]
 }

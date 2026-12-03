@@ -9,18 +9,16 @@
     "content",
     "formatting",
     "decoration",
-    "deletion",
     "text",
     "editor"
   ],
   "keywords": [
-    "text formatting",
-    "text decoration",
     "deleted text",
     "removed text",
     "rich text editor",
     "font styling",
     "cross out",
-    "text correction"
+    "text correction",
+    "deletion"
   ]
 }

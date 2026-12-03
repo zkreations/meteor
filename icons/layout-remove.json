@@ -5,10 +5,8 @@
     "layout"
   ],
   "tags": [
-    "remove",
     "delete",
-    "structure",
-    "panel"
+    "structure"
   ],
   "keywords": [
     "remove section",
@@ -18,6 +16,7 @@
     "UI structure change",
     "remove element",
     "layout modification",
-    "decrease layout"
+    "decrease layout",
+    "panel"
   ]
 }

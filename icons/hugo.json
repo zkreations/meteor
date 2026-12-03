@@ -7,8 +7,6 @@
   ],
   "tags": [
     "static site",
-    "generator",
-    "markdown",
     "web",
     "cms",
     "logo"
@@ -21,6 +19,8 @@
     "go language tool",
     "website builder",
     "content management",
-    "developer framework"
+    "developer framework",
+    "generator",
+    "markdown"
   ]
 }

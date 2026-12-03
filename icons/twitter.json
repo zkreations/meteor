@@ -10,9 +10,7 @@
   "tags": [
     "microblogging",
     "posts",
-    "tweets",
     "news",
-    "trending",
     "community",
     "media",
     "logo"
@@ -26,6 +24,7 @@
     "social network",
     "short posts",
     "news feed",
-    "public discussion"
+    "public discussion",
+    "trending"
   ]
 }

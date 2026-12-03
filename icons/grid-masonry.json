@@ -6,8 +6,6 @@
     "design"
   ],
   "tags": [
-    "grid",
-    "masonry",
     "columns",
     "responsive"
   ],
@@ -15,7 +13,6 @@
     "asymmetric layout",
     "staggered grid",
     "content blocks",
-    "responsive design",
     "card layout",
     "dynamic grid",
     "web layout",

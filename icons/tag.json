@@ -6,11 +6,8 @@
   ],
   "tags": [
     "data",
-    "tag",
     "label",
-    "category",
     "marker",
-    "classification",
     "organization",
     "filter"
   ],
@@ -23,6 +20,8 @@
     "content organization",
     "topics",
     "taxonomy",
-    "classification system"
+    "classification system",
+    "category",
+    "classification"
   ]
 }

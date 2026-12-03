@@ -6,7 +6,6 @@
     "development"
   ],
   "tags": [
-    "sandbox",
     "javascript",
     "cloud",
     "logo"
@@ -19,6 +18,7 @@
     "share projects",
     "cloud coding",
     "live preview",
-    "developer platform"
+    "developer platform",
+    "sandbox"
   ]
 }

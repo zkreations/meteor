@@ -5,11 +5,8 @@
     "navigation"
   ],
   "tags": [
-    "reload",
     "update",
-    "sync",
-    "rotate",
-    "retry"
+    "sync"
   ],
   "keywords": [
     "reload page",
@@ -20,6 +17,9 @@
     "recheck",
     "restart request",
     "update UI",
-    "circular arrow"
+    "circular arrow",
+    "reload",
+    "rotate",
+    "retry"
   ]
 }

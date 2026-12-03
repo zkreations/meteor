@@ -5,8 +5,6 @@
     "multimedia"
   ],
   "tags": [
-    "video",
-    "camera",
     "privacy",
     "streaming",
     "disabled"
@@ -20,6 +18,7 @@
     "no video",
     "stop streaming",
     "webcam disabled",
-    "mute camera"
+    "mute camera",
+    "camera"
   ]
 }

@@ -6,12 +6,8 @@
   ],
   "tags": [
     "energy",
-    "power",
-    "on/off",
     "toggle",
-    "button",
     "control",
-    "standby",
     "system"
   ],
   "keywords": [
@@ -19,11 +15,13 @@
     "shut down",
     "restart",
     "sleep mode",
-    "device control",
     "electricity",
     "energy saving",
     "toggle switch",
     "boot",
-    "shutdown"
+    "shutdown",
+    "on/off",
+    "button",
+    "standby"
   ]
 }

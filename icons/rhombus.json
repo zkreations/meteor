@@ -2,15 +2,12 @@
   "name": "rhombus",
   "title": "Rhombus",
   "categories": [
-    "shapes",
     "design"
   ],
   "tags": [
-    "diamond",
     "shape",
     "polygon",
-    "geometry",
-    "tilted-square"
+    "geometry"
   ],
   "keywords": [
     "geometric shape",
@@ -18,8 +15,9 @@
     "equal sides",
     "parallelogram",
     "rotated square",
-    "icon shape",
     "design element",
-    "abstract shape"
+    "abstract shape",
+    "diamond",
+    "tilted-square"
   ]
 }

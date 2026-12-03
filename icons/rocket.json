@@ -2,16 +2,12 @@
   "name": "rocket",
   "title": "Rocket",
   "categories": [
-    "astronomy",
+    "nature",
     "gaming",
     "emoji"
   ],
   "tags": [
-    "space",
-    "launch",
-    "exploration",
-    "vehicle",
-    "astronaut"
+    "space"
   ],
   "keywords": [
     "space travel",
@@ -21,6 +17,9 @@
     "astronaut",
     "satellite",
     "nasa",
-    "aerospace"
+    "aerospace",
+    "launch",
+    "exploration",
+    "vehicle"
   ]
 }

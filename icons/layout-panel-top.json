@@ -6,10 +6,7 @@
     "design"
   ],
   "tags": [
-    "panel",
-    "top",
-    "header",
-    "toolbar"
+    "header"
   ],
   "keywords": [
     "top navigation bar",
@@ -19,6 +16,7 @@
     "dashboard header",
     "ui layout",
     "workspace top panel",
-    "menu bar"
+    "menu bar",
+    "toolbar"
   ]
 }

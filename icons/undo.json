@@ -7,20 +7,19 @@
   ],
   "tags": [
     "history",
-    "revert",
-    "restore",
-    "backward"
+    "restore"
   ],
   "keywords": [
     "undo changes",
     "restore previous state",
     "reverse operation",
     "cancel last action",
-    "editing history",
     "go back",
     "recover changes",
     "text editor",
     "command z",
-    "ctrl z"
+    "ctrl z",
+    "revert",
+    "backward"
   ]
 }

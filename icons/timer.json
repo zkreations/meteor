@@ -8,10 +8,7 @@
   "tags": [
     "ui",
     "countdown",
-    "stopwatch",
-    "duration",
-    "measurement",
-    "time"
+    "duration"
   ],
   "keywords": [
     "set timer",
@@ -22,6 +19,7 @@
     "alarm",
     "time tracking",
     "cooking timer",
-    "productivity"
+    "productivity",
+    "measurement"
   ]
 }

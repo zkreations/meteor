@@ -2,7 +2,7 @@
   "name": "cube",
   "title": "Cube",
   "categories": [
-    "shapes",
+    "design",
     "mathematics"
   ],
   "tags": [
@@ -13,7 +13,6 @@
   ],
   "keywords": [
     "3d object",
-    "geometry shape",
     "solid figure",
     "block",
     "dimension",

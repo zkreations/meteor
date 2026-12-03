@@ -6,10 +6,7 @@
   ],
   "tags": [
     "hidden",
-    "invisible",
-    "privacy",
-    "mask",
-    "conceal"
+    "privacy"
   ],
   "keywords": [
     "toggle visibility",
@@ -19,6 +16,8 @@
     "mask password",
     "disable view",
     "secret info",
-    "hidden icon"
+    "invisible",
+    "mask",
+    "conceal"
   ]
 }

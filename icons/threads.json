@@ -12,7 +12,6 @@
     "chat",
     "posts",
     "discussion",
-    "meta",
     "community",
     "logo"
   ],
@@ -24,6 +23,7 @@
     "short posts",
     "twitter alternative",
     "online community",
-    "engagement"
+    "engagement",
+    "meta"
   ]
 }

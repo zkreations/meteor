@@ -6,11 +6,6 @@
     "layout"
   ],
   "tags": [
-    "expand",
-    "maximize",
-    "fullscreen",
-    "grow",
-    "resize",
     "control"
   ],
   "keywords": [
@@ -21,6 +16,10 @@
     "zoom out container",
     "resize larger",
     "show more",
-    "full screen"
+    "full screen",
+    "maximize",
+    "fullscreen",
+    "grow",
+    "resize"
   ]
 }

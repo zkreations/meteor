@@ -6,9 +6,7 @@
     "editing"
   ],
   "tags": [
-    "check",
     "verified",
-    "completed",
     "approval"
   ],
   "keywords": [
@@ -19,6 +17,7 @@
     "verified document",
     "clipboard validation",
     "completed form",
-    "reviewed document"
+    "reviewed document",
+    "completed"
   ]
 }

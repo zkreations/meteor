@@ -8,9 +8,7 @@
   "tags": [
     "ui",
     "media",
-    "zoom",
     "magnify",
-    "enlarge",
     "scale",
     "view"
   ],
@@ -22,6 +20,7 @@
     "scale up",
     "zoom level",
     "map zoom",
-    "document magnification"
+    "document magnification",
+    "enlarge"
   ]
 }

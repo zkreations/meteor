@@ -9,8 +9,6 @@
     "warning",
     "alert",
     "danger",
-    "exclamation",
-    "caution",
     "attention"
   ],
   "keywords": [
@@ -22,6 +20,7 @@
     "attention required",
     "hazard",
     "problem detected",
-    "validation warning"
+    "validation warning",
+    "caution"
   ]
 }

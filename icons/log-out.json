@@ -9,8 +9,7 @@
     "authentication",
     "account",
     "access",
-    "session",
-    "exit"
+    "session"
   ],
   "keywords": [
     "user authentication",
@@ -20,6 +19,7 @@
     "sign out of account",
     "terminate session",
     "disconnect user",
-    "end user session"
+    "end user session",
+    "exit"
   ]
 }

@@ -6,11 +6,9 @@
   ],
   "tags": [
     "alert",
-    "info",
     "information",
     "help",
     "details",
-    "tooltip",
     "notice"
   ],
   "keywords": [
@@ -22,6 +20,7 @@
     "tooltip info",
     "guidance",
     "explanation",
-    "ui hint"
+    "ui hint",
+    "tooltip"
   ]
 }

@@ -6,8 +6,6 @@
     "brands"
   ],
   "tags": [
-    "code editor",
-    "ide",
     "software",
     "programming",
     "logo"
@@ -19,6 +17,8 @@
     "extensions",
     "intellisense",
     "terminal",
-    "git integration"
+    "git integration",
+    "code editor",
+    "ide"
   ]
 }

@@ -14,7 +14,6 @@
     "logo"
   ],
   "keywords": [
-    "LLMs",
     "generative ai",
     "code generation",
     "software development",
@@ -22,7 +21,6 @@
     "terminal agent",
     "developer workflow",
     "code review",
-    "anthropic",
-    "claude ai"
+    "anthropic"
   ]
 }
