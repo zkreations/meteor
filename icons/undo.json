@@ -1,0 +1,26 @@
+{
+  "name": "undo",
+  "title": "Undo",
+  "categories": [
+    "arrows",
+    "editing"
+  ],
+  "tags": [
+    "history",
+    "revert",
+    "restore",
+    "backward"
+  ],
+  "keywords": [
+    "undo changes",
+    "restore previous state",
+    "reverse operation",
+    "cancel last action",
+    "editing history",
+    "go back",
+    "recover changes",
+    "text editor",
+    "command z",
+    "ctrl z"
+  ]
+}
