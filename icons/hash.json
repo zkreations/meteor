@@ -1,7 +1,26 @@
 {
   "name": "hash",
   "title": "Hash",
-  "categories": [],
-  "tags": [],
-  "keywords": []
+  "categories": [
+    "editing",
+    "social"
+  ],
+  "tags": [
+    "symbol",
+    "number",
+    "punctuation",
+    "hashtag",
+    "special-character"
+  ],
+  "keywords": [
+    "hash symbol",
+    "social media tag",
+    "HTML anchor",
+    "markdown heading",
+    "programming syntax",
+    "CSS selector",
+    "URL fragment",
+    "number sign",
+    "hexadecimal prefix"
+  ]
 }
