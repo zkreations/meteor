@@ -1,0 +1,24 @@
+{
+  "name": "ticket",
+  "title": "Ticket",
+  "categories": [
+    "shopping",
+    "communication"
+  ],
+  "tags": [
+    "coupon",
+    "pass",
+    "event",
+    "support",
+    "voucher"
+  ],
+  "keywords": [
+    "support ticket",
+    "discount coupon",
+    "event pass",
+    "promo code",
+    "helpdesk",
+    "admission ticket",
+    "voucher"
+  ]
+}
