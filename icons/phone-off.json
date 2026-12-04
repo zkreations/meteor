@@ -1,0 +1,24 @@
+{
+  "name": "phone-off",
+  "title": "Phone Off",
+  "categories": [
+    "communication",
+    "devices"
+  ],
+  "tags": [
+    "call",
+    "hangup",
+    "mute",
+    "disabled",
+    "voice"
+  ],
+  "keywords": [
+    "end call",
+    "hang up",
+    "disable phone",
+    "missed call",
+    "no calls",
+    "voice off",
+    "call disconnected"
+  ]
+}
