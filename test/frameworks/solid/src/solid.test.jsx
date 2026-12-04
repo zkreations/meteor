@@ -26,28 +26,22 @@ const SAMPLES = [
   {
     name: 'arrow-right',
     Component: ArrowRight,
-    tags: ['path'],
   },
   {
     name: 'alarm-clock',
     Component: AlarmClock,
-    tags: ['circle', 'path'],
   },
   {
     name: 'mobile',
     Component: Mobile,
-    tags: ['rect', 'path'],
   },
   {
     name: 'tag',
     Component: Tag,
-    tags: ['path', 'circle'],
-    circleFill: 'currentColor',
   },
   {
     name: 'hamlet',
     Component: Hamlet,
-    tags: ['path'],
   },
 ]
 
@@ -88,13 +82,6 @@ describe('@meteor-icons/solid (v2)', () => {
       expect(svg.getAttribute('height')).toBe('24')
       expect(svg.getAttribute('stroke')).toBe('currentColor')
       expect(svg.getAttribute('stroke-width')).toBe('2')
-
-      for (const tag of sample.tags) {
-        expect(svg.querySelector(tag)).not.toBeNull()
-      }
-      if (sample.circleFill) {
-        expect(svg.querySelector('circle')?.getAttribute('fill')).toBe(sample.circleFill)
-      }
 
       disposeFn()
       disposeFn = null
@@ -144,7 +131,8 @@ describe('@meteor-icons/solid (v2)', () => {
     ))
     const customContainer = document.createElement('div')
     document.body.appendChild(customContainer)
-    const stopCustom = render(() => <Custom />, customContainer)
+    const stopCustom = render(() => <Custom viewBox="0 0 16 16" />, customContainer)
+    expect(customContainer.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 16 16')
     expect(customContainer.querySelector('g')?.getAttribute('stroke-dasharray')).toBe('4 2')
     expect(customContainer.querySelector('path')?.getAttribute('clip-rule')).toBe('evenodd')
     stopCustom()

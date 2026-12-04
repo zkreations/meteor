@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -236,7 +236,7 @@ describe('build pipeline utilities', () => {
     )).toThrow(/Unknown build target "unknown-target"/)
   })
 
-  it('generates consistent READMEs including --i-color and keeps Solid runtime viewBox overridable', () => {
+  it('generates consistent READMEs including --i-color', () => {
     const coreReadme = buildReadme({
       ...PACKAGE_README_CONFIGS.core,
       dirKey: 'core',
@@ -244,9 +244,6 @@ describe('build pipeline utilities', () => {
     })
     expect(coreReadme).toContain('packages/core/assets/cover.png')
     expect(coreReadme).toContain('`--i-color`')
-
-    const solidRuntime = readFileSync(resolve(workspaceRoot, 'build/targets/frameworks/runtimes/solid.jsx'), 'utf8')
-    expect(solidRuntime.indexOf('viewBox={DEFAULTS.viewBox}')).toBeLessThan(solidRuntime.indexOf('{...rest}'))
   })
 
   it('validates icon metadata schema and generates draft templates cleanly', () => {
