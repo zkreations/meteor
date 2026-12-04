@@ -5,8 +5,6 @@ import { clamp, safeParseInt } from '@shared/number'
 import { SIZE_MAX, SIZE_MIN, sizeToSlider, sliderToSize } from './iconSizeScale'
 import { DEFAULT_ICON_SETTINGS, setIconSettings } from './settingsStore'
 
-// Initializes the icon settings panel functionality within a given root element.
-// @param root - The root element containing the settings panel controls
 export function initIconSettings(root: HTMLElement) {
   const colorInput = root.querySelector<HTMLInputElement>('[data-setting-color]')
   const colorValue = root.querySelector('[data-color-value]')

@@ -1,6 +1,5 @@
 let cachedScrollbarWidth: number | null = null
 
-// Get the width of the scrollbar in pixels.
 export function getScrollbarWidth(): number {
   if (cachedScrollbarWidth !== null) {
     return cachedScrollbarWidth
@@ -35,8 +34,6 @@ export function lockScroll() {
   }
 }
 
-// Restore the document body's scroll and remove scrollbar compensation.
-// @param element - Optional element to wait for transitionend
 export async function unlockScroll(element?: HTMLElement) {
   return new Promise<void>((resolve) => {
     if (!element || getComputedStyle(element).transitionDuration === '0s') {

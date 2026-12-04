@@ -4,17 +4,12 @@ import { cloneSvg, svgToPng } from '@shared/svg/svg'
 import { showToast } from '@shared/ui/toast'
 import { getIconSettings } from '../icon-settings/settingsStore'
 
-// Remove all attributes from an element
-// @param element - The element to clear attributes from
 function clearAttributes(element: Element): void {
   Array.from(element.attributes).forEach((attr) => {
     element.removeAttribute(attr.name)
   })
 }
 
-// Get a processed SVG string with the current configuration applied
-// @param svg - The SVG element to process
-// @param config - The configuration to apply (size, stroke, color)
 function getProcessedSvgString(
   svg: SVGElement,
   name: string,
@@ -55,8 +50,6 @@ function getProcessedMinimalSvgString(
   return clone.outerHTML
 }
 
-// Copy Minimal SVG string to clipboard
-// @param svg SVG element to copy
 export async function copyIconMinimalSvg(svg: SVGElement, name: string) {
   const svgStr = getProcessedMinimalSvgString(svg, name)
 
@@ -69,8 +62,6 @@ export async function copyIconMinimalSvg(svg: SVGElement, name: string) {
   }
 }
 
-// Copy Full SVG string to clipboard
-// @param svg SVG element to copy
 export async function copyIconSvg(svg: SVGElement, name: string) {
   const config = getIconSettings()
   const svgStr = getProcessedSvgString(svg, name, config)
@@ -84,9 +75,6 @@ export async function copyIconSvg(svg: SVGElement, name: string) {
   }
 }
 
-// Download SVG file
-// @param svg SVG element to download
-// @param name Base name for the downloaded file (without extension)
 export function downloadIconSvg(svg: SVGElement, name: string) {
   const config = getIconSettings()
   const svgStr = getProcessedSvgString(svg, name, config)
@@ -94,10 +82,6 @@ export function downloadIconSvg(svg: SVGElement, name: string) {
   showToast('SVG downloaded!')
 }
 
-// Download PNG file generated from SVG
-// @param svg SVG element to convert and download
-// @param name Base name for the downloaded file (without extension)
-// @param fallbackSize Size to use if the config size is invalid
 export async function downloadIconPng(svg: SVGElement, name: string, fallbackSize: number) {
   const config = getIconSettings()
   const svgStr = getProcessedSvgString(svg, name, config)

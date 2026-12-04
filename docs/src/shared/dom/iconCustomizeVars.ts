@@ -6,9 +6,6 @@ export interface IconCustomizeConfig {
   size: string
 }
 
-// Apply the icon customization CSS variables (--icon-customize-*) to an element,
-// @param target - element to set the CSS variables on
-// @param config - the active color/stroke/size configuration
 export function applyIconCustomizeVars(target: HTMLElement, config: IconCustomizeConfig): void {
   const visualSize = clamp(safeParseInt(config.size, 24), 16, 64)
 

@@ -12,10 +12,6 @@ export interface IconActionButtonsOptions {
   pngFallbackSize?: number
 }
 
-// Binds click event listeners to icon action buttons (copy SVG, download PNG/SVG) within a root element.
-// @param root - The root element containing the action buttons
-// @param resolveTarget - A function that resolves the target SVG element and its name based on the clicked button
-// @param options - Optional configuration for the action buttons (e.g., PNG fallback size)
 export function bindIconActionButtons(
   root: HTMLElement,
   resolveTarget: IconActionTargetResolver,
@@ -52,8 +48,6 @@ export function bindIconActionButtons(
   })
 }
 
-// Initialize icon action buttons (copy/download) in icon cards
-// @param root Root element to attach listeners to (e.g. document.body)
 export function initIconActions(root: HTMLElement) {
   bindIconActionButtons(root, (trigger) => {
     const container = trigger.closest<HTMLElement>('[data-name]')

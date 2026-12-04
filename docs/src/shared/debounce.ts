@@ -9,10 +9,6 @@ interface DebounceOptions {
   trailing?: boolean
 }
 
-// Delays execution until no calls occur within the given time
-// @param fn - The function to debounce
-// @param delay - The delay in milliseconds
-// @param options - Optional configuration for leading and trailing execution
 export function debounce<T extends (...args: any[]) => any>(
   fn: T,
   delay = 200,

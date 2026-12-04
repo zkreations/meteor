@@ -1,5 +1,3 @@
-// This script implements lazy loading for icons in the icon grid.
-// @param root - The root element containing the icon cards.
 export function initLazyLoadIcons(root: HTMLElement) {
   const cards = root.querySelectorAll<HTMLElement>('.icon-card[data-name]')
 
