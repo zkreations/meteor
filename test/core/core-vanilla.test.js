@@ -37,12 +37,11 @@ describe('core vanilla api', () => {
     expect(stillMissing).not.toBeNull()
   })
 
-  it('supports minimal mode, data-i-minimal, and camelCase attrs normalization', () => {
-    document.body.innerHTML = '<i data-i="star" class="hero"></i><i data-i="hamlet" data-i-minimal></i>'
+  it('supports camelCase attrs normalization', () => {
+    document.body.innerHTML = '<i data-i="star" class="hero"></i><i data-i="hamlet"></i>'
 
     createIcons({
       icons: { Star },
-      minimal: true,
       attrs: {
         strokeWidth: 1.5,
         className: 'custom-cls',
@@ -55,8 +54,8 @@ describe('core vanilla api', () => {
     expect(starSvg?.getAttribute('class')).toBe('i i-star custom-cls hero')
     expect(starSvg?.getAttribute('stroke-width')).toBe('1.5')
     expect(starSvg?.hasAttribute('xmlns')).toBe(false)
-    expect(starSvg?.hasAttribute('width')).toBe(false)
-    expect(starSvg?.hasAttribute('fill')).toBe(false)
+    expect(starSvg?.getAttribute('width')).toBe('24')
+    expect(starSvg?.getAttribute('fill')).toBe('none')
 
     createIcons({
       icons,
@@ -66,16 +65,15 @@ describe('core vanilla api', () => {
     const hamletSvg = document.querySelector('svg.i-hamlet')
     expect(hamletSvg).not.toBeNull()
     expect(hamletSvg?.getAttribute('viewBox')).toBe('0 0 24 24')
-    expect(hamletSvg?.hasAttribute('data-i-minimal')).toBe(false)
     expect(hamletSvg?.hasAttribute('xmlns')).toBe(false)
     expect(hamletSvg?.getAttribute('stroke-width')).toBe('1.25')
   })
 
-  it('supports custom root, data-i-minimal="false", { nodes } maps, camelCase attrs, and icon key normalization', () => {
+  it('supports custom root, { nodes } maps, camelCase attrs, and icon key normalization', () => {
     document.body.innerHTML = `
       <div id="scoped">
         <i data-i="star"></i>
-        <i data-i="arrow-right" data-i-minimal="false"></i>
+        <i data-i="arrow-right"></i>
       </div>
       <i id="outside" data-i="star"></i>
     `
@@ -83,7 +81,6 @@ describe('core vanilla api', () => {
     const scopedRoot = document.getElementById('scoped')
     createIcons({
       root: scopedRoot,
-      minimal: true,
       icons: {
         Star: { nodes: Star },
         arrow_right: icons['arrow-right'],
@@ -98,13 +95,12 @@ describe('core vanilla api', () => {
     expect(starSvg).not.toBeNull()
     expect(starSvg?.getAttribute('preserveAspectRatio')).toBe('xMidYMid slice')
     expect(starSvg?.hasAttribute('hidden')).toBe(false)
-    expect(starSvg?.hasAttribute('width')).toBe(false)
+    expect(starSvg?.getAttribute('width')).toBe('24')
 
     const arrowSvg = scopedRoot?.querySelector('svg.i-arrow-right')
     expect(arrowSvg).not.toBeNull()
     expect(arrowSvg?.getAttribute('width')).toBe('24')
     expect(arrowSvg?.getAttribute('stroke')).toBe('currentColor')
-    expect(arrowSvg?.hasAttribute('data-i-minimal')).toBe(false)
 
     expect(document.getElementById('outside')?.tagName.toLowerCase()).toBe('i')
   })

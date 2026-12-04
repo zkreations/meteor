@@ -7,7 +7,6 @@ const validProps: IconProps = {
   'size': 32,
   'strokeWidth': 1.25,
   'color': 'tomato',
-  'minimal': true,
   'class': 'hero',
   'aria-label': 'alarm',
 }
@@ -15,7 +14,7 @@ const validProps: IconProps = {
 export function checkTypes() {
   return [
     AlarmClock(validProps),
-    ArrowRight({ minimal: true }),
+    ArrowRight({ class: 'mini' }),
     AlarmClockSubpath(validProps),
   ]
 }

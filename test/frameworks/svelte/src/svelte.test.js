@@ -89,7 +89,7 @@ describe('@meteor-icons/svelte (v5)', () => {
     }
   })
 
-  it('supports custom props, passthrough attributes, and minimal mode without duplicated markup', () => {
+  it('supports custom props and passthrough attributes without duplicated markup', () => {
     const fullEl = mountSvelte(ArrowRight, {
       'size': 48,
       'color': 'red',
@@ -108,15 +108,14 @@ describe('@meteor-icons/svelte (v5)', () => {
     mountedInstance = null
     containerEl.remove()
 
-    const minEl = mountSvelte(AlarmClock, {
-      'minimal': true,
+    const alarmEl = mountSvelte(AlarmClock, {
       'class': 'icon-lg',
-      'data-testid': 'min',
+      'data-testid': 'alarm',
     })
-    const minSvg = minEl.querySelector('svg')
-    assertRenderedSvg(minSvg, 'alarm-clock', { minimal: true, extraClass: 'icon-lg' })
-    expect(minSvg.querySelector('circle')).not.toBeNull()
-    expect(minSvg.querySelector('path')).not.toBeNull()
+    const alarmSvg = alarmEl.querySelector('svg')
+    assertRenderedSvg(alarmSvg, 'alarm-clock', { extraClass: 'icon-lg' })
+    expect(alarmSvg.querySelector('circle')?.namespaceURI).toBe('http://www.w3.org/2000/svg')
+    expect(alarmSvg.querySelector('path')?.namespaceURI).toBe('http://www.w3.org/2000/svg')
   })
 
   it('tree-shakes in a real Vite production build', async () => {
@@ -135,7 +134,7 @@ describe('@meteor-icons/svelte (v5)', () => {
       })
 
       assertTreeShakenDist(distDir, {
-        expectedSnippets: ['i-alarm-clock', 'm1 4 3-3m16 0 3 3M12 7v5l3 3'],
+        expectedSnippets: ['alarm-clock', 'm1 4 3-3m16 0 3 3M12 7v5l3 3'],
       })
     }
     finally {

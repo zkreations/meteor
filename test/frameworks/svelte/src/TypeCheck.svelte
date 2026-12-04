@@ -5,8 +5,8 @@
 
 <main>
   <AlarmClock size={32} strokeWidth={1.25} color="tomato" class="hero" aria-label="alarm" />
-  <ArrowRight minimal class="mini" />
+  <ArrowRight class="mini" />
   <Tag size="20" />
   <Hamlet />
-  <AlarmClockSubpath minimal data-testid="subpath" />
+  <AlarmClockSubpath data-testid="subpath" />
 </main>

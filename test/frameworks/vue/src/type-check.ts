@@ -11,9 +11,9 @@ export function renderExample() {
       'class': 'hero',
       'aria-label': 'alarm',
     }),
-    h(ArrowRight, { minimal: true, class: 'mini' }),
+    h(ArrowRight, { class: 'mini' }),
     h(Tag, { size: '20' }),
     h(Hamlet),
-    h(AlarmClockSubpath, { 'minimal': true, 'data-testid': 'subpath' }),
+    h(AlarmClockSubpath, { 'data-testid': 'subpath' }),
   ])
 }

@@ -90,17 +90,16 @@ describe('@meteor-icons/solid (v2)', () => {
     }
   })
 
-  it('preserves fine-grained reactivity for size, color, class, and minimal props', () => {
+  it('preserves fine-grained reactivity for size, color, and class props', () => {
     const [size, setSize] = createSignal(24)
-    const [minimal, setMinimal] = createSignal(false)
+    const [color, setColor] = createSignal('red')
     const [extraClass, setExtraClass] = createSignal('initial')
 
     const el = mountSolid(() => (
       <ArrowRight
         size={size()}
-        color="red"
+        color={color()}
         strokeWidth={1.5}
-        minimal={minimal()}
         class={extraClass()}
         data-testid="reactive-icon"
       />
@@ -114,15 +113,14 @@ describe('@meteor-icons/solid (v2)', () => {
     assertRenderedSvg(svg, 'arrow-right', { extraClass: 'initial' })
 
     setSize(48)
+    setColor('blue')
     setExtraClass('updated')
     flush()
     expect(svg.getAttribute('width')).toBe('48')
     expect(svg.getAttribute('height')).toBe('48')
+    expect(svg.getAttribute('stroke')).toBe('blue')
     expect(svg.getAttribute('class')).toContain('updated')
-
-    setMinimal(true)
-    flush()
-    assertRenderedSvg(svg, 'arrow-right', { minimal: true, extraClass: 'updated' })
+    assertRenderedSvg(svg, 'arrow-right', { extraClass: 'updated' })
 
     const Custom = createIcon('custom-shape', () => (
       <g class="grp" stroke-width="3" stroke-dasharray="4 2">

@@ -89,7 +89,7 @@ describe('@meteor-icons/vue', () => {
     }
   })
 
-  it('supports custom props, minimal mode, and dashed attributes in custom icons', () => {
+  it('supports custom props and dashed attributes in custom icons', () => {
     const el = renderVue(() => h('div', {}, [
       h(ArrowRight, {
         'size': 48,
@@ -99,7 +99,6 @@ describe('@meteor-icons/vue', () => {
         'data-testid': 'full',
       }),
       h(AlarmClock, {
-        minimal: true,
         class: 'icon-lg',
       }),
     ]))
@@ -110,7 +109,7 @@ describe('@meteor-icons/vue', () => {
     expect(svgs[0].getAttribute('stroke-width')).toBe('1.5')
     expect(svgs[0].getAttribute('data-testid')).toBe('full')
     assertRenderedSvg(svgs[0], 'arrow-right', { extraClass: 'extra-class' })
-    assertRenderedSvg(svgs[1], 'alarm-clock', { minimal: true, extraClass: 'icon-lg' })
+    assertRenderedSvg(svgs[1], 'alarm-clock', { extraClass: 'icon-lg' })
 
     const Custom = createIcon('custom-shape', [
       {

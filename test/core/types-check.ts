@@ -9,7 +9,6 @@ createIcons({
     'alarm-clock': AlarmClock,
   },
   nameAttr: 'data-i',
-  minimal: true,
   attrs: {
     'stroke-width': 1.5,
     'strokeWidth': 1.5,

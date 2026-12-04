@@ -8,10 +8,10 @@ export function Example() {
   return (
     <main>
       <AlarmClock ref={ref} size={32} strokeWidth={1.25} color="tomato" className="hero" aria-label="alarm" />
-      <ArrowRight minimal className="mini" />
+      <ArrowRight className="mini" />
       <Tag size="20" />
       <Hamlet />
-      <AlarmClockSubpath minimal data-testid="subpath" />
+      <AlarmClockSubpath data-testid="subpath" />
     </main>
   )
 }

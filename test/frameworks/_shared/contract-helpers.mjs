@@ -78,7 +78,7 @@ export function assertBarrelExports(packageDir, { iconExt, indexExt = iconExt })
   }
 }
 
-export function assertRenderedSvg(svg, iconName, { minimal = false, extraClass = '' } = {}) {
+export function assertRenderedSvg(svg, iconName, { extraClass = '' } = {}) {
   expect(svg).not.toBeNull()
   expect(svg.getAttribute('viewBox')).toBe('0 0 24 24')
 
@@ -88,26 +88,10 @@ export function assertRenderedSvg(svg, iconName, { minimal = false, extraClass =
     expect(cls).toContain(extraClass)
   }
 
-  if (minimal) {
-    for (const attr of [
-      'xmlns',
-      'width',
-      'height',
-      'fill',
-      'stroke',
-      'stroke-width',
-      'stroke-linecap',
-      'stroke-linejoin',
-    ]) {
-      expect(svg.hasAttribute(attr)).toBe(false)
-    }
-  }
-  else {
-    expect(svg.getAttribute('xmlns')).toBe('http://www.w3.org/2000/svg')
-    expect(svg.getAttribute('fill')).toBe('none')
-    expect(svg.getAttribute('stroke-linecap')).toBe('round')
-    expect(svg.getAttribute('stroke-linejoin')).toBe('round')
-  }
+  expect(svg.hasAttribute('xmlns')).toBe(false)
+  expect(svg.getAttribute('fill')).toBe('none')
+  expect(svg.getAttribute('stroke-linecap')).toBe('round')
+  expect(svg.getAttribute('stroke-linejoin')).toBe('round')
 }
 
 export function assertTreeShakenDist(

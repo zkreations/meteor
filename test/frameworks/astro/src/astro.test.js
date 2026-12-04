@@ -70,7 +70,7 @@ describe('@meteor-icons/astro', () => {
     }
   })
 
-  it('supports custom props, passthrough attributes, and minimal mode via AstroContainer', async () => {
+  it('supports custom props and passthrough attributes via AstroContainer', async () => {
     const container = await AstroContainer.create()
 
     const fullHtml = await container.renderToString(ArrowRight, {
@@ -89,17 +89,16 @@ describe('@meteor-icons/astro', () => {
     expect(fullSvg.getAttribute('data-testid')).toBe('full')
     assertRenderedSvg(fullSvg, 'arrow-right', { extraClass: 'extra-class' })
 
-    const minHtml = await container.renderToString(AlarmClock, {
+    const alarmHtml = await container.renderToString(AlarmClock, {
       props: {
-        'minimal': true,
         'class': 'icon-lg',
-        'data-testid': 'min',
+        'data-testid': 'alarm',
       },
     })
-    const minSvg = parseSvg(minHtml)
-    assertRenderedSvg(minSvg, 'alarm-clock', { minimal: true, extraClass: 'icon-lg' })
-    expect(minSvg.querySelector('circle')).not.toBeNull()
-    expect(minSvg.querySelector('path')).not.toBeNull()
+    const alarmSvg = parseSvg(alarmHtml)
+    assertRenderedSvg(alarmSvg, 'alarm-clock', { extraClass: 'icon-lg' })
+    expect(alarmSvg.querySelector('circle')).not.toBeNull()
+    expect(alarmSvg.querySelector('path')).not.toBeNull()
   })
 
   it('builds a real Astro consumer page without bundling unused icons', () => {

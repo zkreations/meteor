@@ -83,7 +83,7 @@ describe('@meteor-icons/preact', () => {
     }
   })
 
-  it('supports custom props, minimal mode, refs, and normalized custom children', () => {
+  it('supports custom props, refs, and normalized custom children', () => {
     const ref = createRef()
     const el = renderPreact(
       h('div', {}, [
@@ -97,8 +97,7 @@ describe('@meteor-icons/preact', () => {
           'data-testid': 'full',
         }),
         h(AlarmClock, {
-          key: 'min',
-          minimal: true,
+          key: 'alarm',
           className: 'icon-lg',
         }),
       ]),
@@ -112,7 +111,7 @@ describe('@meteor-icons/preact', () => {
     expect(svgs[0].getAttribute('stroke-width')).toBe('1.5')
     expect(svgs[0].getAttribute('data-testid')).toBe('full')
     assertRenderedSvg(svgs[0], 'arrow-right', { extraClass: 'extra-class' })
-    assertRenderedSvg(svgs[1], 'alarm-clock', { minimal: true, extraClass: 'icon-lg' })
+    assertRenderedSvg(svgs[1], 'alarm-clock', { extraClass: 'icon-lg' })
 
     const Custom = createIcon('custom-shape', [
       {

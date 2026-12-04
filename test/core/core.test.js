@@ -102,7 +102,6 @@ describe('core package contract', () => {
     })).not.toThrow()
     expect(() => createIcons({
       icons: { Star },
-      minimal: true,
       attrs: { strokeWidth: 1.5 },
     })).not.toThrow()
   })
