@@ -18,6 +18,7 @@ export const ALLOWED_TAGS = new Set([
   'path',
   'circle',
   'rect',
+  'ellipse',
 ])
 export const ALLOWED_ORTHO_ARROW_LENGTHS = new Set([5, 6, 10])
 export const ALLOWED_DIAG_ARROW_LENGTHS = new Set([3, 4, 5, 7])

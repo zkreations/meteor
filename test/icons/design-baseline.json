@@ -1,16 +1,5 @@
 {
-  "duplicates": [
-    [
-      "grid-dots",
-      "grip"
-    ]
-  ],
-  "rectRx": [
-    "instagram"
-  ],
-  "rectRy": [
-    "mobile"
-  ],
+  "duplicates": [],
   "childStyleOverrides": [
     "tag"
   ],
@@ -25,27 +14,6 @@
     "openai",
     "star",
     "upload-cloud"
-  ],
-  "nonAllowedCornerArcs": [
-    "brush",
-    "chess-bishop",
-    "cookie",
-    "crab",
-    "elephant",
-    "facebook",
-    "figma",
-    "moon",
-    "palette",
-    "phone",
-    "quote-left",
-    "quote-right",
-    "refresh",
-    "rotate",
-    "rss",
-    "sticker",
-    "tumblr",
-    "whale",
-    "whatsapp"
   ],
   "arrowDiagLengthIcons": [
     "chevron-down",
