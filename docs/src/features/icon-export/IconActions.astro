@@ -1,18 +1,18 @@
 ---
-import { Download, Image, Copy, Sparkles } from '@meteor-icons/astro'
+import { Copy, FileCode, FileDown, ImageDown } from '@meteor-icons/astro'
 ---
 
 <div class="flex items-center gap-2 relative">
-  <button type="button" data-action-copy-minimal class="btn icon-action text-hidden">
-    <Sparkles class="w-5 h-5" /> Copy Minimal SVG
+  <button type="button" data-action-copy-minimal class="btn icon-action text-hidden" aria-label="Copy Minimal SVG">
+    <FileCode class="w-5 h-5" /> Minimal
   </button>
-  <button type="button" data-action-copy-svg class="btn icon-action text-hidden">
-    <Copy class="w-5 h-5" /> Copy Full SVG
+  <button type="button" data-action-copy-svg class="btn icon-action text-hidden" aria-label="Copy Full SVG">
+    <Copy class="w-5 h-5" /> Copy SVG
   </button>
-  <button type="button" data-action-download-png class="btn icon-action text-hidden">
-    <Image class="w-5 h-5" /> PNG
+  <button type="button" data-action-download-png class="btn icon-action text-hidden" aria-label="Download PNG">
+    <ImageDown class="w-5 h-5" /> PNG
   </button>
-  <button type="button" data-action-download-svg class="btn icon-action text-hidden">
-    <Download class="w-5 h-5" /> SVG
+  <button type="button" data-action-download-svg class="btn icon-action text-hidden" aria-label="Download SVG">
+    <FileDown class="w-5 h-5" /> SVG
   </button>
 </div>
