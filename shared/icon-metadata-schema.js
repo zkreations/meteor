@@ -14,12 +14,6 @@ export const REQUIRED_META_KEYS = [
   'title',
 ]
 
-/**
- * Converts a kebab-case icon name to PascalCase.
- *
- * @param {string} value
- * @returns {string} PascalCase identifier.
- */
 export function toPascalCase(value) {
   return value
     .split('-')
@@ -27,12 +21,6 @@ export function toPascalCase(value) {
     .join('')
 }
 
-/**
- * Formats a kebab-case icon name into a human-readable default title.
- *
- * @param {string} iconName
- * @returns {string} Title-cased icon title.
- */
 export function toTitleFromIconName(iconName) {
   return iconName
     .split('-')
@@ -41,12 +29,6 @@ export function toTitleFromIconName(iconName) {
     .join(' ')
 }
 
-/**
- * Builds a draft metadata object for newly added SVGs.
- *
- * @param {string} iconName
- * @returns {{ name: string, title: string, categories: string[], tags: string[], keywords: string[] }} Draft metadata template.
- */
 export function createDraftIconMetadata(iconName) {
   return {
     name: iconName,
