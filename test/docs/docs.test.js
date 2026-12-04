@@ -28,6 +28,7 @@ vi.mock('astro:content', () => ({
         title: 'Arrow Right',
         categories: ['arrows'],
         tags: ['direction'],
+        keywords: ['pointer'],
       },
     },
   ]),
@@ -73,7 +74,7 @@ describe('docs utilities and search index', () => {
       },
       {
         name: 'arrow-right',
-        searchIndex: 'arrow-right arrow right arrows direction',
+        searchIndex: 'arrow-right arrow right arrows direction pointer',
       },
     ])
     expect(payload.categories).toEqual([

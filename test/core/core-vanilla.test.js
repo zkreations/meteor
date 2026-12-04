@@ -77,6 +77,44 @@ describe('core vanilla api', () => {
     expect(hamletSvg?.getAttribute('stroke-width')).toBe('1.25')
   })
 
+  it('supports custom root, data-i-minimal="false", { nodes } maps, camelCase attrs, and icon key normalization', () => {
+    document.body.innerHTML = `
+      <div id="scoped">
+        <i data-i="star"></i>
+        <i data-i="arrow-right" data-i-minimal="false"></i>
+      </div>
+      <i id="outside" data-i="star"></i>
+    `
+
+    const scopedRoot = document.getElementById('scoped')
+    createIcons({
+      root: scopedRoot,
+      minimal: true,
+      icons: {
+        Star: { nodes: Star },
+        arrow_right: icons['arrow-right'],
+      },
+      attrs: {
+        preserveAspectRatio: 'xMidYMid slice',
+        hidden: false,
+      },
+    })
+
+    const starSvg = scopedRoot?.querySelector('svg.i-star')
+    expect(starSvg).not.toBeNull()
+    expect(starSvg?.getAttribute('preserveAspectRatio')).toBe('xMidYMid slice')
+    expect(starSvg?.hasAttribute('hidden')).toBe(false)
+    expect(starSvg?.hasAttribute('width')).toBe(false)
+
+    const arrowSvg = scopedRoot?.querySelector('svg.i-arrow-right')
+    expect(arrowSvg).not.toBeNull()
+    expect(arrowSvg?.getAttribute('width')).toBe('24')
+    expect(arrowSvg?.getAttribute('stroke')).toBe('currentColor')
+    expect(arrowSvg?.hasAttribute('data-i-minimal')).toBe(false)
+
+    expect(document.getElementById('outside')?.tagName.toLowerCase()).toBe('i')
+  })
+
   it('browser bundle exposes meteorIcons global and renders', () => {
     const workspaceRoot = resolve(import.meta.dirname, '../..')
     const browserBundle = readFileSync(resolve(workspaceRoot, 'packages/core/exports/icons.js'), 'utf8')
