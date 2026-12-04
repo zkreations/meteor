@@ -15,7 +15,3 @@ export function getIconSettings(): IconCustomizeConfig {
 export function setIconSettings(config: IconCustomizeConfig): void {
   activeSettings = { ...config }
 }
-
-export function resetIconSettings(): void {
-  activeSettings = { ...DEFAULT_ICON_SETTINGS }
-}

@@ -3,7 +3,6 @@ import { buildCounterLabel, isIconMatch } from '../../docs/src/features/icon-gri
 import {
   DEFAULT_ICON_SETTINGS,
   getIconSettings,
-  resetIconSettings,
   setIconSettings,
 } from '../../docs/src/features/icon-settings/settingsStore.ts'
 import { extractPathSkeleton } from '../../docs/src/features/icon-skeleton/skeletonGeometry.ts'
@@ -85,7 +84,6 @@ describe('docs utilities and search index', () => {
   })
 
   it('manages decoupled icon settings state cleanly', () => {
-    resetIconSettings()
     expect(getIconSettings()).toEqual(DEFAULT_ICON_SETTINGS)
 
     setIconSettings({ color: '#ff0000', stroke: '1.5', size: '32' })
@@ -94,7 +92,7 @@ describe('docs utilities and search index', () => {
 
     current.size = '99'
     expect(getIconSettings().size).toBe('32')
-    resetIconSettings()
+    setIconSettings(DEFAULT_ICON_SETTINGS)
   })
 })
 
