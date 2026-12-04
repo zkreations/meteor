@@ -111,7 +111,7 @@ ${buildSharedFooter()}
 `
 }
 
-function buildFrameworkReadme({ peerLabel, installPkg, installNote, usageSnippet, subpathSnippet, minimalSnippet, props, exampleSnippet, dirKey }) {
+function buildFrameworkReadme({ peerLabel, installPkg, installNote, usageSnippet, subpathSnippet, props, exampleSnippet, dirKey }) {
   const installationBlock = installNote
     ? `\`\`\`sh
 npm install ${installPkg}
@@ -134,7 +134,6 @@ A lightweight, tree-shakeable icon library for ${peerLabel} applications based o
 - Designed for ${peerLabel}
 - Fully customizable through props
 - Inline SVG rendering
-- Optional minimal SVG attributes mode
 - Optimized for performance
 
 ## Installation
@@ -159,13 +158,9 @@ All icons share the same props:
 
 ${buildPropsTable(props)}
 
-### Minimal mode
+### Styling with CSS
 
-Use the \`minimal\` prop to keep only essential attributes in the generated SVG root (\`class\` and \`viewBox\`).
-
-${minimalSnippet}
-
-If you use minimal mode, you should add the following CSS to your styles for proper icon rendering:
+Every icon includes self-contained SVG presentation attributes (\`width\`, \`height\`, \`stroke\`, \`stroke-width\`, \`fill="none"\`). Because presentation attributes have zero CSS specificity, global rules targeting \`.i\` or utility classes (such as Tailwind) override them automatically without extra configuration:
 
 \`\`\`css
 .i {
@@ -173,9 +168,6 @@ If you use minimal mode, you should add the following CSS to your styles for pro
   width: var(--i-size, 24px);
   height: var(--i-size, 24px);
   stroke: var(--i-color, currentColor);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  fill: none;
 }
 \`\`\`
 

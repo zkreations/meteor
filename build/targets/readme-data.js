@@ -17,12 +17,6 @@ const PROP = {
     default: '2',
     description: 'Controls stroke thickness',
   },
-  minimal: {
-    name: '`minimal`',
-    type: '*boolean*',
-    default: 'false',
-    description: 'Renders only essential SVG attributes (class and viewBox)',
-  },
   className: {
     name: '`className`',
     type: '*string*',
@@ -87,7 +81,6 @@ function frameworkProps(classKey, restKey) {
     PROP.size,
     PROP.color,
     PROP.strokeWidth,
-    PROP.minimal,
     PROP[classKey],
     REST[restKey],
   ]
@@ -98,7 +91,7 @@ export const PACKAGE_README_CONFIGS = {
     type: 'core',
     about: 'A lightweight, source-first icon package that contains the base Meteor Icons assets and generated exports. Unlike the framework wrappers, this package gives you direct access to the raw SVGs, the canonical icon map, and an ESM tree-shakeable vanilla JS runtime — making it suitable for custom build pipelines, CDN usage, and non-framework environments.',
     features: [
-      'Tree-shakeable ESM runtime (v5) with minimal SVG mode support',
+      'Tree-shakeable ESM runtime (v5)',
       'Vanilla JS runtime with no dependencies and full TypeScript declarations',
       'Raw SVG files and canonical icon map included',
       'Browser bundle ready for CDN usage',
@@ -140,13 +133,12 @@ export const PACKAGE_README_CONFIGS = {
       },
       {
         title: 'Vanilla JS (ESM)',
-        description: 'In v5, `createIcons` requires an explicit `icons` map in ESM so unused icons are tree-shaken cleanly. Pass `minimal: true` (or `data-i-minimal` per element) to emit only `class` and `viewBox`:',
+        description: 'In v5, `createIcons` requires an explicit `icons` map in ESM so unused icons are tree-shaken cleanly:',
         snippet: `\`\`\`js
 import { Code, createIcons, Star } from 'meteor-icons'
 
 createIcons({
   icons: { Star, Code },
-  minimal: true,
 })
 \`\`\`
 
@@ -163,7 +155,7 @@ createIcons({ icons })
       },
       {
         title: 'SVG Sprite',
-        description: 'Use the generated sprite file and reference symbols by icon name:',
+        description: 'For pages rendering dozens or hundreds of icons, use the generated sprite file (`exports/icons.svg`) to minimize DOM nodes and leverage browser caching:',
         snippet: `\`\`\`xml
 <svg class="i i-github">
   <use href="icons.svg#github"/>
@@ -230,18 +222,6 @@ export default function App() {
     subpathSnippet: `\`\`\`jsx
 import Code from '@meteor-icons/react/icons/code'
 \`\`\``,
-    minimalSnippet: `\`\`\`jsx
-import { Star } from '@meteor-icons/react'
-
-export default function App() {
-  return (
-    <>
-      <Star minimal />
-      <Star minimal className="icon-lg text-blue-500" />
-    </>
-  )
-}
-\`\`\``,
     props: frameworkProps('className', 'react'),
     exampleSnippet: `\`\`\`jsx
 import { Code } from '@meteor-icons/react'
@@ -270,18 +250,6 @@ export default function App() {
 \`\`\``,
     subpathSnippet: `\`\`\`jsx
 import Code from '@meteor-icons/preact/icons/code'
-\`\`\``,
-    minimalSnippet: `\`\`\`jsx
-import { Star } from '@meteor-icons/preact'
-
-export default function App() {
-  return (
-    <>
-      <Star minimal />
-      <Star minimal className="icon-lg text-blue-500" />
-    </>
-  )
-}
 \`\`\``,
     props: frameworkProps('className', 'preact'),
     exampleSnippet: `\`\`\`jsx
@@ -314,16 +282,6 @@ import { Code, Star } from '@meteor-icons/vue'
     subpathSnippet: `\`\`\`js
 import Code from '@meteor-icons/vue/icons/code'
 \`\`\``,
-    minimalSnippet: `\`\`\`vue
-<script setup>
-import { Star } from '@meteor-icons/vue'
-</script>
-
-<template>
-  <Star :minimal="true" />
-  <Star :minimal="true" class="icon-lg text-blue-500" />
-</template>
-\`\`\``,
     props: frameworkProps('class', 'vue'),
     exampleSnippet: `\`\`\`vue
 <script setup>
@@ -348,18 +306,6 @@ export default function App() {
 \`\`\``,
     subpathSnippet: `\`\`\`jsx
 import Code from '@meteor-icons/solid/icons/code'
-\`\`\``,
-    minimalSnippet: `\`\`\`jsx
-import { Star } from '@meteor-icons/solid'
-
-export default function App() {
-  return (
-    <>
-      <Star minimal />
-      <Star minimal class="icon-lg text-blue-500" />
-    </>
-  )
-}
 \`\`\``,
     props: frameworkProps('class', 'solid'),
     exampleSnippet: `\`\`\`jsx
@@ -386,14 +332,6 @@ export default function App() {
   import Code from '@meteor-icons/svelte/icons/code'
 </script>
 \`\`\``,
-    minimalSnippet: `\`\`\`svelte
-<script>
-  import { Star } from '@meteor-icons/svelte'
-</script>
-
-<Star minimal />
-<Star minimal class='icon-lg text-blue-500' />
-\`\`\``,
     props: frameworkProps('classEmpty', 'svelte'),
     exampleSnippet: `\`\`\`svelte
 <script>
@@ -417,14 +355,6 @@ import { Code, Star } from '@meteor-icons/astro'
 ---
 import Code from '@meteor-icons/astro/icons/code'
 ---
-\`\`\``,
-    minimalSnippet: `\`\`\`astro
----
-import { Star } from '@meteor-icons/astro'
----
-
-<Star minimal />
-<Star minimal class='icon-lg text-blue-500' />
 \`\`\``,
     props: frameworkProps('classEmpty', 'astro'),
     exampleSnippet: `\`\`\`astro

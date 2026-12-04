@@ -21,7 +21,6 @@ A lightweight, tree-shakeable icon library for Vue applications based on Meteor 
 - Designed for Vue
 - Fully customizable through props
 - Inline SVG rendering
-- Optional minimal SVG attributes mode
 - Optimized for performance
 
 ## Installation
@@ -61,26 +60,12 @@ All icons share the same props:
 | `size` | *string \| number* | 24 | Sets width and height |
 | `color` | *string* | currentColor | Defines the stroke color |
 | `strokeWidth` | *string \| number* | 2 | Controls stroke thickness |
-| `minimal` | *boolean* | false | Renders only essential SVG attributes (class and viewBox) |
 | `class` | *string* | - | Additional CSS classes |
 | `...attrs` | *HTML/SVG attrs* | - | Forwarded to the root SVG |
 
-### Minimal mode
+### Styling with CSS
 
-Use the `minimal` prop to keep only essential attributes in the generated SVG root (`class` and `viewBox`).
-
-```vue
-<script setup>
-import { Star } from '@meteor-icons/vue'
-</script>
-
-<template>
-  <Star :minimal="true" />
-  <Star :minimal="true" class="icon-lg text-blue-500" />
-</template>
-```
-
-If you use minimal mode, you should add the following CSS to your styles for proper icon rendering:
+Every icon includes self-contained SVG presentation attributes (`width`, `height`, `stroke`, `stroke-width`, `fill="none"`). Because presentation attributes have zero CSS specificity, global rules targeting `.i` or utility classes (such as Tailwind) override them automatically without extra configuration:
 
 ```css
 .i {
@@ -88,9 +73,6 @@ If you use minimal mode, you should add the following CSS to your styles for pro
   width: var(--i-size, 24px);
   height: var(--i-size, 24px);
   stroke: var(--i-color, currentColor);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  fill: none;
 }
 ```
 

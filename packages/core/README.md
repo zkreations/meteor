@@ -17,7 +17,7 @@ A lightweight, source-first icon package that contains the base Meteor Icons ass
 
 ## Features
 
-- Tree-shakeable ESM runtime (v5) with minimal SVG mode support
+- Tree-shakeable ESM runtime (v5)
 - Vanilla JS runtime with no dependencies and full TypeScript declarations
 - Raw SVG files and canonical icon map included
 - Browser bundle ready for CDN usage
@@ -59,14 +59,13 @@ Load the browser bundle from a CDN and call `createIcons()` to replace all `data
 
 ### Vanilla JS (ESM)
 
-In v5, `createIcons` requires an explicit `icons` map in ESM so unused icons are tree-shaken cleanly. Pass `minimal: true` (or `data-i-minimal` per element) to emit only `class` and `viewBox`:
+In v5, `createIcons` requires an explicit `icons` map in ESM so unused icons are tree-shaken cleanly:
 
 ```js
 import { Code, createIcons, Star } from 'meteor-icons'
 
 createIcons({
   icons: { Star, Code },
-  minimal: true,
 })
 ```
 
@@ -82,7 +81,7 @@ Browse any icon at [meteoricons.com](https://meteoricons.com/) and paste its SVG
 
 ### SVG Sprite
 
-Use the generated sprite file and reference symbols by icon name:
+For pages rendering dozens or hundreds of icons, use the generated sprite file (`exports/icons.svg`) to minimize DOM nodes and leverage browser caching:
 
 ```xml
 <svg class="i i-github">
