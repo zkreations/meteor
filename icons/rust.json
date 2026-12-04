@@ -1,0 +1,24 @@
+{
+  "name": "rust",
+  "title": "Rust",
+  "categories": [
+    "brands",
+    "development"
+  ],
+  "tags": [
+    "logo",
+    "programming",
+    "language",
+    "systems",
+    "software"
+  ],
+  "keywords": [
+    "rust lang",
+    "systems programming",
+    "cargo",
+    "memory safety",
+    "webassembly",
+    "backend language",
+    "rustacean"
+  ]
+}
