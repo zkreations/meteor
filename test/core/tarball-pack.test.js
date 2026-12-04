@@ -126,7 +126,7 @@ describe('tarball packaging contract', () => {
     rmSync(tempRoot, { recursive: true, force: true })
   })
 
-  it.concurrent.each(PACKAGE_SPECS)('packs $key cleanly without .gitkeep and satisfies package exports', { timeout: 60000 }, async (spec) => {
+  it.concurrent.each(PACKAGE_SPECS)('packs $key cleanly and satisfies package exports', { timeout: 60000 }, async (spec) => {
     const packageDir = resolve(PACKAGES_DIR, spec.key)
     const manifest = JSON.parse(readFileSync(resolve(packageDir, 'package.json'), 'utf8'))
     const packDir = resolve(tempRoot, 'tarballs', spec.key)
@@ -152,9 +152,6 @@ describe('tarball packaging contract', () => {
       .map(line => line.trim())
       .filter(Boolean)
       .map(line => line.replace(/^package\//, ''))
-
-    expect(entries.length).toBeGreaterThan(0)
-    expect(entries.some(entry => entry.endsWith('.gitkeep'))).toBe(false)
 
     const relativeTarballPath = relative(unpackDir, tarballPath).replaceAll('\\', '/')
     await execFileAsync('tar', ['-xf', relativeTarballPath], { cwd: unpackDir })

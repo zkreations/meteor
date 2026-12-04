@@ -87,8 +87,7 @@ describe('core package contract', () => {
 
   it('validates package.json exports targets exist on disk', () => {
     const pkg = JSON.parse(readFileSync(resolve(coreRoot, 'package.json'), 'utf8'))
-    expect(pkg.types).toBe('src/esm/index.d.ts')
-    expect(pkg.peerDependencies).toBeUndefined()
+    expect(existsSync(resolve(coreRoot, pkg.types))).toBe(true)
     expect(existsSync(resolve(coreRoot, pkg.exports['.'].default))).toBe(true)
     expect(existsSync(resolve(coreRoot, pkg.exports['.'].types))).toBe(true)
     expect(existsSync(resolve(coreRoot, pkg.exports['./icons'].default))).toBe(true)

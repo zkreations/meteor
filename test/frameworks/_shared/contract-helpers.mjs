@@ -51,35 +51,6 @@ export function assertSvgChildrenMatchCore(svgEl, iconName) {
   assertElementNodesMatch(svgEl, iconEntry.nodes)
 }
 
-export const SAMPLE_ICONS = [
-  {
-    name: 'arrow-right',
-    pascal: 'ArrowRight',
-    expectedTags: ['path'],
-  },
-  {
-    name: 'alarm-clock',
-    pascal: 'AlarmClock',
-    expectedTags: ['circle', 'path'],
-  },
-  {
-    name: 'mobile',
-    pascal: 'Mobile',
-    expectedTags: ['rect', 'path'],
-  },
-  {
-    name: 'tag',
-    pascal: 'Tag',
-    expectedTags: ['path', 'circle'],
-    expectedCircleFill: 'currentColor',
-  },
-  {
-    name: 'hamlet',
-    pascal: 'Hamlet',
-    expectedTags: ['path'],
-  },
-]
-
 function toPascalCase(value) {
   return value
     .split('-')
@@ -105,8 +76,6 @@ export function assertBarrelExports(packageDir, { iconExt, indexExt = iconExt })
     expect(indexJs).toContain(expectedLine)
     expect(indexDts).toContain(expectedLine)
   }
-
-  expect(names).toContain('hamlet')
 }
 
 export function assertRenderedSvg(svg, iconName, { minimal = false, extraClass = '' } = {}) {

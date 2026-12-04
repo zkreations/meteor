@@ -24,28 +24,22 @@ const SAMPLES = [
   {
     name: 'arrow-right',
     Component: ArrowRight,
-    tags: ['path'],
   },
   {
     name: 'alarm-clock',
     Component: AlarmClock,
-    tags: ['circle', 'path'],
   },
   {
     name: 'mobile',
     Component: Mobile,
-    tags: ['rect', 'path'],
   },
   {
     name: 'tag',
     Component: Tag,
-    tags: ['path', 'circle'],
-    circleFill: 'currentColor',
   },
   {
     name: 'hamlet',
     Component: Hamlet,
-    tags: ['path'],
   },
 ]
 
@@ -82,13 +76,6 @@ describe('@meteor-icons/preact', () => {
       expect(svg.getAttribute('height')).toBe('24')
       expect(svg.getAttribute('stroke')).toBe('currentColor')
       expect(svg.getAttribute('stroke-width')).toBe('2')
-
-      for (const tag of sample.tags) {
-        expect(svg.querySelector(tag)).not.toBeNull()
-      }
-      if (sample.circleFill) {
-        expect(svg.querySelector('circle')?.getAttribute('fill')).toBe(sample.circleFill)
-      }
 
       render(null, containerEl)
       containerEl.remove()

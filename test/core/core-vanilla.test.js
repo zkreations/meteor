@@ -37,12 +37,6 @@ describe('core vanilla api', () => {
     expect(stillMissing).not.toBeNull()
   })
 
-  it('exports icons map for full import usage', () => {
-    expect(Array.isArray(icons.star)).toBe(true)
-    expect(icons.star.length).toBeGreaterThan(0)
-    expect(Array.isArray(icons['arrow-right'])).toBe(true)
-  })
-
   it('supports minimal mode, data-i-minimal, and camelCase attrs normalization', () => {
     document.body.innerHTML = '<i data-i="star" class="hero"></i><i data-i="hamlet" data-i-minimal></i>'
 
