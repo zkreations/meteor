@@ -1,9 +1,12 @@
-import { execFileSync } from 'node:child_process'
+import { execFile } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative, resolve } from 'node:path'
 import process from 'node:process'
+import { promisify } from 'node:util'
 import { afterAll, describe, expect, it } from 'vitest'
+
+const execFileAsync = promisify(execFile)
 
 const WORKSPACE_ROOT = resolve(import.meta.dirname, '../..')
 const PACKAGES_DIR = resolve(WORKSPACE_ROOT, 'packages')
@@ -39,17 +42,15 @@ const PACKAGE_SPECS = [
 
 function runPnpm(args, cwd) {
   if (process.platform === 'win32') {
-    return execFileSync('cmd.exe', ['/c', 'pnpm.cmd', ...args], {
+    return execFileAsync('cmd.exe', ['/c', 'pnpm.cmd', ...args], {
       cwd,
       encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
     })
   }
 
-  return execFileSync('pnpm', args, {
+  return execFileAsync('pnpm', args, {
     cwd,
     encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
   })
 }
 
@@ -125,7 +126,7 @@ describe('tarball packaging contract', () => {
     rmSync(tempRoot, { recursive: true, force: true })
   })
 
-  it.each(PACKAGE_SPECS)('packs $key cleanly without .gitkeep and satisfies package exports', { timeout: 60000 }, (spec) => {
+  it.concurrent.each(PACKAGE_SPECS)('packs $key cleanly without .gitkeep and satisfies package exports', { timeout: 60000 }, async (spec) => {
     const packageDir = resolve(PACKAGES_DIR, spec.key)
     const manifest = JSON.parse(readFileSync(resolve(packageDir, 'package.json'), 'utf8'))
     const packDir = resolve(tempRoot, 'tarballs', spec.key)
@@ -134,7 +135,7 @@ describe('tarball packaging contract', () => {
     mkdirSync(packDir, { recursive: true })
     mkdirSync(unpackDir, { recursive: true })
 
-    runPnpm(['pack', '--pack-destination', packDir], packageDir)
+    await runPnpm(['pack', '--pack-destination', packDir], packageDir)
 
     const safePkgName = manifest.name.replace(/^@/, '').replace('/', '-')
     const tarballName = `${safePkgName}-${manifest.version}.tgz`
@@ -142,7 +143,7 @@ describe('tarball packaging contract', () => {
     expect(existsSync(tarballPath)).toBe(true)
 
     // Pass relative paths via cwd so GNU tar on Windows does not parse `C:\...` as a remote host.
-    const tarListRaw = execFileSync('tar', ['-tf', tarballName], {
+    const { stdout: tarListRaw } = await execFileAsync('tar', ['-tf', tarballName], {
       cwd: packDir,
       encoding: 'utf8',
     })
@@ -156,7 +157,7 @@ describe('tarball packaging contract', () => {
     expect(entries.some(entry => entry.endsWith('.gitkeep'))).toBe(false)
 
     const relativeTarballPath = relative(unpackDir, tarballPath).replaceAll('\\', '/')
-    execFileSync('tar', ['-xf', relativeTarballPath], { cwd: unpackDir })
+    await execFileAsync('tar', ['-xf', relativeTarballPath], { cwd: unpackDir })
     const unpackedPackageDir = resolve(unpackDir, 'package')
     const entrySet = new Set(entries)
 
@@ -192,7 +193,7 @@ describe('tarball packaging contract', () => {
         ].join('\n'),
       )
 
-      execFileSync(process.execPath, ['verify.mjs'], {
+      await execFileAsync(process.execPath, ['verify.mjs'], {
         cwd: consumerDir,
         encoding: 'utf8',
       })

@@ -31,8 +31,10 @@ jobs:
         run: pnpm lint
       - name: Build and check
         run: pnpm build:check
-      - name: Test core, icons, and build
+      - name: Test core, icons, build, and docs
         run: pnpm test
+      - name: Verify packed package tarballs
+        run: pnpm test:pack
       - name: Typecheck core
         run: pnpm typecheck
       - name: Test all framework harnesses

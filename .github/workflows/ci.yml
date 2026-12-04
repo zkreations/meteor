@@ -31,8 +31,11 @@ jobs:
       - name: Build and verify icons/sync
         run: pnpm build:check
 
-      - name: Run root tests (icons, build, core)
+      - name: Run root tests (icons, build, core, docs)
         run: pnpm test
+
+      - name: Verify packed package tarballs
+        run: pnpm test:pack
 
       - name: Typecheck core package
         run: pnpm typecheck
