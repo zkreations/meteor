@@ -7,16 +7,16 @@
   --color-brand-active: var(--color-teal-500);
 
   --color-surface: var(--color-white);
-  --color-surface-container: var(--color-slate-100);
-  --color-surface-container-high: var(--color-slate-200);
-  --color-inverse-surface: var(--color-slate-900);
+  --color-surface-container: var(--color-zinc-100);
+  --color-surface-container-high: var(--color-zinc-200);
+  --color-inverse-surface: var(--color-zinc-900);
 
-  --color-on-surface: var(--color-slate-900);
-  --color-on-surface-variant: var(--color-slate-600);
-  --color-on-surface-disabled: var(--color-slate-400);
+  --color-on-surface: var(--color-zinc-700);
+  --color-on-surface-variant: var(--color-zinc-600);
+  --color-on-surface-disabled: var(--color-zinc-400);
   --color-on-inverse-surface: var(--color-white);
 
-  --color-outline: var(--color-slate-200);
+  --color-outline: var(--color-zinc-200);
 
   --animate-shake: shake 1s ease-in-out infinite;
   --animate-float: float 2s ease-in-out infinite;
@@ -171,7 +171,7 @@ body {
   }
 
   .section-content {
-    @apply grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6;
+    @apply grid grid-cols-4 gap-3 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 xl:grid-cols-12;
   }
 
   .icon-setting-group {
@@ -196,15 +196,7 @@ body {
   }
 
   .icon-preview {
-    @apply flex flex-col gap-2 items-center justify-center sm:group-hover:-translate-y-4 sm:group-focus-within:-translate-y-4 transition text-on-surface;
-  }
-
-  .icon-text {
-    @apply transition text-on-surface-variant;
-  }
-
-  .icon-actions {
-    @apply inset-0.75 sm:flex hidden gap-0.75 group-hover:opacity-100 group-focus-within:opacity-100 opacity-0 transition group-hover:translate-y-0 group-focus-within:translate-y-0 translate-y-4 absolute group-hover:pointer-events-auto group-focus-within:pointer-events-auto pointer-events-none top-auto;
+    @apply flex flex-col gap-2 items-center justify-center transition text-on-surface;
   }
 
   .icon-action {

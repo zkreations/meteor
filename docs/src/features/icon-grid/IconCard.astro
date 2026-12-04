@@ -1,6 +1,5 @@
 ---
 import CatalogIcon from '@components/CatalogIcon.astro'
-import IconActions from '../icon-export/IconActions.astro'
 
 interface Props {
   name: string
@@ -9,17 +8,16 @@ interface Props {
 const { name } = Astro.props
 ---
 
-<article data-name={name} class="icon-card group">
+<article data-name={name} class="icon-card">
   <button
     type="button"
     data-open-icon-modal
     class="icon-card-trigger"
+    title={name}
     aria-label={`Open modal for ${name} icon`}
   >
     <div class="icon-preview icon-customize">
       <CatalogIcon name={name} />
-      <p class="icon-text">{name}</p>
     </div>
   </button>
-  <IconActions variant="compact" />
 </article>
