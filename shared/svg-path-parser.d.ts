@@ -30,8 +30,3 @@ export interface ParseSvgPathOptions {
 }
 
 export declare function parseSvgPath(d: string, options?: ParseSvgPathOptions): ParsedSvgPathCommand[]
-export declare function isCornerArc90(segment: ParsedSvgPathCommand): boolean
-export declare function analyzeArrowheads(commands: ParsedSvgPathCommand[]): {
-  orthoHeads: number[]
-  diagHeads: number[]
-}

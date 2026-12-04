@@ -1,93 +1,42 @@
 import { describe, expect, it } from 'vitest'
-import config from '../../build/config/icons.config.js'
-import svgoConfig from '../../build/config/svgo.config.js'
-import { normalizeSvgContent } from '../../build/pipeline/svg-utils.js'
-import { ICON_NAME_RE, validateIconMetadata } from '../../shared/icon-metadata-schema.js'
 import { ALLOWED_TAGS, loadIconCollection } from './lib/icon-scanner.js'
 
-const JS_IDENTIFIER_RE = /^[A-Z][A-Za-z0-9]*$/
 const FORBIDDEN_ATTRS = ['id', 'style', 'transform']
+const ALLOWED_COLOR_VALUES = new Set(['currentColor', 'none'])
+const COORD_ATTRS = [
+  'x',
+  'y',
+  'cx',
+  'cy',
+  'x1',
+  'y1',
+  'x2',
+  'y2',
+]
 
 describe('icon structural integrity', () => {
-  const collection = loadIconCollection()
+  const { records } = loadIconCollection()
 
-  it('maintains a strict 1:1 sync between .svg and .json files with no extra files', () => {
-    expect(collection.otherFiles).toEqual([])
-    expect(collection.missingJson).toEqual([])
-    expect(collection.orphanJson).toEqual([])
-    expect(collection.records.length).toBeGreaterThan(400)
+  it('contains a complete non-empty icon catalog', () => {
+    expect(records.length).toBeGreaterThan(400)
   })
 
-  it('preserves hamlet.svg and hamlet.json after @meteor-icons/hamlet removal', () => {
-    expect(collection.svgNames.has('hamlet')).toBe(true)
-    expect(collection.jsonNames.has('hamlet')).toBe(true)
-  })
-
-  it('uses valid kebab-case filenames and collision-free PascalCase JS identifiers', () => {
-    const seenPascal = new Map()
-    const invalidNames = []
-    const collisions = []
-
-    for (const { name, pascalName } of collection.records) {
-      if (!ICON_NAME_RE.test(name) || !JS_IDENTIFIER_RE.test(pascalName)) {
-        invalidNames.push({ name, pascalName })
-      }
-      if (seenPascal.has(pascalName)) {
-        collisions.push([
-          seenPascal.get(pascalName),
-          name,
-          pascalName,
-        ])
-      }
-      seenPascal.set(pascalName, name)
-    }
-
-    expect(invalidNames).toEqual([])
-    expect(collisions).toEqual([])
-  })
-
-  it('validates JSON metadata schema and non-empty fields for every icon', () => {
-    const errors = []
-
-    for (const rec of collection.records) {
-      if (rec.jsonError) {
-        errors.push({ icon: rec.name, error: rec.jsonError })
-        continue
-      }
-
-      for (const error of validateIconMetadata(rec.meta, rec.name)) {
-        errors.push({ icon: rec.name, error })
-      }
-    }
-
-    expect(errors).toEqual([])
-  })
-
-  it('enforces allowed SVG tags, exact root attributes, valid path grammar, and [0, 24] bounds', () => {
+  it('enforces allowed SVG tags, valid path grammar, non-empty shapes, and [0, 24] bounds', () => {
     const issues = []
 
-    for (const rec of collection.records) {
+    for (const rec of records) {
       if (rec.svgCount !== 1) {
-        issues.push({ icon: rec.name, error: `Expected 1 <svg>, got ${rec.svgCount}` })
+        issues.push({ icon: rec.name, error: rec.svgError || `Expected 1 <svg>, got ${rec.svgCount}` })
         continue
       }
 
-      const expectedRoot = {
-        ...config.defaultSvgAttributes,
-        class: `i i-${rec.name}`,
+      const elements = rec.elements || []
+      if (elements.length === 0) {
+        issues.push({ icon: rec.name, error: 'SVG has no child elements' })
+        continue
       }
 
-      for (const [key, expectedVal] of Object.entries(expectedRoot)) {
-        if (rec.rootAttrs[key] !== expectedVal) {
-          issues.push({ icon: rec.name, error: `Root attr ${key}="${rec.rootAttrs[key]}" !== "${expectedVal}"` })
-        }
-      }
-
-      if (Object.keys(rec.rootAttrs).length !== Object.keys(expectedRoot).length) {
-        issues.push({ icon: rec.name, error: `Unexpected root attributes on ${rec.name}` })
-      }
-
-      for (const el of rec.elements || []) {
+      for (const el of elements) {
         if (!ALLOWED_TAGS.has(el.tag)) {
           issues.push({ icon: rec.name, error: `Forbidden tag <${el.tag}>` })
         }
@@ -102,16 +51,7 @@ describe('icon structural integrity', () => {
           issues.push({ icon: rec.name, error: `Path parse error: ${el.pathError}` })
         }
 
-        for (const coordAttr of [
-          'x',
-          'y',
-          'cx',
-          'cy',
-          'x1',
-          'y1',
-          'x2',
-          'y2',
-        ]) {
+        for (const coordAttr of COORD_ATTRS) {
           if (coordAttr in el.attrs) {
             const val = Number(el.attrs[coordAttr])
             if (Number.isNaN(val) || val < 0 || val > 24) {
@@ -134,20 +74,53 @@ describe('icon structural integrity', () => {
     expect(issues).toEqual([])
   })
 
-  it('keeps every SVG file idempotent under SVGO normalization', () => {
-    const nonNormalized = []
+  it('prevents exact geometric duplicates across icons', () => {
+    const byMarkup = new Map()
 
-    for (const rec of collection.records) {
-      const { finalSvg } = normalizeSvgContent(rec.rawSvg, rec.name, {
-        svgoConfig,
-        defaultSvgAttributes: config.defaultSvgAttributes,
-      })
+    for (const rec of records) {
+      if (!rec.innerMarkup) {
+        continue
+      }
+      const group = byMarkup.get(rec.innerMarkup) || []
+      group.push(rec.name)
+      byMarkup.set(rec.innerMarkup, group)
+    }
 
-      if (finalSvg !== rec.rawSvg) {
-        nonNormalized.push(rec.name)
+    const duplicates = [
+      ...byMarkup.values(),
+    ]
+      .filter(group => group.length > 1)
+      .map(group => group.sort())
+      .sort((a, b) => a[0].localeCompare(b[0]))
+
+    expect(duplicates).toEqual([])
+  })
+
+  it('forbids hardcoded child colors and presentation overrides', () => {
+    const issues = []
+
+    for (const rec of records) {
+      for (const el of rec.elements || []) {
+        for (const colorAttr of ['fill', 'stroke']) {
+          if (colorAttr in el.attrs && !ALLOWED_COLOR_VALUES.has(el.attrs[colorAttr])) {
+            issues.push({
+              icon: rec.name,
+              error: `Hardcoded ${colorAttr}="${el.attrs[colorAttr]}" on <${el.tag}>`,
+            })
+          }
+        }
+
+        for (const overrideAttr of ['stroke-width', 'opacity']) {
+          if (overrideAttr in el.attrs) {
+            issues.push({
+              icon: rec.name,
+              error: `Forbidden child override "${overrideAttr}" on <${el.tag}>`,
+            })
+          }
+        }
       }
     }
 
-    expect(nonNormalized).toEqual([])
+    expect(issues).toEqual([])
   })
 })

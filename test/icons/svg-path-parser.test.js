@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { analyzeArrowheads, isCornerArc90, parseSvgPath } from '../../shared/svg-path-parser.js'
+import { parseSvgPath } from '../../shared/svg-path-parser.js'
 
 describe('svg-path-parser', () => {
   it('parses compact SVGO arc flags without spaces (noSpaceAfterFlags)', () => {
@@ -50,26 +50,6 @@ describe('svg-path-parser', () => {
     expect(() => parseSvgPath('M0 0A4 4 0 20 4 4')).toThrow(/arc flag/i)
     expect(() => parseSvgPath('M0')).toThrow(/Expected number/i)
     expect(() => parseSvgPath('10 10')).toThrow(/Expected SVG path command/i)
-  })
-
-  it('identifies 90-degree corner arcs and arrowhead geometry', () => {
-    const cornerCmds = parseSvgPath('M8 9a4 4 0 00-4 4')
-    expect(isCornerArc90(cornerCmds[1])).toBe(true)
-
-    const fullCircleCmds = parseSvgPath('M12 2a10 10 0 100 20')
-    expect(isCornerArc90(fullCircleCmds[1])).toBe(false)
-
-    const diagArrow = parseSvgPath('m12 19 7-7-7-7m7 7H5')
-    expect(analyzeArrowheads(diagArrow)).toEqual({
-      orthoHeads: [],
-      diagHeads: [7],
-    })
-
-    const orthoArrow = parseSvgPath('M7 17 17 7M7 7h10v10')
-    expect(analyzeArrowheads(orthoArrow)).toEqual({
-      orthoHeads: [10],
-      diagHeads: [],
-    })
   })
 
   it('resolves cubic, quadratic, reflected, and arc geometry when includeGeometry is enabled', () => {
