@@ -91,15 +91,12 @@ function createNode(node) {
   return element
 }
 
-function createSvgElement(iconName, nodes, attrs, elementAttrs, minimal = false) {
+function createSvgElement(iconName, nodes, attrs, elementAttrs) {
   const svg = document.createElementNS(SVG_NS, 'svg')
-  const baseAttrs = minimal
-    ? { viewBox: DEFAULT_ATTRS.viewBox }
-    : DEFAULT_ATTRS
   const normalizedAttrs = normalizeAttrs(attrs)
   const normalizedElementAttrs = normalizeAttrs(elementAttrs)
   const merged = {
-    ...baseAttrs,
+    ...DEFAULT_ATTRS,
     ...normalizedAttrs,
     ...normalizedElementAttrs,
   }
@@ -128,7 +125,6 @@ export function createIcons(options = {}) {
     icons: iconSet,
     nameAttr = 'data-i',
     attrs = {},
-    minimal = false,
     root,
   } = options
 
@@ -154,20 +150,15 @@ export function createIcons(options = {}) {
       continue
     }
 
-    let isMinimal = Boolean(minimal)
     const inheritedAttrs = {}
 
     for (const attr of Array.from(node.attributes)) {
-      if (attr.name === 'data-i-minimal') {
-        isMinimal = attr.value !== 'false'
-        continue
-      }
       if (attr.name !== nameAttr) {
         inheritedAttrs[attr.name] = attr.value
       }
     }
 
-    const svg = createSvgElement(iconName, iconNodes, attrs, inheritedAttrs, isMinimal)
+    const svg = createSvgElement(iconName, iconNodes, attrs, inheritedAttrs)
     node.replaceWith(svg)
   }
 }

@@ -10,7 +10,7 @@ export function buildSpriteContent(processedIcons) {
     .map(({ iconName, innerContent }) => `<symbol viewBox="${escapeXmlAttr(config.runtimeDefaults.viewBox)}" id="${escapeXmlAttr(iconName)}">${innerContent}</symbol>`)
     .join('')
 
-  return `<svg xmlns="${escapeXmlAttr(config.runtimeDefaults.xmlns)}">${symbols}</svg>`
+  return `<svg xmlns="${escapeXmlAttr(config.defaultSvgAttributes.xmlns)}">${symbols}</svg>`
 }
 
 export async function generateCoreSprite(iconIr) {

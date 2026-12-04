@@ -96,7 +96,6 @@ export interface CreateIconsOptions {
   icons: IconMap
   nameAttr?: string
   attrs?: Record<string, string | number | boolean>
-  minimal?: boolean
   root?: Document | Element
 }
 

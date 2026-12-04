@@ -26,7 +26,6 @@ export const runtimeDefaults = {
   strokeLinecap: defaultSvgAttributes['stroke-linecap'],
   strokeLinejoin: defaultSvgAttributes['stroke-linejoin'],
   viewBox: defaultSvgAttributes.viewBox,
-  xmlns: defaultSvgAttributes.xmlns,
 }
 
 export function getPackageDirUrl(packageKey) {
