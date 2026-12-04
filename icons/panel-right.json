@@ -1,0 +1,24 @@
+{
+  "name": "panel-right",
+  "title": "Panel Right",
+  "categories": [
+    "layout",
+    "navigation"
+  ],
+  "tags": [
+    "sidebar",
+    "inspector",
+    "panel",
+    "ui",
+    "toggle"
+  ],
+  "keywords": [
+    "right sidebar",
+    "inspector panel",
+    "toggle drawer",
+    "properties panel",
+    "details sidebar",
+    "app layout",
+    "side panel"
+  ]
+}
