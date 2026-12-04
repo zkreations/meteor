@@ -12,31 +12,31 @@ const { variant = 'full' } = Astro.props
 {variant === 'compact' ? (
   <div class="icon-actions">
     <button type="button" data-action-copy-minimal class="btn icon-action square" title="Copy Minimal SVG">
-      <Sparkles minimal class="w-4 h-4" />
+      <Sparkles class="w-4 h-4" />
     </button>
     <button type="button" data-action-copy-svg class="btn icon-action square" title="Copy Full SVG">
-      <Copy minimal class="w-4 h-4" />
+      <Copy class="w-4 h-4" />
     </button>
     <button type="button" data-action-download-png class="btn icon-action square" title="Download PNG">
-      <Image minimal class="w-4 h-4" />
+      <Image class="w-4 h-4" />
     </button>
     <button type="button" data-action-download-svg class="btn icon-action square" title="Download SVG">
-      <Download minimal class="w-4 h-4" />
+      <Download class="w-4 h-4" />
     </button>
   </div>
 ) : (
   <div class="flex items-center gap-2 relative">
     <button type="button" data-action-copy-minimal class="btn icon-action text-hidden">
-      <Sparkles minimal class="w-5 h-5" /> Copy Minimal SVG
+      <Sparkles class="w-5 h-5" /> Copy Minimal SVG
     </button>
     <button type="button" data-action-copy-svg class="btn icon-action text-hidden">
-      <Copy minimal class="w-5 h-5" /> Copy Full SVG
+      <Copy class="w-5 h-5" /> Copy Full SVG
     </button>
     <button type="button" data-action-download-png class="btn icon-action text-hidden">
-      <Image minimal class="w-5 h-5" /> PNG
+      <Image class="w-5 h-5" /> PNG
     </button>
     <button type="button" data-action-download-svg class="btn icon-action text-hidden">
-      <Download minimal class="w-5 h-5" /> SVG
+      <Download class="w-5 h-5" /> SVG
     </button>
   </div>
 )}

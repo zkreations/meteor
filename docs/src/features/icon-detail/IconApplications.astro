@@ -20,7 +20,7 @@ const { name, title = name } = Astro.props as Props
       <div class="flex flex-col items-center text-center py-6">
 
         <div class="icon-customize text-on-inverse-surface w-28 h-28 md:w-36 md:h-36 rounded-2xl bg-inverse-surface flex items-center justify-center shadow-lg">
-          <CatalogIcon name={name} minimal class="w-16 h-16 md:w-20 md:h-20" />
+          <CatalogIcon name={name} class="w-16 h-16 md:w-20 md:h-20" />
         </div>
 
         <h3 class="mt-5 text-lg font-semibold text-on-surface">
@@ -33,22 +33,22 @@ const { name, title = name } = Astro.props as Props
 
         <div class="mt-5 flex items-end gap-4">
           <div class="icon-customize flex flex-col items-center gap-1 text-on-surface-disabled">
-            <CatalogIcon name={name} minimal class="w-4 h-4" />
+            <CatalogIcon name={name} class="w-4 h-4" />
             <span class="text-[10px] text-on-surface-disabled">16</span>
           </div>
 
           <div class="icon-customize flex flex-col items-center gap-1">
-            <CatalogIcon name={name} minimal class="w-6 h-6" />
+            <CatalogIcon name={name} class="w-6 h-6" />
             <span class="text-[10px] text-on-surface-disabled">24</span>
           </div>
 
           <div class="icon-customize flex flex-col items-center gap-1">
-            <CatalogIcon name={name} minimal class="w-10 h-10" />
+            <CatalogIcon name={name} class="w-10 h-10" />
             <span class="text-[10px] text-on-surface-disabled">40</span>
           </div>
 
           <div class="icon-customize flex flex-col items-center gap-1 text-on-surface">
-            <CatalogIcon name={name} minimal class="w-16 h-16" />
+            <CatalogIcon name={name} class="w-16 h-16" />
             <span class="text-[10px] text-on-surface-disabled">64</span>
           </div>
         </div>
@@ -59,17 +59,17 @@ const { name, title = name } = Astro.props as Props
     <ExampleCard>
       <div class="space-y-3">
         <button class="icon-customize w-full flex items-center justify-center gap-2 bg-inverse-surface text-on-inverse-surface text-sm font-medium px-4 py-3 rounded-lg">
-          <CatalogIcon name={name} minimal class="w-6 h-6" />
+          <CatalogIcon name={name} class="w-6 h-6" />
           Create {name}
         </button>
 
         <button class="icon-customize w-full flex items-center justify-center gap-2 border border-outline text-sm font-medium px-4 py-3 rounded-lg">
-          <CatalogIcon name={name} minimal class="w-6 h-6" />
+          <CatalogIcon name={name} class="w-6 h-6" />
           Copy {name}
         </button>
 
         <button class="icon-customize w-full flex items-center justify-center gap-2 text-sm font-medium px-4 py-3 rounded-lg bg-surface-container">
-          <CatalogIcon name={name} minimal class="w-6 h-6" />
+          <CatalogIcon name={name} class="w-6 h-6" />
           View {name} details
         </button>
       </div>
@@ -78,17 +78,17 @@ const { name, title = name } = Astro.props as Props
     <ExampleCard>
       <div class="flex border-b border-outline">
         <button class="icon-customize flex items-center gap-2 px-3 py-2 text-sm text-on-surface-disabled">
-          <Home minimal class="w-4 h-4" />
+          <Home class="w-4 h-4" />
           Home
         </button>
 
         <button class="icon-customize flex items-center gap-2 px-3 py-2 text-sm text-on-surface font-semibold border-b-2 border-on-surface -mb-px">
-          <CatalogIcon name={name} minimal class="w-4 h-4" />
+          <CatalogIcon name={name} class="w-4 h-4" />
           {name}
         </button>
 
         <button class="icon-customize flex items-center gap-2 px-3 py-2 text-sm text-on-surface-disabled">
-          <ShoppingBag minimal class="w-4 h-4" />
+          <ShoppingBag class="w-4 h-4" />
           Store
         </button>
       </div>
@@ -103,17 +103,17 @@ const { name, title = name } = Astro.props as Props
     <ExampleCard>
       <nav class="space-y-1">
         <a class="icon-customize flex items-center gap-2 p-3 rounded-md text-sm">
-          <Home minimal class="w-5 h-5" />
+          <Home class="w-5 h-5" />
           Dashboard
         </a>
 
         <a class="icon-customize flex items-center gap-2 p-3 rounded-md bg-inverse-surface text-on-inverse-surface text-sm font-medium">
-          <CatalogIcon name={name} minimal class="w-5 h-5" />
+          <CatalogIcon name={name} class="w-5 h-5" />
           {name}
         </a>
 
         <a class="icon-customize flex items-center gap-2 p-3 rounded-md text-sm">
-          <Gear minimal class="w-5 h-5" />
+          <Gear class="w-5 h-5" />
           Settings
         </a>
       </nav>
@@ -122,13 +122,13 @@ const { name, title = name } = Astro.props as Props
     <ExampleCard>
       <div class="space-y-3">
         <div class="icon-customize flex items-center gap-2 border border-outline rounded-lg p-3 text-on-surface-disabled">
-          <Search minimal class="w-5 h-5" />
+          <Search class="w-5 h-5" />
           <input class="text-sm w-full outline-none" placeholder="Search icons..." />
         </div>
 
         <div class="flex items-center gap-3 px-3 py-2 rounded-lg bg-surface-container">
           <div class="icon-customize w-10 h-10 rounded bg-inverse-surface flex items-center justify-center text-on-inverse-surface">
-            <CatalogIcon name={name} minimal class="w-5 h-5" />
+            <CatalogIcon name={name} class="w-5 h-5" />
           </div>
           <span class="text-sm font-medium text-on-surface">{name}</span>
           <span class="ml-auto text-xs text-on-surface-disabled">UI</span>
@@ -138,7 +138,7 @@ const { name, title = name } = Astro.props as Props
 
     <ExampleCard class="items-center text-center">
       <div class="icon-customize w-20 h-20 rounded-full bg-surface-container text-on-surface-disabled flex items-center justify-center">
-        <CatalogIcon name={name} minimal class="w-10 h-10" />
+        <CatalogIcon name={name} class="w-10 h-10" />
       </div>
 
       <div>
@@ -154,11 +154,11 @@ const { name, title = name } = Astro.props as Props
     <ExampleCard>
       <div class="space-y-1">
         <div class="icon-customize flex items-center gap-3 px-3 py-2.5 rounded-lg">
-          <File minimal class="w-6 h-6" />
+          <File class="w-6 h-6" />
           <span class="text-sm flex-1">readme.md</span>
         </div>
         <div class="icon-customize text-on-surface flex items-center gap-3 px-3 py-2.5 rounded-lg bg-surface-container">
-          <CatalogIcon name={name} minimal class="w-6 h-6" />
+          <CatalogIcon name={name} class="w-6 h-6" />
           <span class="text-sm text-on-surface font-medium flex-1">{name}.tsx</span> <span class="text-xs text-on-surface-disabled">2 KB</span>
         </div>
       </div>
@@ -168,7 +168,7 @@ const { name, title = name } = Astro.props as Props
       <div class="flex flex-col md:flex-row gap-6">
 
         <div class="icon-customize text-on-inverse-surface relative w-20 h-20 rounded-2xl bg-inverse-surface flex items-center justify-center shrink-0 shadow-md overflow-hidden">
-          <CatalogIcon name={name} minimal class="w-10 h-10 relative z-10" />
+          <CatalogIcon name={name} class="w-10 h-10 relative z-10" />
         </div>
 
         <div class="flex-1 space-y-3">
@@ -189,33 +189,33 @@ const { name, title = name } = Astro.props as Props
       <div class="flex flex-col gap-6">
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
           <div class="icon-customize flex flex-col items-center gap-2 p-8 rounded-lg bg-surface-container">
-            <CatalogIcon name={name} minimal class="w-10 h-10 animate-spin text-on-surface" />
+            <CatalogIcon name={name} class="w-10 h-10 animate-spin text-on-surface" />
             <span class="text-sm text-on-surface-disabled">Spin</span>
           </div>
 
           <div class="icon-customize flex flex-col items-center gap-2 p-8 rounded-lg bg-surface-container">
-            <CatalogIcon name={name} minimal class="w-10 h-10 animate-bounce text-on-surface" />
+            <CatalogIcon name={name} class="w-10 h-10 animate-bounce text-on-surface" />
             <span class="text-sm text-on-surface-disabled">Bounce</span>
           </div>
 
           <div class="icon-customize flex flex-col items-center gap-2 p-8 rounded-lg bg-surface-container">
-            <CatalogIcon name={name} minimal class="w-10 h-10 animate-ping absolute opacity-25 text-on-surface" />
-            <CatalogIcon name={name} minimal class="w-10 h-10 text-on-surface" />
+            <CatalogIcon name={name} class="w-10 h-10 animate-ping absolute opacity-25 text-on-surface" />
+            <CatalogIcon name={name} class="w-10 h-10 text-on-surface" />
             <span class="text-sm text-on-surface-disabled">Ping</span>
           </div>
 
           <div class="icon-customize flex flex-col items-center gap-2 p-8 rounded-lg bg-surface-container">
-            <CatalogIcon name={name} minimal class="w-10 h-10 animate-shake text-on-surface" />
+            <CatalogIcon name={name} class="w-10 h-10 animate-shake text-on-surface" />
             <span class="text-sm text-on-surface-disabled">Shake</span>
           </div>
 
           <div class="icon-customize flex flex-col items-center gap-2 p-8 rounded-lg bg-surface-container">
-            <CatalogIcon name={name} minimal class="w-10 h-10 animate-pulse text-on-surface" />
+            <CatalogIcon name={name} class="w-10 h-10 animate-pulse text-on-surface" />
             <span class="text-sm text-on-surface-disabled">Pulse</span>
           </div>
 
           <div class="icon-customize flex flex-col items-center gap-2 p-8 rounded-lg bg-surface-container">
-            <CatalogIcon name={name} minimal class="w-10 h-10 animate-float text-on-surface" />
+            <CatalogIcon name={name} class="w-10 h-10 animate-float text-on-surface" />
             <span class="text-sm text-on-surface-disabled">Float</span>
           </div>
 

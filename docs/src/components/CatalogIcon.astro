@@ -13,7 +13,6 @@ interface Props extends Omit<HTMLAttributes<'svg'>, 'color'> {
   size?: string | number
   strokeWidth?: string | number
   color?: string
-  minimal?: boolean
   class?: string
 }
 
@@ -46,7 +45,6 @@ const {
   strokeWidth = 2,
   color = 'currentColor',
   class: className = '',
-  minimal = false,
   ...rest
 } = Astro.props
 
@@ -56,15 +54,14 @@ const mergedClass = className ? `i i-${name} ${className}` : `i i-${name}`
 ---
 
 <svg
-  xmlns={minimal ? undefined : 'http://www.w3.org/2000/svg'}
-  width={minimal ? undefined : size}
-  height={minimal ? undefined : size}
+  width={size}
+  height={size}
   viewBox="0 0 24 24"
-  fill={minimal ? undefined : 'none'}
-  stroke={minimal ? undefined : color}
-  stroke-width={minimal ? undefined : strokeWidth}
-  stroke-linecap={minimal ? undefined : 'round'}
-  stroke-linejoin={minimal ? undefined : 'round'}
+  fill="none"
+  stroke={color}
+  stroke-width={strokeWidth}
+  stroke-linecap="round"
+  stroke-linejoin="round"
   class={mergedClass}
   {...rest}
   set:html={innerMarkup}
