@@ -20,7 +20,6 @@ export interface MeteorIconProps extends /* @vue-ignore */ Omit<SVGAttributes, '
   size?: string | number
   strokeWidth?: string | number
   color?: string
-  minimal?: boolean
 }
 
 export type MeteorIconComponent = DefineComponent<MeteorIconProps>

@@ -2,42 +2,58 @@ import config, { getPackageSrcDirUrl } from '../../config/icons.config.js'
 import { emitFrameworkPackage } from '../../pipeline/emit-framework.js'
 import { nodeToMarkup } from '../../pipeline/svg-utils.js'
 
-function buildIconAstroSource(iconName, nodes) {
-  const markup = nodes.map(node => nodeToMarkup(node, { selfClosing: true })).join('\n  ')
-  const { size, strokeWidth, color, fill, strokeLinecap, strokeLinejoin, viewBox, xmlns } = config.runtimeDefaults
+function buildIconBaseAstroSource() {
+  const { size, strokeWidth, color, fill, strokeLinecap, strokeLinejoin, viewBox } = config.runtimeDefaults
 
   return `---
-import type { MeteorAstroIconProps } from '../types.js'
+import type { MeteorAstroIconProps } from './types.js'
 
-export type Props = MeteorAstroIconProps
+export interface Props extends MeteorAstroIconProps {
+  name: string
+}
 
 const {
+  name,
   size = ${size},
   strokeWidth = ${strokeWidth},
   color = '${color}',
   class: className = '',
-  minimal = false,
   ...rest
 } = Astro.props
 
-const mergedClass = className ? \`i i-${iconName} \${className}\` : 'i i-${iconName}'
+const mergedClass = className ? \`i i-\${name} \${className}\` : \`i i-\${name}\`
 ---
 
 <svg
-  xmlns={minimal ? undefined : '${xmlns}'}
-  width={minimal ? undefined : size}
-  height={minimal ? undefined : size}
+  width={size}
+  height={size}
   viewBox='${viewBox}'
-  fill={minimal ? undefined : '${fill}'}
-  stroke={minimal ? undefined : color}
-  stroke-width={minimal ? undefined : strokeWidth}
-  stroke-linecap={minimal ? undefined : '${strokeLinecap}'}
-  stroke-linejoin={minimal ? undefined : '${strokeLinejoin}'}
+  fill='${fill}'
+  stroke={color}
+  stroke-width={strokeWidth}
+  stroke-linecap='${strokeLinecap}'
+  stroke-linejoin='${strokeLinejoin}'
   class={mergedClass}
   {...rest}
 >
-  ${markup}
+  <slot />
 </svg>
+`
+}
+
+function buildIconAstroSource(iconName, nodes) {
+  const markup = nodes.map(node => nodeToMarkup(node, { selfClosing: true })).join('\n  ')
+
+  return `---
+import Icon from '../Icon.astro'
+import type { MeteorAstroIconProps } from '../types.js'
+
+export type Props = MeteorAstroIconProps
+---
+
+<Icon name='${iconName}' {...Astro.props}>
+  ${markup}
+</Icon>
 `
 }
 
@@ -48,7 +64,6 @@ export interface MeteorAstroIconProps extends Omit<HTMLAttributes<'svg'>, 'color
   size?: string | number
   strokeWidth?: string | number
   color?: string
-  minimal?: boolean
   class?: string
 }
 
@@ -65,6 +80,7 @@ export async function generateAstroPackage(iconIr) {
     typesImportPath: '../types.js',
     iconIr,
     sharedFiles: {
+      'Icon.astro': buildIconBaseAstroSource(),
       'types.d.ts': buildSharedTypesSource(),
     },
     buildIconSource: buildIconAstroSource,

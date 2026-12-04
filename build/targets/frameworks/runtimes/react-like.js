@@ -9,7 +9,6 @@ const DEFAULTS = {
   strokeLinecap: 'round',
   strokeLinejoin: 'round',
   viewBox: '0 0 24 24',
-  xmlns: 'http://www.w3.org/2000/svg',
 }
 /* __DEFAULTS_END__ */
 
@@ -36,7 +35,6 @@ export function createIcon(iconName, iconNode) {
       strokeWidth = DEFAULTS.strokeWidth,
       color = DEFAULTS.color,
       className,
-      minimal = false,
       ...rest
     } = props
 
@@ -44,24 +42,10 @@ export function createIcon(iconName, iconNode) {
       ? `i i-${iconName} ${className}`
       : `i i-${iconName}`
 
-    if (minimal) {
-      return IconRuntime.createElement(
-        'svg',
-        {
-          ref,
-          viewBox: DEFAULTS.viewBox,
-          className: mergedClassName,
-          ...rest,
-        },
-        ...renderNodes(iconNode),
-      )
-    }
-
     return IconRuntime.createElement(
       'svg',
       {
         ref,
-        xmlns: DEFAULTS.xmlns,
         width: size,
         height: size,
         viewBox: DEFAULTS.viewBox,

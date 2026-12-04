@@ -9,7 +9,6 @@ const DEFAULTS = {
   strokeLinecap: 'round',
   strokeLinejoin: 'round',
   viewBox: '0 0 24 24',
-  xmlns: 'http://www.w3.org/2000/svg',
 }
 /* __DEFAULTS_END__ */
 
@@ -39,10 +38,6 @@ export function createIcon(iconName, iconNode) {
         type: String,
         default: DEFAULTS.color,
       },
-      minimal: {
-        type: Boolean,
-        default: false,
-      },
     },
     setup(props, { attrs }) {
       return () => {
@@ -51,21 +46,18 @@ export function createIcon(iconName, iconNode) {
           ? [`i i-${iconName}`, attrsClass]
           : `i i-${iconName}`
 
-        const svgAttrs = props.minimal
-          ? { viewBox: DEFAULTS.viewBox, class: mergedClass, ...restAttrs }
-          : {
-              'xmlns': DEFAULTS.xmlns,
-              'width': props.size,
-              'height': props.size,
-              'viewBox': DEFAULTS.viewBox,
-              'fill': DEFAULTS.fill,
-              'stroke': props.color,
-              'stroke-width': props.strokeWidth,
-              'stroke-linecap': DEFAULTS.strokeLinecap,
-              'stroke-linejoin': DEFAULTS.strokeLinejoin,
-              'class': mergedClass,
-              ...restAttrs,
-            }
+        const svgAttrs = {
+          'width': props.size,
+          'height': props.size,
+          'viewBox': DEFAULTS.viewBox,
+          'fill': DEFAULTS.fill,
+          'stroke': props.color,
+          'stroke-width': props.strokeWidth,
+          'stroke-linecap': DEFAULTS.strokeLinecap,
+          'stroke-linejoin': DEFAULTS.strokeLinejoin,
+          'class': mergedClass,
+          ...restAttrs,
+        }
 
         return h('svg', svgAttrs, renderNodes(iconNode))
       }

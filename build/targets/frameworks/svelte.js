@@ -2,36 +2,51 @@ import config, { getPackageSrcDirUrl } from '../../config/icons.config.js'
 import { emitFrameworkPackage } from '../../pipeline/emit-framework.js'
 import { nodeToMarkup } from '../../pipeline/svg-utils.js'
 
-function buildIconSvelteSource(iconName, nodes) {
-  const markup = nodes.map(node => nodeToMarkup(node, { selfClosing: true })).join('\n  ')
-  const { size, strokeWidth, color, fill, strokeLinecap, strokeLinejoin, viewBox, xmlns } = config.runtimeDefaults
+function buildIconBaseSvelteSource() {
+  const { size, strokeWidth, color, fill, strokeLinecap, strokeLinejoin, viewBox } = config.runtimeDefaults
 
   return `<script>
   let {
+    name,
     size = ${size},
     strokeWidth = ${strokeWidth},
     color = '${color}',
-    minimal = false,
     class: className = '',
+    children,
     ...rest
   } = $props()
 </script>
 
 <svg
-  xmlns={minimal ? undefined : '${xmlns}'}
-  width={minimal ? undefined : size}
-  height={minimal ? undefined : size}
+  width={size}
+  height={size}
   viewBox='${viewBox}'
-  fill={minimal ? undefined : '${fill}'}
-  stroke={minimal ? undefined : color}
-  stroke-width={minimal ? undefined : strokeWidth}
-  stroke-linecap={minimal ? undefined : '${strokeLinecap}'}
-  stroke-linejoin={minimal ? undefined : '${strokeLinejoin}'}
-  class={className ? \`i i-${iconName} \${className}\` : 'i i-${iconName}'}
+  fill='${fill}'
+  stroke={color}
+  stroke-width={strokeWidth}
+  stroke-linecap='${strokeLinecap}'
+  stroke-linejoin='${strokeLinejoin}'
+  class={className ? \`i i-\${name} \${className}\` : \`i i-\${name}\`}
   {...rest}
 >
-  ${markup}
+  {@render children?.()}
 </svg>
+`
+}
+
+function buildIconSvelteSource(iconName, nodes) {
+  const markup = nodes.map(node => nodeToMarkup(node, { selfClosing: true })).join('\n  ')
+
+  return `<svelte:options namespace="svg" />
+<script>
+  import Icon from '../Icon.svelte'
+
+  let props = $props()
+</script>
+
+<Icon name='${iconName}' {...props}>
+  ${markup}
+</Icon>
 `
 }
 
@@ -43,7 +58,6 @@ export interface MeteorSvelteIconProps extends Omit<SVGAttributes<SVGSVGElement>
   size?: string | number
   strokeWidth?: string | number
   color?: string
-  minimal?: boolean
   class?: string
 }
 
@@ -60,6 +74,7 @@ export async function generateSveltePackage(iconIr) {
     typesImportPath: '../types.js',
     iconIr,
     sharedFiles: {
+      'Icon.svelte': buildIconBaseSvelteSource(),
       'types.d.ts': buildSharedTypesSource(),
     },
     buildIconSource: buildIconSvelteSource,

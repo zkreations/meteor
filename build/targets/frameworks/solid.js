@@ -13,7 +13,6 @@ export interface MeteorIconProps extends Omit<JSX.SvgSVGAttributes<SVGSVGElement
   size?: string | number
   strokeWidth?: string | number
   color?: string
-  minimal?: boolean
 }
 
 export type MeteorIconComponent = Component<MeteorIconProps>

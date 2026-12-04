@@ -33,7 +33,6 @@ export interface MeteorIconProps extends Omit<React.SVGProps<SVGSVGElement>, 'co
   size?: string | number
   strokeWidth?: string | number
   color?: string
-  minimal?: boolean
 }
 
 export type MeteorIconComponent = React.ForwardRefExoticComponent<
@@ -59,7 +58,6 @@ export interface MeteorIconProps extends Omit<JSX.SVGAttributes<SVGSVGElement>, 
   size?: string | number
   strokeWidth?: string | number
   color?: string
-  minimal?: boolean
 }
 
 export type MeteorIconComponent = (props: MeteorIconProps & { ref?: Ref<SVGSVGElement> }) => JSX.Element
