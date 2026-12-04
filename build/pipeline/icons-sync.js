@@ -1,6 +1,10 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import { createDraftIconMetadata } from '../../shared/icon-metadata-schema.js'
+import {
+  createDraftIconMetadata,
+  ICON_NAME_RE,
+  validateIconMetadata,
+} from '../../shared/icon-metadata-schema.js'
 import config from '../config/icons.config.js'
 import svgoConfig from '../config/svgo.config.js'
 import { compareAscii, logInfo, mapConcurrent, readSvgFiles } from './fs-utils.js'
@@ -53,9 +57,68 @@ export async function processAllIcons({
   }))
 }
 
+const JS_IDENTIFIER_RE = /^[A-Z][A-Za-z0-9]*$/
+
+function validateIconNames(svgIconNames) {
+  const seenPascal = new Map()
+  const errors = []
+
+  for (const iconName of [...svgIconNames].sort(compareAscii)) {
+    const pascalName = toPascalCase(iconName)
+    if (!ICON_NAME_RE.test(iconName) || !JS_IDENTIFIER_RE.test(pascalName)) {
+      errors.push(`Invalid icon name "${iconName}" (${pascalName})`)
+    }
+    if (seenPascal.has(pascalName)) {
+      errors.push(`PascalCase collision "${pascalName}": "${seenPascal.get(pascalName)}" and "${iconName}"`)
+    }
+    else {
+      seenPascal.set(pascalName, iconName)
+    }
+  }
+
+  if (errors.length > 0) {
+    throw new Error(`Invalid icon names:\n- ${errors.join('\n- ')}`)
+  }
+}
+
+async function validateAllMetadata(iconsDir, svgIconNames) {
+  const issues = await mapConcurrent(
+    [...svgIconNames].sort(compareAscii),
+    config.concurrency.read,
+    async (iconName) => {
+      const metadataPath = path.join(iconsDir, `${iconName}.json`)
+      try {
+        const raw = await fs.readFile(metadataPath, 'utf8')
+        const meta = JSON.parse(raw)
+        const errors = validateIconMetadata(meta, iconName)
+        return errors.map(err => `${iconName}.json: ${err}`)
+      }
+      catch (error) {
+        return [`${iconName}.json: ${error.message}`]
+      }
+    },
+  )
+
+  const flatIssues = issues.flat()
+  if (flatIssues.length > 0) {
+    throw new Error(`Invalid icon metadata:\n- ${flatIssues.join('\n- ')}`)
+  }
+}
+
 async function syncIconMetadata(iconsDir, svgIconNames, { checkOnly = false } = {}) {
   const svgIconSet = new Set(svgIconNames)
   const entries = await fs.readdir(iconsDir, { withFileTypes: true })
+
+  if (checkOnly) {
+    const extraFiles = entries
+      .filter(entry => !entry.isFile() || (!entry.name.endsWith('.svg') && !entry.name.endsWith('.json')))
+      .map(entry => entry.name)
+      .sort(compareAscii)
+
+    if (extraFiles.length > 0) {
+      throw new Error(`Unexpected files in icons directory: ${extraFiles.join(', ')}`)
+    }
+  }
 
   const metadataIconNames = entries
     .filter(entry => entry.isFile() && entry.name.endsWith('.json'))
@@ -77,6 +140,8 @@ async function syncIconMetadata(iconsDir, svgIconNames, { checkOnly = false } = 
         `Metadata out of sync (missing: [${missingMetadata.join(', ')}], orphan: [${orphanMetadata.join(', ')}])`,
       )
     }
+    validateIconNames(svgIconNames)
+    await validateAllMetadata(iconsDir, svgIconNames)
     return
   }
 
@@ -99,9 +164,13 @@ async function syncIconMetadata(iconsDir, svgIconNames, { checkOnly = false } = 
   }
 }
 
-export async function syncIcons({ checkOnly = false } = {}) {
+export async function syncIcons({
+  checkOnly = false,
+  iconsDir = config.iconsDir,
+  outputDir = config.outputDir,
+} = {}) {
   const processed = await processAllIcons({
-    iconsDir: config.iconsDir,
+    iconsDir,
     writeNormalized: !checkOnly,
     svgoConfig,
     defaultSvgAttributes: config.defaultSvgAttributes,
@@ -115,7 +184,7 @@ export async function syncIcons({ checkOnly = false } = {}) {
   }
 
   const svgIconNames = processed.map(({ iconName }) => iconName)
-  await syncIconMetadata(config.iconsDir, svgIconNames, { checkOnly })
+  await syncIconMetadata(iconsDir, svgIconNames, { checkOnly })
 
   const sortedProcessed = [...processed].sort((a, b) => compareAscii(a.iconName, b.iconName))
   const iconNames = sortedProcessed.map(({ iconName }) => iconName)
@@ -126,8 +195,8 @@ export async function syncIcons({ checkOnly = false } = {}) {
     ]),
   )
 
-  await fs.mkdir(config.outputDir, { recursive: true })
-  await fs.writeFile(path.join(config.outputDir, config.jsonFilename), JSON.stringify(iconMap), 'utf8')
+  await fs.mkdir(outputDir, { recursive: true })
+  await fs.writeFile(path.join(outputDir, config.jsonFilename), JSON.stringify(iconMap), 'utf8')
 
   logInfo('SVG files processed, metadata synchronized, and icons.json generated')
 
