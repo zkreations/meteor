@@ -162,6 +162,10 @@ body {
     @apply inline-flex items-center justify-center h-7 px-3 rounded-full border-2 border-outline bg-surface text-xs font-medium transition-colors cursor-pointer hover:border-brand-active hover:text-brand;
   }
 
+  .badge {
+    @apply rounded-md bg-surface-container px-2 py-1 text-sm font-medium font-mono;
+  }
+
   .size-chip-active {
     @apply border-brand-active text-brand shadow-sm;
   }

@@ -138,7 +138,7 @@ export function initIconSearch(root: HTMLElement) {
         for (let i = 0; i < cards.length; i++)
           cards[i].classList.toggle('hidden!', !visibility[i])
 
-        countEl && (countEl.textContent = `[${count}]`)
+        countEl && (countEl.textContent = `${count}`)
         section.classList.toggle('hidden', count === 0)
       }
 

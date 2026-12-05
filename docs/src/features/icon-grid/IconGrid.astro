@@ -35,8 +35,8 @@ const sortedGroups = Array.from(groupedIcons.entries()).sort(([a], [b]) =>
     <IconFilters total={icons.length} />
     {sortedGroups.map(([category, items]) => (
       <section data-section={category}>
-        <h2 class="mb-4 text-xl text-on-surface font-semibold">
-          {capitalize(category)} <span data-section-count class="text-base font-normal font-mono text-on-surface-variant">[{items.length}]</span>
+        <h2 class="flex font-semibold gap-2 items-center mb-4 text-lg text-on-surface">
+          {capitalize(category)} <span data-section-count class="badge">{items.length}</span>
         </h2>
 
         <div class="section-content">
