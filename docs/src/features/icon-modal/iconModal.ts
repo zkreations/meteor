@@ -34,17 +34,12 @@ export function initIconModal(root: HTMLElement) {
     if (isOpen)
       return
 
-    isOpen = true
-
-    requestAnimationFrame(() => {
-      copyNameBtn?.focus()
-    })
-
     const cardName = card.dataset.name || ''
     const svg = getIconSvgFromContainer(card)
     if (!cardName || !svg)
       return
 
+    isOpen = true
     name = cardName
     if (copyNameBtn)
       copyNameBtn.textContent = name
@@ -62,26 +57,35 @@ export function initIconModal(root: HTMLElement) {
       tabsController.updateIconName(name)
     }
 
-    lockScroll()
+    lockScroll(modal)
     modal.setAttribute('aria-hidden', 'false')
     modal.classList.add('modal-open')
     document.documentElement.classList.add('has-modal-open')
     modalDialog.classList.add('modal-dialog-open')
+
+    requestAnimationFrame(() => {
+      copyNameBtn?.focus()
+    })
   }
 
   const close = () => {
-    if (document.activeElement instanceof HTMLElement) {
+    if (!isOpen)
+      return
+
+    isOpen = false
+
+    if (document.activeElement instanceof HTMLElement && modal.contains(document.activeElement)) {
       document.activeElement.blur()
     }
 
     modal.setAttribute('aria-hidden', 'true')
     modal.classList.remove('modal-open')
     modalDialog.classList.remove('modal-dialog-open')
-    unlockScroll(modal)
-      .then(() => {
-        isOpen = false
+    void unlockScroll(modal).then((completed) => {
+      if (completed && !isOpen) {
         document.documentElement.classList.remove('has-modal-open')
-      })
+      }
+    })
   }
 
   root.addEventListener('click', (e) => {
