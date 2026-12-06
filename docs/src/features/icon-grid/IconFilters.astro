@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content'
-import { Search, Grid, SlidersSimple, Rotate } from '@meteor-icons/astro'
+import { Search, Grid, SlidersSimple, Rotate, Xmark } from '@meteor-icons/astro'
 import Dropdown from '@components/Dropdown.astro'
 import { capitalize } from '@shared/stringCase'
 import IconSettings from '../icon-settings/IconSettings.astro'
@@ -34,27 +34,40 @@ const categories = Array.from(categoriesMap.values()).sort((a, b) => a.name.loca
   class={`icon-filters ${className}`}
 >
 
-  <Dropdown name="categories" label="Filter by category" role="menu" dense panelClass="max-h-75 min-w-50 w-full">
-    <Fragment slot="trigger">
-      <span data-category-icon class="shrink-0">
-        <Grid class="w-6 h-6" />
-      </span>
-      <span data-category-label class="truncate md:flex hidden">All categories</span>
-    </Fragment>
-
-    <button type="button" data-category="all" data-dropdown-close class="dropdown-item dropdown-item-active" aria-current="true">
-      <span class="truncate">All categories</span>
-    </button>
-
-    {categories.map((category) => (
-      <button type="button" data-category={category.name} data-dropdown-close class="dropdown-item" aria-current="false">
-        <span class="truncate">{capitalize(category.name)}</span>
-        <span class="ml-auto text-sm text-on-surface-disabled font-mono">
-          {category.count}
+  <div class="flex items-center gap-1.5 shrink-0">
+    <Dropdown name="categories" label="Filter by category" role="menu" dense panelClass="max-h-75 min-w-50 w-full">
+      <Fragment slot="trigger">
+        <span data-category-icon class="shrink-0">
+          <Grid class="w-6 h-6" />
         </span>
+        <span data-category-label class="truncate md:flex hidden">All categories</span>
+      </Fragment>
+
+      <button type="button" data-category="all" data-dropdown-close class="dropdown-item dropdown-item-active" aria-current="true">
+        <span class="truncate">All categories</span>
       </button>
-    ))}
-  </Dropdown>
+
+      {categories.map((category) => (
+        <button type="button" data-category={category.name} data-dropdown-close class="dropdown-item" aria-current="false">
+          <span class="truncate">{capitalize(category.name)}</span>
+          <span class="ml-auto text-sm text-on-surface-disabled font-mono">
+            {category.count}
+          </span>
+        </button>
+      ))}
+    </Dropdown>
+
+    <button
+      type="button"
+      data-clear-category
+      hidden
+      class="btn px-2.5 bg-brand-subtle text-brand ring-1 ring-inset ring-brand-active/40 hover:bg-surface-container-high"
+      aria-label="Clear category filter"
+      title="Clear category"
+    >
+      <Xmark class="w-4 h-4" aria-hidden="true" />
+    </button>
+  </div>
 
   <input
     data-icon-search

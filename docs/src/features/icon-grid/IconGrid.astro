@@ -30,9 +30,37 @@ const sortedGroups = Array.from(groupedIcons.entries()).sort(([a], [b]) =>
 )
 ---
 
-<main class="py-10 wrapper">
+<main id="icons" class="py-10 wrapper">
   <div class="flex flex-col gap-8" data-icon-grid>
     <IconFilters total={icons.length} />
+
+    <div data-search-view hidden class="flex flex-col gap-8">
+      <section data-search-primary>
+        <h2 class="flex font-semibold gap-2 items-center mb-4 text-lg text-on-surface">
+          <span data-search-primary-title>Results</span>
+          <span data-search-primary-count class="badge">0</span>
+        </h2>
+        <p data-search-primary-empty hidden class="text-sm text-on-surface-variant mb-4"></p>
+        <div data-search-primary-grid class="section-content"></div>
+      </section>
+
+      <section data-search-secondary hidden>
+        <div class="flex flex-wrap items-center gap-2 mb-4">
+          <h2 class="flex font-semibold gap-2 items-center text-lg text-on-surface">
+            Other categories <span data-search-secondary-count class="badge">0</span>
+          </h2>
+          <button
+            type="button"
+            data-clear-category-inline
+            class="ml-auto text-sm font-medium text-brand hover:text-brand-active transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-brand-active rounded"
+          >
+            Show all categories
+          </button>
+        </div>
+        <div data-search-secondary-grid class="section-content"></div>
+      </section>
+    </div>
+
     {sortedGroups.map(([category, items]) => (
       <section data-section={category}>
         <h2 class="flex font-semibold gap-2 items-center mb-4 text-lg text-on-surface">
