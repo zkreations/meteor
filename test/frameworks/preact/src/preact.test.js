@@ -113,6 +113,23 @@ describe('@meteor-icons/preact', () => {
     assertRenderedSvg(svgs[0], 'arrow-right', { extraClass: 'extra-class' })
     assertRenderedSvg(svgs[1], 'alarm-clock', { extraClass: 'icon-lg' })
 
+    const classEl = renderPreact(
+      h('div', {}, [
+        h(ArrowRight, {
+          key: 'cls-only',
+          class: 'preact-cls',
+        }),
+        h(ArrowRight, {
+          key: 'cls-both',
+          class: 'cls-a',
+          className: 'cls-b',
+        }),
+      ]),
+    )
+    const classSvgs = classEl.querySelectorAll('svg')
+    assertRenderedSvg(classSvgs[0], 'arrow-right', { extraClass: 'preact-cls' })
+    assertRenderedSvg(classSvgs[1], 'arrow-right', { extraClass: 'cls-b cls-a' })
+
     const Custom = createIcon('custom-shape', [
       {
         tag: 'g',

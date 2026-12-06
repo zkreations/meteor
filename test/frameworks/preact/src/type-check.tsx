@@ -9,6 +9,7 @@ export function Example() {
     <main>
       <AlarmClock ref={ref} size={32} strokeWidth={1.25} color="tomato" className="hero" aria-label="alarm" />
       <ArrowRight className="mini" />
+      <ArrowRight class="preact-typed" />
       <Tag size="20" />
       <Hamlet />
       <AlarmClockSubpath data-testid="subpath" />

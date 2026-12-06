@@ -177,6 +177,8 @@ describe('tarball packaging contract', () => {
         resolve(consumerDir, 'verify.mjs'),
         [
           'import assert from \'node:assert/strict\'',
+          'import fs from \'node:fs\'',
+          'import { fileURLToPath } from \'node:url\'',
           'import { createIcons, AlarmClock, Hamlet } from \'meteor-icons\'',
           'import { icons } from \'meteor-icons/icons\'',
           'import AlarmClockNode from \'meteor-icons/icons/alarm-clock\'',
@@ -187,6 +189,11 @@ describe('tarball packaging contract', () => {
           'assert.ok(Array.isArray(Hamlet) && Hamlet.length > 0)',
           'assert.deepEqual(icons.hamlet, Hamlet)',
           'assert.ok(Array.isArray(iconsMap.hamlet.nodes) && iconsMap.hamlet.nodes.length > 0)',
+          'const svgUrl = import.meta.resolve(\'meteor-icons/icons/alarm-clock.svg\')',
+          'const svgPath = fileURLToPath(svgUrl)',
+          'assert.ok(fs.existsSync(svgPath))',
+          'const svgMarkup = fs.readFileSync(svgPath, \'utf8\')',
+          'assert.ok(svgMarkup.includes(\'<svg\') && svgMarkup.includes(\'class="i i-alarm-clock"\'))',
         ].join('\n'),
       )
 

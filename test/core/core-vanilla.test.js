@@ -127,4 +127,17 @@ describe('core vanilla api', () => {
 
     delete globalThis.meteorIcons
   })
+
+  it('ignores Object.prototype keys in data-i without crashing subsequent icons', () => {
+    document.body.innerHTML = '<i data-i="toString"></i><i data-i="constructor"></i><i data-i="__proto__"></i><i data-i="star"></i>'
+
+    expect(() => createIcons({
+      icons: { Star },
+    })).not.toThrow()
+
+    const svgs = document.querySelectorAll('svg')
+    expect(svgs.length).toBe(1)
+    expect(svgs[0].getAttribute('class')).toBe('i i-star')
+    expect(document.querySelector('[data-i="toString"]')?.tagName.toLowerCase()).toBe('i')
+  })
 })
