@@ -11,7 +11,6 @@ interface Props {
   max: number
   inputStep?: number
   unit?: string
-  visibleLabels?: number[]
 }
 
 const {
@@ -24,14 +23,11 @@ const {
   max,
   inputStep = 1,
   unit = 'px',
-  visibleLabels = steps.length <= 6 ? steps : [],
 } = Astro.props
 
 const rangeId = `${id}-range`
 const inputId = `${id}-input`
 const initialIndex = valueToNearestStepIndex(value, steps)
-const visibleSet = new Set(visibleLabels)
-const lastStepIndex = Math.max(steps.length - 1, 1)
 ---
 
 <div
@@ -63,65 +59,15 @@ const lastStepIndex = Math.max(steps.length - 1, 1)
     </div>
   </div>
 
-  <div class="relative flex flex-col">
-    <input
-      type="range"
-      id={rangeId}
-      data-step-slider-range
-      min="0"
-      max={steps.length - 1}
-      step="1"
-      value={initialIndex}
-      aria-valuetext={`${value}${unit}`}
-      class="icon-slider w-full"
-    />
-
-    {steps.length > 1 && (
-      <div class="relative h-1.5 pointer-events-none" aria-hidden="true">
-        {steps.map((_, index) => {
-          const percent = (index / lastStepIndex) * 100
-          const tickAlignClass = index === 0
-            ? 'translate-x-0'
-            : index === steps.length - 1
-              ? '-translate-x-full'
-              : '-translate-x-1/2'
-
-          return (
-            <span
-              style={`left: ${percent}%`}
-              class:list={['absolute top-0 w-px h-1.5 bg-outline', tickAlignClass]}
-            />
-          )
-        })}
-      </div>
-    )}
-
-    {visibleSet.size > 0 && (
-      <div class="relative h-4 mt-1" aria-label={`${label} presets`}>
-        {steps.map((step, index) => {
-          if (!visibleSet.has(step))
-            return null
-
-          const percent = (index / lastStepIndex) * 100
-          const alignClass = index === 0
-            ? 'translate-x-0'
-            : index === steps.length - 1
-              ? '-translate-x-full'
-              : '-translate-x-1/2'
-
-          return (
-            <button
-              type="button"
-              data-step-slider-mark={step}
-              aria-pressed={step === value ? 'true' : 'false'}
-              style={`left: ${percent}%`}
-              class:list={['step-slider-mark', alignClass, step === value && 'step-slider-mark-active']}
-            >
-              {step}
-            </button>
-          )
-        })}
-      </div>
-    )}
-  </div>
+  <input
+    type="range"
+    id={rangeId}
+    data-step-slider-range
+    min="0"
+    max={steps.length - 1}
+    step="1"
+    value={initialIndex}
+    aria-valuetext={`${value}${unit}`}
+    class="icon-slider w-full"
+  />
 </div>

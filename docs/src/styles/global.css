@@ -135,10 +135,6 @@ body {
     @apply bg-brand-subtle text-brand;
   }
 
-  .dropdown-trigger-active {
-    @apply bg-brand-subtle text-brand ring-1 ring-inset ring-brand-active/40 hover:bg-brand-subtle;
-  }
-
   .modal {
     @apply pointer-events-none opacity-0 transition-opacity fixed inset-0 z-50 items-center justify-center bg-scrim p-4 flex;
   }
@@ -197,14 +193,6 @@ body {
   .step-slider-number-input::-webkit-outer-spin-button {
     -webkit-appearance: none;
     margin: 0;
-  }
-
-  .step-slider-mark {
-    @apply absolute top-0 text-[11px] leading-none font-mono text-on-surface-disabled hover:text-brand-active transition-colors cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-brand-active rounded;
-  }
-
-  .step-slider-mark-active {
-    @apply text-brand font-semibold;
   }
 
   .section-content {

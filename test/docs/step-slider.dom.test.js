@@ -11,7 +11,6 @@ function createStepSliderMarkup({
   max,
   inputStep,
   unit = 'px',
-  marks = steps,
 }) {
   return `
     <div
@@ -25,9 +24,6 @@ function createStepSliderMarkup({
     >
       <input type="number" data-step-slider-input min="${min}" max="${max}" step="${inputStep}" value="${value}" />
       <input type="range" data-step-slider-range min="0" max="${steps.length - 1}" step="1" value="${steps.indexOf(value)}" />
-      <div>
-        ${marks.map(mark => `<button type="button" data-step-slider-mark="${mark}">${mark}</button>`).join('')}
-      </div>
     </div>
   `
 }
@@ -59,7 +55,6 @@ function mountSettingsDom() {
     min: 16,
     max: 1024,
     inputStep: 1,
-    marks: [16, 24, 32, 48, 64, 1024],
   })
 
   document.body.innerHTML = `
@@ -182,12 +177,16 @@ describe('docs StepSlider and iconSettings', () => {
     expect(getIconSettings().stroke).toBe('2')
   })
 
-  it('supports clicking marks and resetting both sliders to defaults', () => {
+  it('resets both sliders to defaults after custom edits', () => {
     const root = mountSettingsDom()
     initIconSettings(root)
 
-    root.querySelector('[data-step-slider="size"] [data-step-slider-mark="48"]').click()
-    root.querySelector('[data-step-slider="stroke"] [data-step-slider-mark="1.5"]').click()
+    const sizeNumber = root.querySelector('[data-step-slider="size"] [data-step-slider-input]')
+    const strokeNumber = root.querySelector('[data-step-slider="stroke"] [data-step-slider-input]')
+    sizeNumber.value = '48'
+    sizeNumber.dispatchEvent(new Event('change', { bubbles: true }))
+    strokeNumber.value = '1.5'
+    strokeNumber.dispatchEvent(new Event('change', { bubbles: true }))
 
     expect(getIconSettings()).toEqual({
       color: 'currentColor',
@@ -202,7 +201,7 @@ describe('docs StepSlider and iconSettings', () => {
       stroke: '2',
       size: '24',
     })
-    expect(root.querySelector('[data-step-slider="stroke"] [data-step-slider-input]').value).toBe('2')
-    expect(root.querySelector('[data-step-slider="size"] [data-step-slider-input]').value).toBe('24')
+    expect(strokeNumber.value).toBe('2')
+    expect(sizeNumber.value).toBe('24')
   })
 })

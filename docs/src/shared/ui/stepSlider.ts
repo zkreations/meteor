@@ -107,9 +107,6 @@ export function initStepSlider(
 ): StepSliderController {
   const rangeInput = container.querySelector<HTMLInputElement>('[data-step-slider-range]')
   const numberInput = container.querySelector<HTMLInputElement>('[data-step-slider-input]')
-  const markButtons = [
-    ...container.querySelectorAll<HTMLButtonElement>('[data-step-slider-mark]'),
-  ]
 
   const steps = parseSteps(container.dataset.steps)
   const min = Number.parseFloat(container.dataset.min ?? '')
@@ -147,13 +144,6 @@ export function initStepSlider(
 
     if (syncNumberInput && numberInput) {
       numberInput.value = String(currentValue)
-    }
-
-    for (const mark of markButtons) {
-      const markValue = Number.parseFloat(mark.dataset.stepSliderMark ?? '')
-      const isActive = markValue === currentValue
-      mark.classList.toggle('step-slider-mark-active', isActive)
-      mark.setAttribute('aria-pressed', String(isActive))
     }
   }
 
@@ -206,15 +196,6 @@ export function initStepSlider(
     if (event.key === 'Enter') {
       commitNumberInput()
     }
-  })
-
-  markButtons.forEach((mark) => {
-    mark.addEventListener('click', () => {
-      const markValue = Number.parseFloat(mark.dataset.stepSliderMark ?? '')
-      if (Number.isFinite(markValue)) {
-        applyValue(clamp(markValue, resolvedMin, resolvedMax))
-      }
-    })
   })
 
   syncVisuals(true)
