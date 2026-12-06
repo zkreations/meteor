@@ -143,20 +143,12 @@ export class SvgSkeleton extends HTMLElement {
 
     sourceSlot.replaceChildren()
 
-    if (this.sourceSvg) {
-      sourceSlot.replaceChildren(cloneSvg(this.sourceSvg))
-    }
-
-    const rawSvg = sourceSlot.innerHTML.trim()
-    if (!rawSvg)
+    if (!this.sourceSvg)
       return
 
-    const parsed = new DOMParser().parseFromString(rawSvg, 'image/svg+xml')
-    const sourceSvg = parsed.querySelector('svg')
-    if (!sourceSvg)
-      return
+    sourceSlot.replaceChildren(cloneSvg(this.sourceSvg))
 
-    const svg = renderSkeletonSvg(sourceSvg)
+    const svg = renderSkeletonSvg(cloneSvg(this.sourceSvg))
     zone.appendChild(svg)
 
     requestAnimationFrame(() => {

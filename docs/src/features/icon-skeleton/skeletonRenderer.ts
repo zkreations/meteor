@@ -98,7 +98,6 @@ function createSvgEl<K extends keyof SVGElementTagNameMap>(
   attrs?: Record<string, NumberLike>,
 ): SVGElementTagNameMap[K] {
   const el = document.createElementNS('http://www.w3.org/2000/svg', tag)
-  el.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
 
   if (attrs) {
     for (const [key, value] of Object.entries(attrs)) {
