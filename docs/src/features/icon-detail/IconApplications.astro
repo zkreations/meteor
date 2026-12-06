@@ -1,5 +1,6 @@
 ---
 import CatalogIcon from '@components/CatalogIcon.astro'
+import SectionHeader from '@components/SectionHeader.astro'
 import { File, Gear, Home, Search, ShoppingBag } from '@meteor-icons/astro'
 import ExampleCard from './ExampleCard.astro'
 
@@ -11,10 +12,11 @@ type Props = {
 const { name, title = name } = Astro.props as Props
 ---
 
-<section class="border-t border-outline pt-4 mt-10">
-  <h2 class="font-semibold text-on-surface text-xl md:text-2xl mb-6">
-    Icon in action
-  </h2>
+<section class="wrapper py-10">
+  <SectionHeader
+    title="Icon in action"
+    subtitle={`Explore how ${name} adapts across UI components, sizes, and animations.`}
+  />
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
     <ExampleCard class="lg:col-span-2 lg:row-span-2">
       <div class="flex flex-col items-center text-center py-6">

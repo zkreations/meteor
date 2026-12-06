@@ -28,9 +28,9 @@ const componentName = toPascalCase(icon.name)
 const htmlCode = `<i data-i="${slug}"></i>`
 ---
 
-<div class="wrapper py-10 md:py-18" data-icon-detail>
-  <section data-name={icon.name}>
-    <div class="flex justify-between lg:flex-row flex-col gap-10">
+<div data-icon-detail>
+  <section class="pt-10 md:pt-18 wrapper" data-name={icon.name}>
+    <div class="border-b border-outline flex justify-between lg:flex-row flex-col gap-10 pb-10">
       <div class="flex flex-col gap-5 flex-1">
         <div class="flex items-center gap-2 flex-wrap capitalize">
           <span class="text-on-surface font-medium">{icon.categories.join(" · ")}</span>

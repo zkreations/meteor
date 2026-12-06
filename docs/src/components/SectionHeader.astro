@@ -1,0 +1,20 @@
+---
+interface Props {
+  title: string
+  subtitle?: string
+  class?: string
+}
+
+const { title, subtitle, class: className = '' } = Astro.props
+---
+
+<hgroup class:list={['mb-6', className]}>
+  <h2 class="font-semibold text-on-surface text-xl md:text-2xl text-balance">
+    {title}
+  </h2>
+  {subtitle && (
+    <p class="mt-1 text-sm md:text-base text-on-surface-variant text-pretty">
+      {subtitle}
+    </p>
+  )}
+</hgroup>
