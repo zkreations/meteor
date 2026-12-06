@@ -157,7 +157,7 @@ body {
 
   .icon-slider {
     background: linear-gradient(to right, var(--color-brand-active) var(--progress, 0%), var(--color-surface-container) var(--progress, 0%));
-    @apply h-1 bg-transparent cursor-pointer appearance-none focus:outline-none rounded-full my-1;
+    @apply h-1 bg-transparent cursor-pointer appearance-none focus:outline-none rounded-full my-2.5;
   }
 
   .icon-slider::-webkit-slider-thumb {
@@ -200,7 +200,7 @@ body {
   }
 
   .icon-setting-group {
-    @apply flex flex-col gap-1.5;
+    @apply flex flex-col gap-1;
   }
 
   .icon-setting-label {

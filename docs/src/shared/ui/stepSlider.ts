@@ -14,7 +14,7 @@ function getDecimalPlaces(value: number): number {
     : str.length - dotIndex - 1
 }
 
-export function valueToStepProgress(value: number, steps: readonly number[]): number {
+export function valueToStepPosition(value: number, steps: readonly number[]): number {
   if (steps.length <= 1)
     return 0
 
@@ -22,25 +22,32 @@ export function valueToStepProgress(value: number, steps: readonly number[]): nu
   if (value <= steps[0])
     return 0
   if (value >= steps[lastIndex])
-    return 100
+    return lastIndex
 
   for (let i = 0; i < lastIndex; i++) {
     const start = steps[i]
     const end = steps[i + 1]
 
     if (value === start)
-      return (i / lastIndex) * 100
+      return i
 
     if (value > start && value <= end) {
       const span = end - start
       const localRatio = span > 0
         ? (value - start) / span
         : 0
-      return ((i + localRatio) / lastIndex) * 100
+      return i + localRatio
     }
   }
 
-  return 100
+  return lastIndex
+}
+
+export function valueToStepProgress(value: number, steps: readonly number[]): number {
+  if (steps.length <= 1)
+    return 0
+
+  return (valueToStepPosition(value, steps) / (steps.length - 1)) * 100
 }
 
 export function valueToNearestStepIndex(value: number, steps: readonly number[]): number {
@@ -134,10 +141,16 @@ export function initStepSlider(
   )
 
   const syncVisuals = (syncNumberInput: boolean) => {
-    const progress = valueToStepProgress(currentValue, steps)
+    const stepPos = valueToStepPosition(currentValue, steps)
+    const progress = steps.length > 1
+      ? (stepPos / (steps.length - 1)) * 100
+      : 0
 
     if (rangeInput) {
-      rangeInput.value = String(valueToNearestStepIndex(currentValue, steps))
+      rangeInput.step = Number.isInteger(stepPos)
+        ? '1'
+        : 'any'
+      rangeInput.value = String(stepPos)
       rangeInput.style.setProperty('--progress', `${progress}%`)
       rangeInput.setAttribute('aria-valuetext', `${currentValue}${unit}`)
     }
@@ -156,10 +169,38 @@ export function initStepSlider(
   }
 
   rangeInput?.addEventListener('input', () => {
-    const index = Number.parseInt(rangeInput.value, 10)
+    const rawIndex = Number.parseFloat(rangeInput.value)
+    if (!Number.isFinite(rawIndex) || steps.length === 0)
+      return
+
+    const index = clamp(Math.round(rawIndex), 0, steps.length - 1)
     const stepValue = steps[index]
     if (Number.isFinite(stepValue)) {
       applyValue(stepValue)
+    }
+  })
+
+  rangeInput?.addEventListener('keydown', (event) => {
+    if (rangeInput.step !== 'any' || steps.length === 0)
+      return
+
+    const currentPos = valueToStepPosition(currentValue, steps)
+    let nextIndex: number | null = null
+
+    if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
+      nextIndex = Math.min(Math.ceil(currentPos), steps.length - 1)
+      if (nextIndex === currentPos)
+        nextIndex = Math.min(nextIndex + 1, steps.length - 1)
+    }
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
+      nextIndex = Math.max(Math.floor(currentPos), 0)
+      if (nextIndex === currentPos)
+        nextIndex = Math.max(nextIndex - 1, 0)
+    }
+
+    if (nextIndex !== null) {
+      event.preventDefault()
+      applyValue(steps[nextIndex])
     }
   })
 

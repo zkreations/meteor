@@ -19,7 +19,7 @@ const {
 } = Astro.props;
 const gridPath = createGridPath(23);
 const hasActions = showShuffle || showDetail;
-const actionButtonClass = 'transition rounded-full p-2 bg-surface-container hover:bg-surface-container-high cursor-pointer';
+const actionButtonClass = 'transition rounded-full p-2 bg-surface-container/50 hover:bg-surface-container-high/50 cursor-pointer';
 ---
 
 <svg-skeleton
@@ -49,7 +49,7 @@ const actionButtonClass = 'transition rounded-full p-2 bg-surface-container hove
           aria-label="Show another random icon"
           title="Random icon"
         >
-          <Shuffle class="w-4 h-4" aria-hidden="true" />
+          <Shuffle class="w-5 h-5" aria-hidden="true" />
         </button>
       )}
       {showDetail && (
@@ -61,7 +61,7 @@ const actionButtonClass = 'transition rounded-full p-2 bg-surface-container hove
           aria-label="View icon details"
           title="View icon details"
         >
-          <FileSearch class="w-4 h-4" aria-hidden="true" />
+          <FileSearch class="w-5 h-5" aria-hidden="true" />
         </a>
       )}
     </div>

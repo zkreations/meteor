@@ -125,29 +125,39 @@ describe('docs StepSlider and iconSettings', () => {
     })
   })
 
-  it('accepts arbitrary custom numeric values without snapping to standard stops', () => {
+  it('accepts arbitrary custom numeric values without snapping and keeps range thumb aligned with fill', () => {
     const root = mountSettingsDom()
     initIconSettings(root)
 
     const sizeNumber = root.querySelector('[data-step-slider="size"] [data-step-slider-input]')
     const sizeRange = root.querySelector('[data-step-slider="size"] [data-step-slider-range]')
-    sizeNumber.value = '37'
+    sizeNumber.value = '111'
     sizeNumber.dispatchEvent(new Event('input', { bubbles: true }))
     sizeNumber.dispatchEvent(new Event('change', { bubbles: true }))
 
-    expect(sizeNumber.value).toBe('37')
-    expect(getIconSettings().size).toBe('37')
-    expect(Number.parseFloat(sizeRange.style.getPropertyValue('--progress'))).toBeCloseTo(((2 + 5 / 16) / 9) * 100, 2)
+    expect(sizeNumber.value).toBe('111')
+    expect(getIconSettings().size).toBe('111')
+    expect(sizeRange.step).toBe('any')
+    expect(Number.parseFloat(sizeRange.value)).toBeCloseTo(5 + 15 / 32, 4)
+    expect(Number.parseFloat(sizeRange.style.getPropertyValue('--progress'))).toBeCloseTo(((5 + 15 / 32) / 9) * 100, 2)
+
+    // Keyboard arrow from custom value steps cleanly to the next standard stop and restores step="1"
+    sizeRange.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+    expect(sizeNumber.value).toBe('128')
+    expect(sizeRange.step).toBe('1')
+    expect(sizeRange.value).toBe('6')
 
     const strokeNumber = root.querySelector('[data-step-slider="stroke"] [data-step-slider-input]')
     const strokeRange = root.querySelector('[data-step-slider="stroke"] [data-step-slider-range]')
-    strokeNumber.value = '1.3'
+    strokeNumber.value = '1.1'
     strokeNumber.dispatchEvent(new Event('input', { bubbles: true }))
     strokeNumber.dispatchEvent(new Event('change', { bubbles: true }))
 
-    expect(strokeNumber.value).toBe('1.3')
-    expect(getIconSettings().stroke).toBe('1.3')
-    expect(Number.parseFloat(strokeRange.style.getPropertyValue('--progress'))).toBeCloseTo(30, 2)
+    expect(strokeNumber.value).toBe('1.1')
+    expect(getIconSettings().stroke).toBe('1.1')
+    expect(strokeRange.step).toBe('any')
+    expect(Number.parseFloat(strokeRange.value)).toBeCloseTo(0.4, 4)
+    expect(Number.parseFloat(strokeRange.style.getPropertyValue('--progress'))).toBeCloseTo(10, 2)
   })
 
   it('clamps out-of-range numeric edits on commit', () => {
