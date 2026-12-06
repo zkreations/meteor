@@ -3,5 +3,5 @@ command = "pnpm install --frozen-lockfile && node ./build/index.js --only=core,a
 publish = "docs/dist"
 
 [build.environment]
-NODE_VERSION = "22"
+NODE_VERSION = "24"
 PNPM_VERSION = "11.22.0"
