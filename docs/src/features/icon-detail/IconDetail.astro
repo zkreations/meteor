@@ -4,6 +4,8 @@ import IconSkeleton from '../icon-skeleton/IconSkeleton.astro'
 import TabsFramework from '../framework-tabs/FrameworkTabs.astro'
 import IconApplications from './IconApplications.astro'
 import IconActions from '../icon-export/IconActions.astro'
+import RelatedIcons from './RelatedIcons.astro'
+import type { RelatedIcon } from './relatedIcons'
 
 import { toPascalCase } from '@shared/stringCase'
 
@@ -18,9 +20,10 @@ type IconData = {
 type Props = {
   icon: IconData
   slug: string
+  relatedIcons?: RelatedIcon[]
 }
 
-const { icon, slug } = Astro.props as Props
+const { icon, slug, relatedIcons = [] } = Astro.props as Props
 
 const title = icon.title ?? icon.name
 const name = icon.name
@@ -33,9 +36,37 @@ const htmlCode = `<i data-i="${slug}"></i>`
     <div class="border-b border-outline flex justify-between lg:flex-row flex-col gap-10 pb-10">
       <div class="flex flex-col gap-5 flex-1">
         <div class="flex items-center gap-2 flex-wrap capitalize">
-          <span class="text-on-surface font-medium">{icon.categories.join(" · ")}</span>
-          <span class="text-on-surface-disabled">/</span>
-          <span>{icon.tags.join(" · ")}</span>
+          <div class="flex items-center gap-1.5 flex-wrap text-on-surface font-medium">
+            {icon.categories.map((cat, idx) => (
+              <>
+                {idx > 0 && <span aria-hidden="true" class="text-on-surface-disabled">·</span>}
+                <a
+                  href={`/?category=${encodeURIComponent(cat)}#icons`}
+                  class="hover:text-brand-active transition-colors focus-visible:outline-2 focus-visible:outline-brand-active rounded"
+                >
+                  {cat}
+                </a>
+              </>
+            ))}
+          </div>
+          {icon.tags.length > 0 && (
+            <>
+              <span aria-hidden="true" class="text-on-surface-disabled">/</span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                {icon.tags.map((tag, idx) => (
+                  <>
+                    {idx > 0 && <span aria-hidden="true" class="text-on-surface-disabled">·</span>}
+                    <a
+                      href={`/?q=${encodeURIComponent(tag)}#icons`}
+                      class="hover:text-brand-active transition-colors focus-visible:outline-2 focus-visible:outline-brand-active rounded"
+                    >
+                      {tag}
+                    </a>
+                  </>
+                ))}
+              </div>
+            </>
+          )}
         </div>
         <div class="flex flex-col min-w-0 items-start gap-2">
           <button type="button" data-copy-name class="font-semibold text-on-surface cursor-pointer hover:text-brand-active transition-colors text-xl md:text-2xl lg:text-4xl" aria-label="Copy name" title="Copy name">{name}</button>
@@ -56,6 +87,7 @@ const htmlCode = `<i data-i="${slug}"></i>`
     </div>
   </section>
   <IconApplications name={name} title={title} />
+  <RelatedIcons icons={relatedIcons} />
 </div>
 
 <script>
