@@ -1,4 +1,4 @@
 <svg class="i i-wordpress" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <circle cx="12" cy="12" r="11"/>
-  <path d="M1.76 8H6M2.8 8 8 21l4-10M9 8h5m-3.2 0L16 21l4-10c4-10-8-9 0 0M8 21l4-10"/>
+  <path d="M1.76 8H6M2.8 8 8 22l4-11M9 8h5m-3.1 0L16 22l4-11q2-5.5-.5-6.8T17 5t3 6"/>
 </svg>
