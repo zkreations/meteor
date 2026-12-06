@@ -13,6 +13,7 @@ export const SKELETON_CONFIG = {
     sourceSlotSvg: '.source-slot',
   },
   random: {
+    useCandidates: true as boolean,
     candidates: [
       'astro',
       'broom',
