@@ -17,6 +17,7 @@
   --color-on-inverse-surface: var(--color-white);
 
   --color-outline: var(--color-zinc-200);
+  --color-scrim: rgb(9 9 11 / 0.5);
 
   --animate-shake: shake 1s ease-in-out infinite;
   --animate-float: float 2s ease-in-out infinite;
@@ -32,13 +33,15 @@
   --color-surface: var(--color-zinc-900);
   --color-surface-container: var(--color-zinc-800);
   --color-surface-container-high: var(--color-zinc-700);
-  --color-inverse-surface: var(--color-zinc-950);
+  --color-inverse-surface: var(--color-zinc-50);
 
   --color-on-surface: var(--color-zinc-50);
   --color-on-surface-variant: var(--color-zinc-400);
   --color-on-surface-disabled: var(--color-zinc-600);
+  --color-on-inverse-surface: var(--color-zinc-900);
 
   --color-outline: var(--color-zinc-700);
+  --color-scrim: rgb(9 9 11 / 0.7);
 }
 
 @keyframes shake {
@@ -133,7 +136,7 @@ body {
   }
 
   .modal {
-    @apply pointer-events-none opacity-0 transition-opacity fixed inset-0 z-50 items-center justify-center bg-inverse-surface/50 p-4 flex;
+    @apply pointer-events-none opacity-0 transition-opacity fixed inset-0 z-50 items-center justify-center bg-scrim p-4 flex;
   }
 
   .modal-open {

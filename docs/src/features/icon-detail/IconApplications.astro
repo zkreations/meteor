@@ -65,12 +65,12 @@ const { name, title = name } = Astro.props as Props
           Create {name}
         </button>
 
-        <button class="icon-customize w-full flex items-center justify-center gap-2 border border-outline text-sm font-medium px-4 py-3 rounded-lg">
+        <button class="icon-customize w-full flex items-center justify-center gap-2 border border-outline text-on-surface text-sm font-medium px-4 py-3 rounded-lg">
           <CatalogIcon name={name} class="w-6 h-6" />
           Copy {name}
         </button>
 
-        <button class="icon-customize w-full flex items-center justify-center gap-2 text-sm font-medium px-4 py-3 rounded-lg bg-surface-container">
+        <button class="icon-customize w-full flex items-center justify-center gap-2 text-sm font-medium px-4 py-3 rounded-lg bg-surface-container text-on-surface">
           <CatalogIcon name={name} class="w-6 h-6" />
           View {name} details
         </button>
@@ -125,7 +125,7 @@ const { name, title = name } = Astro.props as Props
       <div class="space-y-3">
         <div class="icon-customize flex items-center gap-2 border border-outline rounded-lg p-3 text-on-surface-disabled">
           <Search class="w-5 h-5" />
-          <input class="text-sm w-full outline-none" placeholder="Search icons..." />
+          <input class="text-sm w-full outline-none bg-transparent text-on-surface placeholder:text-on-surface-disabled" placeholder="Search icons..." />
         </div>
 
         <div class="flex items-center gap-3 px-3 py-2 rounded-lg bg-surface-container">
