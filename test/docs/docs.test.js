@@ -10,6 +10,7 @@ import { extractPathSkeleton } from '../../docs/src/features/icon-skeleton/skele
 import { GET } from '../../docs/src/pages/api/icons-search.json.ts'
 import { clamp, safeParseInt } from '../../docs/src/shared/number.ts'
 import { capitalize, normalize, toKebabCase, toPascalCase } from '../../docs/src/shared/stringCase.ts'
+import { sanitizeSliderValue, valueToNearestStepIndex, valueToStepProgress } from '../../docs/src/shared/ui/stepSlider.ts'
 
 vi.mock('astro:content', () => ({
   getCollection: vi.fn(async () => [
@@ -201,6 +202,40 @@ describe('docs utilities and search index', () => {
     current.size = '99'
     expect(getIconSettings().size).toBe('32')
     setIconSettings(DEFAULT_ICON_SETTINGS)
+  })
+
+  it('computes step slider progress, nearest index, and sanitized values accurately', () => {
+    const sizeSteps = [
+      16,
+      24,
+      32,
+      48,
+      64,
+      96,
+      128,
+      256,
+      512,
+      1024,
+    ]
+    const strokeSteps = [1, 1.25, 1.5, 1.75, 2]
+
+    expect(valueToStepProgress(16, sizeSteps)).toBe(0)
+    expect(valueToStepProgress(1024, sizeSteps)).toBe(100)
+    expect(valueToStepProgress(32, sizeSteps)).toBeCloseTo((2 / 9) * 100, 4)
+    expect(valueToStepProgress(37, sizeSteps)).toBeCloseTo(((2 + 5 / 16) / 9) * 100, 4)
+    expect(valueToStepProgress(1.3, strokeSteps)).toBeCloseTo(30, 4)
+
+    expect(valueToNearestStepIndex(37, sizeSteps)).toBe(2)
+    expect(valueToNearestStepIndex(45, sizeSteps)).toBe(3)
+    expect(valueToNearestStepIndex(1.3, strokeSteps)).toBe(1)
+
+    expect(sanitizeSliderValue('37', 16, 1024, 1, 24)).toBe(37)
+    expect(sanitizeSliderValue('4', 16, 1024, 1, 24)).toBe(16)
+    expect(sanitizeSliderValue('2000', 16, 1024, 1, 24)).toBe(1024)
+    expect(sanitizeSliderValue('1.3', 1, 2, 0.1, 2)).toBe(1.3)
+    expect(sanitizeSliderValue('1.25', 1, 2, 0.1, 2)).toBe(1.25)
+    expect(sanitizeSliderValue('1.2000000000000002', 1, 2, 0.1, 2)).toBe(1.2)
+    expect(sanitizeSliderValue('invalid', 1, 2, 0.1, 2)).toBe(2)
   })
 })
 
