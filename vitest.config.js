@@ -1,6 +1,15 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
+const docsAlias = {
+  '@meteor-shared': fileURLToPath(new URL('./shared', import.meta.url)),
+  '@shared': fileURLToPath(new URL('./docs/src/shared', import.meta.url)),
+  '@features': fileURLToPath(new URL('./docs/src/features', import.meta.url)),
+  '@components': fileURLToPath(new URL('./docs/src/components', import.meta.url)),
+  '@layout': fileURLToPath(new URL('./docs/src/layout', import.meta.url)),
+  '@': fileURLToPath(new URL('./docs/src', import.meta.url)),
+}
+
 export default defineConfig({
   test: {
     projects: [
@@ -41,19 +50,23 @@ export default defineConfig({
       },
       {
         resolve: {
-          alias: {
-            '@meteor-shared': fileURLToPath(new URL('./shared', import.meta.url)),
-            '@shared': fileURLToPath(new URL('./docs/src/shared', import.meta.url)),
-            '@features': fileURLToPath(new URL('./docs/src/features', import.meta.url)),
-            '@components': fileURLToPath(new URL('./docs/src/components', import.meta.url)),
-            '@layout': fileURLToPath(new URL('./docs/src/layout', import.meta.url)),
-            '@': fileURLToPath(new URL('./docs/src', import.meta.url)),
-          },
+          alias: docsAlias,
         },
         test: {
           name: 'docs',
           include: ['test/docs/**/*.test.js'],
+          exclude: ['test/docs/**/*.dom.test.js'],
           environment: 'node',
+        },
+      },
+      {
+        resolve: {
+          alias: docsAlias,
+        },
+        test: {
+          name: 'docs-dom',
+          include: ['test/docs/**/*.dom.test.js'],
+          environment: 'happy-dom',
         },
       },
     ],
