@@ -23,10 +23,8 @@ async function fetchSearchIndex(): Promise<SearchAPIResponse | null> {
 export function initIconSearch(root: HTMLElement) {
   const searchInput = root.querySelector<HTMLInputElement>('[data-icon-search]')
   const emptyState = root.querySelector<HTMLElement>('[data-icon-empty]')
-  const categoryTrigger = root.querySelector<HTMLElement>('[data-dropdown-trigger="categories"]')
   const categoryLabel = root.querySelector('[data-category-label]')
   const categoryIconSlot = root.querySelector<HTMLElement>('[data-category-icon]')
-  const clearCategoryBtn = root.querySelector<HTMLButtonElement>('[data-clear-category]')
   const searchView = root.querySelector<HTMLElement>('[data-search-view]')
   const searchPrimaryTitle = root.querySelector('[data-search-primary-title]')
   const searchPrimaryCount = root.querySelector('[data-search-primary-count]')
@@ -112,8 +110,6 @@ export function initIconSearch(root: HTMLElement) {
   }
 
   const updateActiveCategoryUI = (selectedButton: HTMLElement | undefined) => {
-    const isFiltered = activeCategory !== 'all'
-
     categoryButtons.forEach((btn) => {
       const isSelected = btn === selectedButton
       btn.classList.toggle('dropdown-item-active', isSelected)
@@ -121,10 +117,6 @@ export function initIconSearch(root: HTMLElement) {
       btn.querySelector('[aria-hidden="true"]')?.classList.toggle('opacity-0', !isSelected)
     })
 
-    categoryTrigger?.classList.toggle('dropdown-trigger-active', isFiltered)
-    if (clearCategoryBtn) {
-      clearCategoryBtn.hidden = !isFiltered
-    }
     if (categoryLabel && selectedButton) {
       categoryLabel.textContent = selectedButton.querySelector('span.truncate')?.textContent || 'All categories'
     }
@@ -320,7 +312,7 @@ export function initIconSearch(root: HTMLElement) {
   root.addEventListener('click', (e) => {
     const target = e.target as HTMLElement
 
-    if (target.closest('[data-clear-category]') || target.closest('[data-clear-category-inline]')) {
+    if (target.closest('[data-clear-category-inline]')) {
       selectCategory('all')
       return
     }

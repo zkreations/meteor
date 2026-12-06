@@ -34,7 +34,7 @@ const SEARCH_PAYLOAD = {
 }
 
 function createSearchDom({ hideOriginalSvg = false } = {}) {
-  const hiddenSvgClass = hideOriginalSvg ? ' class="hidden!"' : ''
+  const hiddenSvgClass = hideOriginalSvg ? ' class="!hidden"' : ''
 
   document.body.innerHTML = `
     <div data-icon-grid>
@@ -60,7 +60,6 @@ function createSearchDom({ hideOriginalSvg = false } = {}) {
             <span class="truncate">Navigation</span>
           </button>
         </div>
-        <button type="button" data-clear-category hidden>Clear</button>
         <input data-icon-search type="text" />
       </div>
 
@@ -162,19 +161,15 @@ describe('docs iconSearch relevance, Enfoque A, and URL sync', () => {
     expect(sections.every(section => section.classList.contains('hidden'))).toBe(true)
   })
 
-  it('applies Enfoque A for active categories and supports 1-click clearing', async () => {
+  it('applies Enfoque A for active categories and supports inline clearing', async () => {
     vi.useFakeTimers()
     const root = createSearchDom()
     initIconSearch(root)
     await flushSearchIndex()
 
     const searchInput = root.querySelector('[data-icon-search]')
-    const clearButton = root.querySelector('[data-clear-category]')
-    const trigger = root.querySelector('[data-dropdown-trigger="categories"]')
 
     root.querySelector('[data-category="arrows"]').click()
-    expect(trigger.classList.contains('dropdown-trigger-active')).toBe(true)
-    expect(clearButton.hidden).toBe(false)
 
     searchInput.value = 'home'
     searchInput.dispatchEvent(new Event('input', { bubbles: true }))
@@ -203,8 +198,6 @@ describe('docs iconSearch relevance, Enfoque A, and URL sync', () => {
 
     // Inline clear resets category while preserving query
     root.querySelector('[data-clear-category-inline]').click()
-    expect(clearButton.hidden).toBe(true)
-    expect(trigger.classList.contains('dropdown-trigger-active')).toBe(false)
     expect(root.querySelector('[data-search-secondary]').hidden).toBe(true)
     expect([
       ...root.querySelectorAll('[data-search-primary-grid] [data-name]'),
@@ -220,7 +213,6 @@ describe('docs iconSearch relevance, Enfoque A, and URL sync', () => {
     await flushSearchIndex()
 
     expect(root.querySelector('[data-icon-search]').value).toBe('home')
-    expect(root.querySelector('[data-clear-category]').hidden).toBe(false)
     expect([
       ...root.querySelectorAll('[data-search-primary-grid] [data-name]'),
     ].map(el => el.dataset.name)).toEqual(['arrow-home'])
@@ -228,7 +220,7 @@ describe('docs iconSearch relevance, Enfoque A, and URL sync', () => {
       ...root.querySelectorAll('[data-search-secondary-grid] [data-name]'),
     ].map(el => el.dataset.name)).toEqual(['home'])
 
-    root.querySelector('[data-clear-category]').click()
+    root.querySelector('[data-clear-category-inline]').click()
     expect(window.location.search).toBe('?q=home')
     expect(window.location.hash).toBe('#icons')
 
