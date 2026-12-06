@@ -91,9 +91,17 @@ describe('docs iconModal, dropdown focus, scrollLock, and skeletonRenderer', () 
     const cleanupDropdowns = initDropdowns(root)
 
     const trigger = root.querySelector('[data-dropdown-trigger="categories"]')
+    const panel = root.querySelector('[data-dropdown="categories"]')
     const item = root.querySelector('[data-category="all"]')
 
+    expect(trigger.getAttribute('aria-controls')).toBe('dropdown-categories')
+    expect(panel.getAttribute('aria-hidden')).toBe('true')
+    expect(panel.inert).toBe(true)
+
     trigger.click()
+    expect(panel.getAttribute('aria-hidden')).toBe(null)
+    expect(panel.inert).toBe(false)
+
     item.focus()
     expect(document.activeElement).toBe(item)
 
@@ -101,6 +109,46 @@ describe('docs iconModal, dropdown focus, scrollLock, and skeletonRenderer', () 
 
     expect(document.activeElement).toBe(trigger)
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(panel.getAttribute('aria-hidden')).toBe('true')
+    expect(panel.inert).toBe(true)
+    cleanupDropdowns()
+  })
+
+  it('closes active dropdown when another opens or focus leaves outside', () => {
+    document.body.innerHTML = `
+      <div data-root>
+        <button type="button" data-dropdown-trigger="categories">Categories</button>
+        <div data-dropdown="categories" role="menu">
+          <button type="button" data-category="all">All</button>
+        </div>
+        <button type="button" data-dropdown-trigger="settings">Settings</button>
+        <div data-dropdown="settings" role="dialog">
+          <button type="button" data-reset-settings>Reset</button>
+        </div>
+        <input type="text" data-outside />
+      </div>
+    `
+
+    const root = document.querySelector('[data-root]')
+    const cleanupDropdowns = initDropdowns(root)
+    const catTrigger = root.querySelector('[data-dropdown-trigger="categories"]')
+    const catPanel = root.querySelector('[data-dropdown="categories"]')
+    const setTrigger = root.querySelector('[data-dropdown-trigger="settings"]')
+    const setPanel = root.querySelector('[data-dropdown="settings"]')
+    const outsideInput = root.querySelector('[data-outside]')
+
+    catTrigger.click()
+    expect(catPanel.classList.contains('dropdown-visible')).toBe(true)
+
+    setTrigger.click()
+    expect(catPanel.classList.contains('dropdown-visible')).toBe(false)
+    expect(setPanel.classList.contains('dropdown-visible')).toBe(true)
+
+    outsideInput.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    expect(setPanel.classList.contains('dropdown-visible')).toBe(false)
+    expect(setPanel.getAttribute('aria-hidden')).toBe('true')
+    expect(setPanel.inert).toBe(true)
+
     cleanupDropdowns()
   })
 
