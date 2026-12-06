@@ -14,28 +14,17 @@
 
 ---
 
-## The problem with other icon libraries
+## About
 
-Most icon sets are generated. An SVG tool exports a shape, an optimizer runs over it, and the result ships — clean enough, but not clean. Automated optimization has a hard ceiling: it can remove obvious redundancy, but it cannot reason about what a path is trying to draw.
+Meteor Icons is an open-source set of stroke icons built on a `24×24` grid (`stroke-width="2"`).
 
-The result is icon files that carry invisible weight: control points that could be anchor points, arcs expressed as Bézier curves, coordinates with six decimal places, path segments that could be a single straight line. No visual difference. Real overhead.
+Each icon is written and refined directly at the SVG path level—simplifying coordinates, using native SVG commands like arcs where appropriate, and normalizing with SVGO—to keep the markup compact and readable.
 
 ![example](./assets/example.png)
 
-## Meteor takes a different approach
+On [meteoricons.com](https://meteoricons.com/), you can browse the catalog and inspect each icon's SVG path skeleton (anchor points, control handles, and commands).
 
-Every icon in this set is authored by hand at path level. That means looking at the SVG commands directly — not at the rendered shape — and asking whether each command is the best way to draw it. Sometimes an arc replaces four curves. Sometimes a coordinate simplifies to a round number. Sometimes two paths collapse into one.
-
-The result is SVG code that could not be made smaller without changing what it draws.
-
-**You can see this for yourself.** The [documentation site](https://meteoricons.com/) visualizes the skeleton of each icon — every anchor point, control handle, and path segment — so the structural decisions are visible, not just claimed.
-
-## What this means in practice
-
-- **Smaller bundle size.** Less path data means less to parse, transfer, and render. In an icon-heavy UI, this compounds.
-- **Cleaner diffs.** Human-authored paths don't shift on every regeneration. The SVG source is stable.
-- **Readable source.** The coordinates are intentional, not arbitrary floating-point artifacts. You can read a path and understand what it's doing.
-- **Framework-ready.** Packages for Astro, React, Preact, Vue, SolidJS, and Svelte are generated from the same optimized source. The optimization carries through to every target.
+The same SVG sources generate packages for vanilla JS, Astro, React, Preact, Vue, SolidJS, and Svelte.
 
 ## Packages
 
@@ -49,11 +38,11 @@ The result is SVG code that could not be made smaller without changing what it d
 | [`packages/solid`](./packages/solid) | [`@meteor-icons/solid`](https://www.npmjs.com/package/@meteor-icons/solid) | `solid-js >= 2`, `@solidjs/web >= 2` |
 | [`packages/svelte`](./packages/svelte) | [`@meteor-icons/svelte`](https://www.npmjs.com/package/@meteor-icons/svelte) | `svelte >= 5` |
 
-### Highlights in v5
+### Changes in v5
 
-- **Removed `@meteor-icons/hamlet`:** the standalone wrapper package was retired; `hamlet` remains available as a standard icon across all remaining packages.
-- **Tree-shakeable `meteor-icons` ESM:** `createIcons({ icons })` requires explicit icon imports in ESM.
-- **Modern framework baselines:** `@meteor-icons/solid` targets Solid `>= 2`, `@meteor-icons/svelte` targets Svelte `>= 5` (`$props()` + `...rest`), and all packages declare `engines.node >= 22.12.0`.
+- Removed `@meteor-icons/hamlet` (`hamlet` remains available as an icon in all packages).
+- `createIcons({ icons })` requires an explicit `icons` map in ESM so unused icons can be tree-shaken.
+- Updated baselines: `@meteor-icons/solid` targets Solid `>= 2`, `@meteor-icons/svelte` targets Svelte `>= 5` (`$props()` + `...rest`), and all packages declare `engines.node >= 22.12.0`.
 
 ## Repository structure
 
@@ -67,25 +56,23 @@ packages/       Published npm packages
   vue/          Vue 3 components
   solid/        SolidJS components
   svelte/       Svelte 5 components
-build/          Unified build orchestrator (`index.js`) and generators
-  core/         Shared utilities and metadata schema
-test/           Unit, integrity, packaging, docs, and isolated framework harnesses
+build/          Build orchestrator (`index.js`) and generators
+  config/       Package manifests and SVGO configuration
+  pipeline/     SVG sync, IR loader, and framework emitter
+  targets/      Core, framework, manifest, and README generators
+shared/         Shared SVG path parser and metadata schema
+test/           Unit, integrity, packaging, docs, and framework harnesses
 docs/           Documentation site (meteoricons.com)
 ```
 
 ## Development
 
-This repository uses [pnpm workspaces](https://pnpm.io/workspaces). Node.js `>= 22.12.0` is required.
+This repository uses [pnpm workspaces](https://pnpm.io/workspaces). Node.js `>= 22.12.0` (`>= 22.23.4` for `docs/`) is required.
 
-Install dependencies:
+Install dependencies and build all packages from `icons/`:
 
 ```sh
 pnpm install
-```
-
-Build all packages from the SVG sources (runs `build/index.js`):
-
-```sh
 pnpm build
 ```
 
@@ -95,12 +82,13 @@ Verify SVG/metadata sync and rebuild without mutating `icons/`:
 pnpm build:check
 ```
 
-Run lint, typechecks, root tests, and isolated framework harnesses:
+Run lint, typechecks, root tests, tarball verification, and isolated framework harnesses (run `pnpm build` first on a fresh checkout):
 
 ```sh
 pnpm lint
 pnpm typecheck
 pnpm test
+pnpm test:pack
 pnpm test:fw --all
 ```
 
@@ -114,15 +102,15 @@ pnpm docs:build
 
 ## How the build works
 
-1. `build/index.js` is the single build orchestrator (supports `--check` and `--only=<targets>`).
+1. `build/index.js` is the build orchestrator (supports `--check` and `--only=<targets>`).
 2. `build/pipeline/icons-sync.js` reads every `.svg` file in `icons/`, normalizes and optimizes it with SVGO, synchronizes JSON metadata, and produces an in-memory IR alongside `packages/core/exports/icons.json`.
-3. `build/targets/core/` emits the vanilla JS ESM runtime, browser bundle, SVG sprite, and Blogger includable.
+3. `build/targets/core/` emits normalized SVGs (`packages/core/icons/`), the vanilla JS ESM runtime, browser bundle, SVG sprite, and Blogger includable.
 4. `build/targets/frameworks/` consumes the IR and writes framework components and `.d.ts` definitions under `packages/<framework>/src/`.
 5. `build/targets/packages.js` and `build/targets/readme.js` sync every `packages/*/package.json` and `packages/*/README.md` from `build/config/icons.config.js` and `build/targets/readme-data.js`.
 
 ## Contributing
 
-All icons are designed by [Daniel Abel](https://twitter.com/danieI_abel). Contributions are welcome, but this project has a high bar for what ships: if a path can be shorter without changing the shape, it should be. Please read [CONTRIBUTING.md](./CONTRIBUTING.md) before submitting.
+All icons are designed by [Daniel Abel](https://twitter.com/danieI_abel). Contributions are welcome — please read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening a pull request.
 
 You can also support the project by [buying a coffee](https://ko-fi.com/zkreations) ☕.
 
