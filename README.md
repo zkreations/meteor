@@ -52,7 +52,7 @@ The result is SVG code that could not be made smaller without changing what it d
 ### Highlights in v5
 
 - **Removed `@meteor-icons/hamlet`:** the standalone wrapper package was retired; `hamlet` remains available as a standard icon across all remaining packages.
-- **Tree-shakeable `meteor-icons` ESM:** `createIcons({ icons })` requires explicit icon imports in ESM (and supports `minimal: true`).
+- **Tree-shakeable `meteor-icons` ESM:** `createIcons({ icons })` requires explicit icon imports in ESM.
 - **Modern framework baselines:** `@meteor-icons/solid` targets Solid `>= 2`, `@meteor-icons/svelte` targets Svelte `>= 5` (`$props()` + `...rest`), and all packages declare `engines.node >= 22.12.0`.
 
 ## Repository structure
@@ -115,10 +115,10 @@ pnpm docs:build
 ## How the build works
 
 1. `build/index.js` is the single build orchestrator (supports `--check` and `--only=<targets>`).
-2. `generate-svg.js` reads every `.svg` file in `icons/`, normalizes and optimizes it with SVGO, synchronizes JSON metadata, and produces an in-memory IR alongside `packages/core/exports/icons.json`.
-3. `generate-core.js` emits the vanilla JS ESM runtime, browser bundle, SVG sprite, and Blogger includable.
-4. Each `generate-<framework>.js` consumes the IR and writes framework components and `.d.ts` definitions under `packages/<framework>/src/`.
-5. `generate-packages.js` and `generate-readme.js` sync every `packages/*/package.json` and `packages/*/README.md` from `build/icons.config.js` and `build/core/create-readme.js`.
+2. `build/pipeline/icons-sync.js` reads every `.svg` file in `icons/`, normalizes and optimizes it with SVGO, synchronizes JSON metadata, and produces an in-memory IR alongside `packages/core/exports/icons.json`.
+3. `build/targets/core/` emits the vanilla JS ESM runtime, browser bundle, SVG sprite, and Blogger includable.
+4. `build/targets/frameworks/` consumes the IR and writes framework components and `.d.ts` definitions under `packages/<framework>/src/`.
+5. `build/targets/packages.js` and `build/targets/readme.js` sync every `packages/*/package.json` and `packages/*/README.md` from `build/config/icons.config.js` and `build/targets/readme-data.js`.
 
 ## Contributing
 

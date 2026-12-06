@@ -52,7 +52,7 @@ The [SVG Path Editor](https://yqnn.github.io/svg-path-editor/) is the primary to
 
 ### Setup
 
-Node.js >= 22.12.0 and pnpm are required.
+Node.js >= 22.12.0 (>= 22.23.4 for `docs/`) and pnpm are required.
 
 ```sh
 git clone https://github.com/zkreations/meteor.git
@@ -94,7 +94,8 @@ pnpm docs:build
 ```sh
 pnpm lint          # ESLint across repository
 pnpm typecheck     # TypeScript check for core package
-pnpm test          # Root Vitest projects (icons, build, core-node, core-dom, pack, docs)
+pnpm test          # Root Vitest projects (icons, build, core-node, core-dom, docs, docs-dom)
+pnpm test:pack     # Verify packed npm tarballs and exports
 pnpm test:fw --all # Isolated framework harnesses (react, preact, vue, solid, svelte, astro)
 ```
 
