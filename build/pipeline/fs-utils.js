@@ -65,3 +65,19 @@ export async function readSvgFiles(dir) {
     .map(entry => path.join(dir, entry.name))
     .sort((a, b) => compareAscii(path.basename(a), path.basename(b)))
 }
+
+export async function checkGeneratedFile(fileTarget, expectedContent) {
+  let currentContent
+  try {
+    currentContent = await fs.readFile(fileTarget, 'utf8')
+  }
+  catch {
+    return 'missing'
+  }
+
+  const normalizedCurrent = currentContent.replaceAll('\r\n', '\n')
+  const normalizedExpected = expectedContent.replaceAll('\r\n', '\n')
+  return normalizedCurrent === normalizedExpected
+    ? null
+    : 'out of date'
+}

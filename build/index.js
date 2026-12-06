@@ -19,11 +19,14 @@ const VALID_TARGETS = new Set([
 function parseArgs(argv) {
   const checkOnly = argv.includes('--check')
   const onlyArg = argv.find(arg => arg.startsWith('--only='))
-  const only = onlyArg
+  const only = onlyArg !== undefined
     ? new Set(onlyArg.slice('--only='.length).split(',').map(s => s.trim()).filter(Boolean))
     : null
 
   if (only) {
+    if (only.size === 0) {
+      throw new Error(`Empty --only target list. Valid targets: ${[...VALID_TARGETS].join(', ')}`)
+    }
     for (const target of only) {
       if (!VALID_TARGETS.has(target)) {
         throw new Error(`Unknown build target "${target}". Valid targets: ${[...VALID_TARGETS].join(', ')}`)
@@ -64,11 +67,11 @@ async function runBuild() {
   }
 
   if (!only || only.has('packages')) {
-    tasks.push(generatePackageManifests())
+    tasks.push(generatePackageManifests({ checkOnly }))
   }
 
   if (!only || only.has('readme')) {
-    tasks.push(generateReadmes())
+    tasks.push(generateReadmes({ checkOnly }))
   }
 
   await Promise.all(tasks)

@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises'
 import config, { getPackageDirUrl } from '../config/icons.config.js'
-import { logInfo } from '../pipeline/fs-utils.js'
+import { checkGeneratedFile, logInfo } from '../pipeline/fs-utils.js'
 import { PACKAGE_README_CONFIGS } from './readme-data.js'
 
 function buildTable(headers, rows) {
@@ -192,10 +192,13 @@ export function buildReadme(readmeConfig) {
   return buildFrameworkReadme(readmeConfig)
 }
 
-export async function generateReadmes() {
+export async function generateReadmes({
+  checkOnly = false,
+  getDirUrl = getPackageDirUrl,
+} = {}) {
   const packageEntries = Object.entries(config.packages.entries)
 
-  await Promise.all(
+  const results = await Promise.all(
     packageEntries.map(async ([dirKey, pkgEntry]) => {
       const readmeConfig = PACKAGE_README_CONFIGS[dirKey]
       if (!readmeConfig) {
@@ -208,11 +211,26 @@ export async function generateReadmes() {
         installPkg: pkgEntry.name,
       })
 
-      const outputUrl = new URL('./README.md', getPackageDirUrl(dirKey))
+      const outputUrl = new URL('./README.md', getDirUrl(dirKey))
+      if (checkOnly) {
+        const issue = await checkGeneratedFile(outputUrl, content)
+        return issue
+          ? `packages/${dirKey}/README.md (${issue})`
+          : null
+      }
+
       await fs.writeFile(outputUrl, content, 'utf8')
       logInfo(`README written: packages/${dirKey}/README.md`)
+      return null
     }),
   )
 
-  logInfo(`Done — ${packageEntries.length} READMEs generated.`)
+  const issues = results.filter(Boolean)
+  if (issues.length > 0) {
+    throw new Error(`Package READMEs out of sync:\n- ${issues.join('\n- ')}\nRun \`pnpm build\` first.`)
+  }
+
+  logInfo(checkOnly
+    ? `Verified ${packageEntries.length} READMEs.`
+    : `Done — ${packageEntries.length} READMEs generated.`)
 }

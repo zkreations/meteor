@@ -1,11 +1,6 @@
-import fs from 'node:fs/promises'
-import path from 'node:path'
-import config from '../config/icons.config.js'
 import { compareAscii } from './fs-utils.js'
 import { processAllIcons } from './icons-sync.js'
 import { nodeToMarkup, toPascalCase } from './svg-utils.js'
-
-const DEFAULT_ICONS_JSON = path.join(config.outputDir, config.jsonFilename)
 
 export function getSortedIconNames(icons) {
   return Object.keys(icons).sort(compareAscii)
@@ -26,11 +21,6 @@ export function createIconIrFromMap(iconMap) {
       }
     }),
   }
-}
-
-export async function readIconMap(iconsJsonPath = DEFAULT_ICONS_JSON) {
-  const raw = await fs.readFile(iconsJsonPath, 'utf8')
-  return JSON.parse(raw)
 }
 
 function buildIrFromProcessed(processed) {
@@ -62,17 +52,6 @@ export async function resolveIconIr(iconIr, { includeSvg = false } = {}) {
     return iconIr
   }
 
-  if (includeSvg) {
-    const processed = await processAllIcons({ writeNormalized: false })
-    return buildIrFromProcessed(processed)
-  }
-
-  try {
-    const iconMap = await readIconMap()
-    return createIconIrFromMap(iconMap)
-  }
-  catch {
-    const processed = await processAllIcons({ writeNormalized: false })
-    return buildIrFromProcessed(processed)
-  }
+  const processed = await processAllIcons({ writeNormalized: false })
+  return buildIrFromProcessed(processed)
 }

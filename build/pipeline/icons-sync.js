@@ -106,6 +106,8 @@ async function validateAllMetadata(iconsDir, svgIconNames) {
 }
 
 async function syncIconMetadata(iconsDir, svgIconNames, { checkOnly = false } = {}) {
+  validateIconNames(svgIconNames)
+
   const svgIconSet = new Set(svgIconNames)
   const entries = await fs.readdir(iconsDir, { withFileTypes: true })
 
@@ -140,7 +142,6 @@ async function syncIconMetadata(iconsDir, svgIconNames, { checkOnly = false } = 
         `Metadata out of sync (missing: [${missingMetadata.join(', ')}], orphan: [${orphanMetadata.join(', ')}])`,
       )
     }
-    validateIconNames(svgIconNames)
     await validateAllMetadata(iconsDir, svgIconNames)
     return
   }
@@ -162,6 +163,11 @@ async function syncIconMetadata(iconsDir, svgIconNames, { checkOnly = false } = 
     const metadataPath = path.join(iconsDir, `${iconName}.json`)
     await fs.unlink(metadataPath)
   }
+}
+
+export async function writeIconsJson(outputDir, iconMap, jsonFilename = config.jsonFilename) {
+  await fs.mkdir(outputDir, { recursive: true })
+  await fs.writeFile(path.join(outputDir, jsonFilename), JSON.stringify(iconMap), 'utf8')
 }
 
 export async function syncIcons({
@@ -195,8 +201,7 @@ export async function syncIcons({
     ]),
   )
 
-  await fs.mkdir(outputDir, { recursive: true })
-  await fs.writeFile(path.join(outputDir, config.jsonFilename), JSON.stringify(iconMap), 'utf8')
+  await writeIconsJson(outputDir, iconMap)
 
   logInfo('SVG files processed, metadata synchronized, and icons.json generated')
 

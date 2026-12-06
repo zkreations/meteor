@@ -3,6 +3,7 @@ import path from 'node:path'
 import config from '../../config/icons.config.js'
 import { logInfo, mapConcurrent, resetDir } from '../../pipeline/fs-utils.js'
 import { resolveIconIr } from '../../pipeline/icons-ir.js'
+import { writeIconsJson } from '../../pipeline/icons-sync.js'
 import { generateCoreIncludable } from './includable.js'
 import { generateCoreSprite } from './sprite.js'
 import { generateCoreVanilla } from './vanilla.js'
@@ -22,6 +23,7 @@ export async function generateCorePackage(iconIr) {
 
   await Promise.all([
     writeNormalizedSvgs(config.coreIconsDir, resolvedIr.processed),
+    writeIconsJson(config.outputDir, resolvedIr.iconMap),
     generateCoreVanilla(resolvedIr),
     generateCoreSprite(resolvedIr),
     generateCoreIncludable(resolvedIr),
