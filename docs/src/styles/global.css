@@ -97,16 +97,35 @@ body {
   }
 
   .dropdown {
-    @apply absolute top-full bg-surface shadow-xl rounded-lg opacity-0 transition pointer-events-none scale-95 -translate-y-1 transform-gpu origin-top;
-    @apply dark:border dark:border-outline;
+    @apply absolute top-full mt-2 z-50 flex flex-col max-h-[calc(100dvh-6rem)] overflow-hidden bg-surface border border-outline shadow-xl rounded-lg opacity-0 invisible pointer-events-none scale-95 -translate-y-1 transform-gpu transition-[opacity,transform,scale,translate,visibility] duration-150 motion-reduce:transition-none;
   }
 
   .dropdown-visible {
-    @apply opacity-100 pointer-events-auto scale-100 translate-y-0;
+    @apply opacity-100 visible pointer-events-auto scale-100 translate-y-0;
+  }
+
+  .dropdown-header {
+    @apply flex items-center justify-between gap-3 shrink-0 px-4 py-3 border-b border-outline;
+  }
+
+  .dropdown-title {
+    @apply text-sm font-semibold text-on-surface;
+  }
+
+  .dropdown-header-action {
+    @apply inline-flex items-center justify-center p-1 -mr-1 rounded-md text-on-surface-variant hover:text-brand-active transition-colors cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-brand-active;
+  }
+
+  .dropdown-body {
+    @apply p-4 min-h-0 overflow-y-auto;
+  }
+
+  .dropdown-body-dense {
+    @apply p-2;
   }
 
   .dropdown-item {
-    @apply px-3 py-2 rounded-md flex items-center gap-2 w-full text-left hover:bg-surface-container transition-colors cursor-pointer;
+    @apply px-3 py-2 rounded-md flex items-center gap-2 w-full text-left hover:bg-surface-container transition-colors cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-brand-active;
   }
 
   .dropdown-item-active {
@@ -130,7 +149,7 @@ body {
   }
 
   .btn {
-    @apply inline-flex items-center gap-2 h-12 px-3 rounded-md whitespace-nowrap bg-surface-container cursor-pointer transition-colors hover:bg-surface-container-high focus:outline-none;
+    @apply inline-flex items-center gap-2 h-12 px-3 rounded-md whitespace-nowrap bg-surface-container cursor-pointer transition-colors hover:bg-surface-container-high focus:outline-none focus-visible:outline-2 focus-visible:outline-brand-active;
   }
 
   .icon-slider {
