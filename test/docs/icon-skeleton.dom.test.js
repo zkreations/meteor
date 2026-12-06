@@ -51,6 +51,8 @@ async function mountSkeletonDom({
   return document.querySelector('svg-skeleton')
 }
 
+const CATALOG_HREFS = ['/icons/astro', '/icons/broom', '/icons/arrow-right']
+
 describe('docs iconSkeleton actions', () => {
   beforeEach(() => {
     document.body.innerHTML = ''
@@ -65,7 +67,7 @@ describe('docs iconSkeleton actions', () => {
     const detailLink = skeleton.querySelector('[data-skeleton-detail]')
 
     expect(detailLink.hidden).toBe(false)
-    expect(['/icons/astro', '/icons/broom']).toContain(detailLink.getAttribute('href'))
+    expect(CATALOG_HREFS).toContain(detailLink.getAttribute('href'))
     expect(skeleton.querySelector('.render-zone svg')).not.toBeNull()
   })
 
@@ -76,14 +78,14 @@ describe('docs iconSkeleton actions', () => {
     const checkbox = skeleton.querySelector('input[type="checkbox"]')
 
     const initialHref = detailLink.getAttribute('href')
-    expect(['/icons/astro', '/icons/broom']).toContain(initialHref)
+    expect(CATALOG_HREFS).toContain(initialHref)
     expect(checkbox.checked).toBe(false)
 
     shuffleButton.click()
 
     const nextHref = detailLink.getAttribute('href')
     expect(nextHref).not.toBe(initialHref)
-    expect(['/icons/astro', '/icons/broom']).toContain(nextHref)
+    expect(CATALOG_HREFS).toContain(nextHref)
     expect(checkbox.checked).toBe(false)
   })
 
