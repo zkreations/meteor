@@ -160,7 +160,7 @@ body {
   }
 
   .icon-slider {
-    background: linear-gradient(to right, var(--color-brand-active) var(--progress), var(--color-surface-container) var(--progress));
+    background: linear-gradient(to right, var(--color-brand-active) var(--progress, 0%), var(--color-surface-container) var(--progress, 0%));
     @apply h-1 bg-transparent cursor-pointer appearance-none focus:outline-none rounded-full my-1;
   }
 
@@ -184,20 +184,27 @@ body {
     @apply z-10 flex gap-4 items-center p-3 bg-surface border border-outline shadow-lg transition focus-within:border-brand-active focus-within:ring-4 ring-brand-active/10 rounded-lg sticky top-2;
   }
 
-  .size-chip {
-    @apply inline-flex items-center justify-center h-6 px-2.5 rounded-full border-2 border-outline bg-surface text-xs font-medium transition-colors cursor-pointer hover:border-brand-active hover:text-brand;
-  }
-
   .badge {
     @apply rounded-md bg-surface-container px-2 py-1 text-sm font-medium font-mono;
   }
 
-  .size-chip-active {
-    @apply border-brand-active text-brand;
+  .step-slider-number-input {
+    @apply w-12 text-right text-sm font-mono text-on-surface bg-transparent outline-none;
+    appearance: textfield;
   }
 
-  .chip-list {
-    @apply flex flex-wrap gap-1.5 mt-1;
+  .step-slider-number-input::-webkit-inner-spin-button,
+  .step-slider-number-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .step-slider-mark {
+    @apply absolute top-0 text-[11px] leading-none font-mono text-on-surface-disabled hover:text-brand-active transition-colors cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-brand-active rounded;
+  }
+
+  .step-slider-mark-active {
+    @apply text-brand font-semibold;
   }
 
   .section-content {
