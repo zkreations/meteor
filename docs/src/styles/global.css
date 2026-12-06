@@ -125,7 +125,7 @@ body {
   }
 
   .dropdown-item {
-    @apply px-3 py-2 rounded-md flex items-center gap-2 w-full text-left hover:bg-surface-container transition-colors cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-brand-active;
+    @apply px-2 py-1.5 rounded-md flex items-center gap-2 w-full text-left hover:bg-surface-container transition-colors cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-brand-active;
   }
 
   .dropdown-item-active {
@@ -154,7 +154,7 @@ body {
 
   .icon-slider {
     background: linear-gradient(to right, var(--color-brand-active) var(--progress), var(--color-surface-container) var(--progress));
-    @apply h-1 bg-transparent cursor-pointer appearance-none focus:outline-none rounded-full my-2;
+    @apply h-1 bg-transparent cursor-pointer appearance-none focus:outline-none rounded-full my-1;
   }
 
   .icon-slider::-webkit-slider-thumb {
@@ -178,7 +178,7 @@ body {
   }
 
   .size-chip {
-    @apply inline-flex items-center justify-center h-7 px-3 rounded-full border-2 border-outline bg-surface text-xs font-medium transition-colors cursor-pointer hover:border-brand-active hover:text-brand;
+    @apply inline-flex items-center justify-center h-6 px-2.5 rounded-full border-2 border-outline bg-surface text-xs font-medium transition-colors cursor-pointer hover:border-brand-active hover:text-brand;
   }
 
   .badge {
@@ -190,7 +190,7 @@ body {
   }
 
   .chip-list {
-    @apply flex flex-wrap gap-2 mt-2;
+    @apply flex flex-wrap gap-1.5 mt-1;
   }
 
   .section-content {
@@ -198,7 +198,7 @@ body {
   }
 
   .icon-setting-group {
-    @apply flex flex-col gap-2.5;
+    @apply flex flex-col gap-1.5;
   }
 
   .icon-setting-label {
