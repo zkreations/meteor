@@ -3,7 +3,10 @@ import { getCollection } from 'astro:content'
 
 export interface IconPayload {
   name: string
-  searchIndex: string
+  title?: string
+  categories: string[]
+  tags: string[]
+  keywords: string[]
 }
 
 export interface CategoryPayload {
@@ -24,18 +27,18 @@ export async function GET(): Promise<Response> {
 
   entries.forEach((entry) => {
     const data = entry.data
-
-    const searchIndex = normalize([
-      data.name,
-      data.title ?? '',
-      ...(data.categories ?? []),
-      ...(data.tags ?? []),
-      ...(data.keywords ?? []),
-    ].join(' '))
+    const title = data.title
+      ? normalize(data.title)
+      : undefined
 
     iconsPayload.push({
-      name: data.name,
-      searchIndex,
+      name: normalize(data.name),
+      ...(title
+        ? { title }
+        : {}),
+      categories: (data.categories ?? []).map(normalize).filter(Boolean),
+      tags: (data.tags ?? []).map(normalize).filter(Boolean),
+      keywords: (data.keywords ?? []).map(normalize).filter(Boolean),
     })
 
     if (data.categories) {
