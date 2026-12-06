@@ -1,11 +1,40 @@
 import type { IconCategoryChangeDetail } from '@shared/events/iconCategoryChange'
 import type { IconSettingsChangeDetail } from '@shared/events/iconSettingsChange'
 import { applyIconCustomizeVars } from '@shared/dom/iconCustomizeVars'
-import { getIconSvgByName } from '@shared/dom/iconRegistry'
+import { getIconSvgByName, getIconSvgFromContainer } from '@shared/dom/iconRegistry'
 import { ICON_CATEGORY_CHANGE } from '@shared/events/iconCategoryChange'
 import { ICON_SETTINGS_CHANGE } from '@shared/events/iconSettingsChange'
 import { cloneSvg } from '@shared/svg/svg'
 import { renderSkeletonSvg, SKELETON_CONFIG } from './skeletonRenderer'
+
+let cachedCatalogSvgs: readonly SVGElement[] | null = null
+
+function getCatalogIconSvgs(): readonly SVGElement[] {
+  if (cachedCatalogSvgs)
+    return cachedCatalogSvgs
+
+  const seen = new Set<string>()
+  const svgs: SVGElement[] = []
+
+  document.querySelectorAll<HTMLElement>('[data-icon-grid] [data-name]').forEach((container) => {
+    const name = container.dataset.name
+    if (!name || seen.has(name))
+      return
+
+    const svg = getIconSvgFromContainer(container)
+    if (!svg)
+      return
+
+    seen.add(name)
+    svgs.push(svg)
+  })
+
+  if (svgs.length > 0) {
+    cachedCatalogSvgs = svgs
+  }
+
+  return svgs
+}
 
 export class SvgSkeleton extends HTMLElement {
   private sourceSvg: SVGElement | null = null
@@ -60,16 +89,27 @@ export class SvgSkeleton extends HTMLElement {
   }
 
   public pickRandomIcon(): void {
-    const candidates: readonly string[] = SKELETON_CONFIG.random.candidates
-    if (candidates.length === 0)
-      return
-
-    const name = candidates[Math.floor(Math.random() * candidates.length)]
-    const svg = getIconSvgByName(name)
+    const svg = this.resolveRandomIconSvg()
 
     if (svg) {
       this.setSourceSvg(svg)
     }
+  }
+
+  private resolveRandomIconSvg(): SVGElement | null {
+    if (!SKELETON_CONFIG.random.useCandidates) {
+      const catalogSvgs = getCatalogIconSvgs()
+      if (catalogSvgs.length > 0) {
+        return catalogSvgs[Math.floor(Math.random() * catalogSvgs.length)]
+      }
+    }
+
+    const candidates: readonly string[] = SKELETON_CONFIG.random.candidates
+    if (candidates.length === 0)
+      return null
+
+    const name = candidates[Math.floor(Math.random() * candidates.length)]
+    return getIconSvgByName(name)
   }
 
   public setSourceIconByName(name: string): void {
