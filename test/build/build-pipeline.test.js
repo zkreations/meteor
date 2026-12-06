@@ -2,12 +2,13 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
 import config from '../../build/config/icons.config.js'
 import svgoConfig from '../../build/config/svgo.config.js'
 import { compareAscii, mapConcurrent } from '../../build/pipeline/fs-utils.js'
-import { createIconIrFromMap } from '../../build/pipeline/icons-ir.js'
-import { syncIcons } from '../../build/pipeline/icons-sync.js'
+import { createIconIrFromMap, resolveIconIr } from '../../build/pipeline/icons-ir.js'
+import { syncIcons, writeIconsJson } from '../../build/pipeline/icons-sync.js'
 import { buildPackageManifest } from '../../build/pipeline/manifest-utils.js'
 import {
   buildNamedExportsIndex,
@@ -22,8 +23,9 @@ import {
 } from '../../build/pipeline/svg-utils.js'
 import { buildIncludableContent } from '../../build/targets/core/includable.js'
 import { buildSpriteContent } from '../../build/targets/core/sprite.js'
+import { generatePackageManifests } from '../../build/targets/packages.js'
 import { PACKAGE_README_CONFIGS } from '../../build/targets/readme-data.js'
-import { buildReadme } from '../../build/targets/readme.js'
+import { buildReadme, generateReadmes } from '../../build/targets/readme.js'
 import {
   createDraftIconMetadata,
   validateIconMetadata,
@@ -269,5 +271,67 @@ describe('build pipeline utilities', () => {
       keywords: ['icon'],
     }
     expect(validateIconMetadata(valid, 'sample-icon')).toEqual([])
+  })
+
+  it('validates icon names in write mode and writes icons.json cleanly', async () => {
+    const root = makeTempDir()
+    const iconsDir = join(root, 'icons')
+    const outputDir = join(root, 'out')
+    mkdirSync(iconsDir, { recursive: true })
+
+    writeFileSync(join(iconsDir, 'BadName.svg'), '<svg><path d="M0 0h10"/></svg>', 'utf8')
+    await expect(syncIcons({ checkOnly: false, iconsDir, outputDir })).rejects.toThrow(/Invalid icon names/)
+    rmSync(join(iconsDir, 'BadName.svg'))
+
+    writeNormalizedSampleIcon(iconsDir, 'a-1', 'M1 1h5')
+    writeNormalizedSampleIcon(iconsDir, 'a1', 'M2 2h5')
+    await expect(syncIcons({ checkOnly: false, iconsDir, outputDir })).rejects.toThrow(/PascalCase collision/)
+
+    await writeIconsJson(outputDir, {
+      star: { nodes: [] },
+    })
+    expect(existsSync(join(outputDir, config.jsonFilename))).toBe(true)
+  })
+
+  it('detects drift in package manifests and READMEs under checkOnly without mutating files', async () => {
+    const { readFileSync } = await import('node:fs')
+    const root = makeTempDir()
+    const getDirUrl = key => pathToFileURL(`${join(root, 'packages', key)}/`)
+
+    await expect(generatePackageManifests({ checkOnly: true, getDirUrl })).rejects.toThrow(/Package manifests out of sync/)
+    await expect(generateReadmes({ checkOnly: true, getDirUrl })).rejects.toThrow(/Package READMEs out of sync/)
+
+    await generatePackageManifests({ checkOnly: false, getDirUrl })
+    await generateReadmes({ checkOnly: false, getDirUrl })
+
+    await expect(generatePackageManifests({ checkOnly: true, getDirUrl })).resolves.toBeUndefined()
+    await expect(generateReadmes({ checkOnly: true, getDirUrl })).resolves.toBeUndefined()
+
+    const corePkgPath = join(root, 'packages/core/package.json')
+    const coreReadmePath = join(root, 'packages/core/README.md')
+    writeFileSync(corePkgPath, '{"drifted":true}\n', 'utf8')
+    writeFileSync(coreReadmePath, '# drifted\n', 'utf8')
+
+    await expect(generatePackageManifests({ checkOnly: true, getDirUrl })).rejects.toThrow(/packages\/core\/package\.json \(out of date\)/)
+    await expect(generateReadmes({ checkOnly: true, getDirUrl })).rejects.toThrow(/packages\/core\/README\.md \(out of date\)/)
+
+    expect(readFileSync(corePkgPath, 'utf8')).toBe('{"drifted":true}\n')
+    expect(readFileSync(coreReadmePath, 'utf8')).toBe('# drifted\n')
+  })
+
+  it('resolves IR directly from icons/ when no in-memory IR is provided and rejects empty --only', async () => {
+    const ir = await resolveIconIr(null, { includeSvg: false })
+    expect(ir.iconNames.length).toBeGreaterThan(400)
+    expect(ir.iconNames).toContain('star')
+
+    expect(() => execFileSync(
+      'node',
+      ['./build/index.js', '--only='],
+      {
+        cwd: workspaceRoot,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+      },
+    )).toThrow(/Empty --only target list/)
   })
 })
