@@ -19,7 +19,7 @@ const {
 } = Astro.props;
 const gridPath = createGridPath(23);
 const hasActions = showShuffle || showDetail;
-const actionButtonClass = 'inline-flex items-center justify-center w-8 h-8 rounded-md bg-surface/90 border border-outline text-on-surface hover:text-brand-active hover:border-brand-active transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-brand-active';
+const actionButtonClass = 'transition rounded-full p-2 bg-surface-container hover:bg-surface-container-high cursor-pointer';
 ---
 
 <svg-skeleton
