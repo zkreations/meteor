@@ -41,6 +41,7 @@ The same SVG sources generate packages for vanilla JS, Astro, React, Preact, Vue
 ### Changes in v5
 
 - Removed `@meteor-icons/hamlet` (`hamlet` remains available as an icon in all packages).
+- Removed the `minimal` option/prop from `createIcons` and all framework components (style icons directly via CSS or use the SVG sprite instead).
 - `createIcons({ icons })` requires an explicit `icons` map in ESM so unused icons can be tree-shaken.
 - Updated baselines: `@meteor-icons/solid` targets Solid `>= 2`, `@meteor-icons/svelte` targets Svelte `>= 5` (`$props()` + `...rest`), and all packages declare `engines.node >= 22.12.0`.
 
