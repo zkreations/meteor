@@ -35,11 +35,13 @@ export function createIcon(iconName, iconNode) {
       strokeWidth = DEFAULTS.strokeWidth,
       color = DEFAULTS.color,
       className,
+      class: classProp,
       ...rest
     } = props
 
-    const mergedClassName = className
-      ? `i i-${iconName} ${className}`
+    const extraClass = [className, classProp].filter(Boolean).join(' ')
+    const mergedClassName = extraClass
+      ? `i i-${iconName} ${extraClass}`
       : `i i-${iconName}`
 
     return IconRuntime.createElement(
