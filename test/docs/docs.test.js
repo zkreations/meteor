@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { buildCounterLabel, isIconMatch } from '../../docs/src/features/icon-grid/iconSearchMatch.ts'
+import { getRelatedIcons } from '../../docs/src/features/icon-detail/relatedIcons.ts'
+import { partitionRankedResults, rankIcons, scoreIconMatch } from '../../docs/src/features/icon-grid/iconSearchMatch.ts'
 import {
   DEFAULT_ICON_SETTINGS,
   getIconSettings,
@@ -48,19 +49,71 @@ describe('docs utilities and search index', () => {
     expect(safeParseInt('not-a-number', 24)).toBe(24)
   })
 
-  it('matches tokenized search queries and formats counter labels', () => {
-    const index = 'alarm-clock alarm clock devices time wake'
-    expect(isIconMatch(index, 'alarm time')).toBe(true)
-    expect(isIconMatch(index, '  TIME  clock ')).toBe(true)
-    expect(isIconMatch(index, 'missing')).toBe(false)
-    expect(isIconMatch(index, '   ')).toBe(true)
+  it('scores, ranks, and partitions search matches by field relevance', () => {
+    const catalog = [
+      {
+        name: 'direction-sign',
+        title: 'Sign',
+        categories: ['arrows'],
+        tags: ['home'],
+        keywords: [],
+      },
+      {
+        name: 'house',
+        title: 'House',
+        categories: ['general'],
+        tags: ['building'],
+        keywords: ['home'],
+      },
+      {
+        name: 'smart-home',
+        title: 'Smart Home',
+        categories: ['devices'],
+        tags: ['iot'],
+        keywords: [],
+      },
+      {
+        name: 'home-alt',
+        title: 'Home Alt',
+        categories: ['general'],
+        tags: ['main'],
+        keywords: [],
+      },
+      {
+        name: 'home',
+        title: 'Home',
+        categories: ['navigation'],
+        tags: ['main'],
+        keywords: [],
+      },
+    ]
 
-    expect(buildCounterLabel(0)).toBe('Showing 0 icons')
-    expect(buildCounterLabel(1)).toBe('Showing 1 icon')
-    expect(buildCounterLabel(409)).toBe('Showing 409 icons')
+    expect(scoreIconMatch(catalog[4], '   ')).toBe(0)
+    expect(scoreIconMatch(catalog[4], 'home')).toBeGreaterThan(scoreIconMatch(catalog[3], 'home'))
+    expect(scoreIconMatch(catalog[3], 'home')).toBeGreaterThan(scoreIconMatch(catalog[2], 'home'))
+    expect(scoreIconMatch(catalog[2], 'home')).toBeGreaterThan(scoreIconMatch(catalog[0], 'home'))
+    expect(scoreIconMatch(catalog[0], 'home')).toBeGreaterThan(scoreIconMatch(catalog[1], 'home'))
+
+    const ranked = rankIcons(catalog, 'home')
+    expect(ranked.map(item => item.name)).toEqual([
+      'home',
+      'home-alt',
+      'smart-home',
+      'direction-sign',
+      'house',
+    ])
+
+    expect(partitionRankedResults(ranked, 'all')).toEqual({
+      inCategory: ranked,
+      otherCategories: [],
+    })
+
+    const partitioned = partitionRankedResults(ranked, 'general')
+    expect(partitioned.inCategory.map(item => item.name)).toEqual(['home-alt', 'house'])
+    expect(partitioned.otherCategories.map(item => item.name)).toEqual(['home', 'smart-home', 'direction-sign'])
   })
 
-  it('builds /api/icons-search.json payload with normalized searchIndex and sorted categories', async () => {
+  it('builds /api/icons-search.json payload with structured fields and sorted categories', async () => {
     const response = await GET()
     expect(response.status).toBe(200)
     expect(response.headers.get('Content-Type')).toContain('application/json')
@@ -69,17 +122,72 @@ describe('docs utilities and search index', () => {
     expect(payload.icons).toEqual([
       {
         name: 'alarm-clock',
-        searchIndex: 'alarm-clock alarm clock devices time clock watch wake',
+        title: 'alarm clock',
+        categories: ['devices', 'time'],
+        tags: ['clock', 'watch'],
+        keywords: ['wake'],
       },
       {
         name: 'arrow-right',
-        searchIndex: 'arrow-right arrow right arrows direction pointer',
+        title: 'arrow right',
+        categories: ['arrows'],
+        tags: ['direction'],
+        keywords: ['pointer'],
       },
     ])
     expect(payload.categories).toEqual([
       { name: 'arrows', icon: 'arrow-right' },
       { name: 'devices', icon: 'alarm-clock' },
       { name: 'time', icon: 'alarm-clock' },
+    ])
+  })
+
+  it('computes related icons ordered by tag, category, and keyword affinity', () => {
+    const target = {
+      name: 'alarm-clock',
+      categories: ['devices'],
+      tags: ['clock', 'time'],
+      keywords: ['wake'],
+    }
+    const allIcons = [
+      target,
+      {
+        name: 'watch',
+        categories: ['devices'],
+        tags: ['clock'],
+        keywords: [],
+      },
+      {
+        name: 'timer',
+        categories: ['time'],
+        tags: ['clock', 'time'],
+        keywords: [],
+      },
+      {
+        name: 'phone',
+        categories: ['devices'],
+        tags: ['call'],
+        keywords: [],
+      },
+      {
+        name: 'sun',
+        categories: ['weather'],
+        tags: ['morning'],
+        keywords: ['wake'],
+      },
+      {
+        name: 'bell',
+        categories: ['ui'],
+        tags: ['alert'],
+        keywords: ['sound'],
+      },
+    ]
+
+    const related = getRelatedIcons(target, allIcons, 3)
+    expect(related).toEqual([
+      { name: 'timer', slug: 'timer' },
+      { name: 'watch', slug: 'watch' },
+      { name: 'phone', slug: 'phone' },
     ])
   })
 
