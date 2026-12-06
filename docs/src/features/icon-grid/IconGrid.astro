@@ -58,7 +58,7 @@ const sortedGroups = Array.from(groupedIcons.entries()).sort(([a], [b]) =>
 </main>
 
 <script>
-  import { initDropdown } from '@shared/ui/dropdown'
+  import { initDropdowns } from '@shared/ui/dropdown'
   import { initIconGrid } from './iconGrid'
   import { initLazyLoadIcons } from './lazyLoadIcons'
 
@@ -69,15 +69,7 @@ const sortedGroups = Array.from(groupedIcons.entries()).sort(([a], [b]) =>
 
     initIconGrid(root)
     initLazyLoadIcons(root)
-
-    const buttons = root.querySelectorAll('[data-outside]')
-    const activeClass = 'dropdown-visible'
-
-    buttons.forEach((button) => {
-      if (button instanceof HTMLElement) {
-        initDropdown(button, activeClass, root)
-      }
-    })
+    initDropdowns(root)
   }
 
   initIconGridPage()

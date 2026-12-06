@@ -59,7 +59,6 @@ const htmlCode = `<i data-i="${slug}"></i>`
 </div>
 
 <script>
-  import { initDropdown } from '@shared/ui/dropdown'
   import { initIconDetail } from './iconDetail'
   const root = document.querySelector('[data-icon-detail]')
 
@@ -67,15 +66,6 @@ const htmlCode = `<i data-i="${slug}"></i>`
     if (!(root instanceof HTMLElement)) return
 
     initIconDetail(root)
-
-    const buttons = root.querySelectorAll('[data-outside]')
-    const activeClass = 'dropdown-visible'
-
-    buttons.forEach((button) => {
-      if (button instanceof HTMLElement) {
-        initDropdown(button, activeClass, root)
-      }
-    })
   }
 
   initIconDetailPage()
