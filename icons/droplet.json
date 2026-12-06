@@ -2,12 +2,12 @@
   "name": "droplet",
   "title": "Droplet",
   "categories": [
-    "nature",
-    "weather"
+    "nature"
   ],
   "tags": [
     "water",
-    "rain"
+    "rain",
+    "weather"
   ],
   "keywords": [
     "water drop",

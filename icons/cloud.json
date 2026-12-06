@@ -2,13 +2,14 @@
   "name": "cloud",
   "title": "Cloud",
   "categories": [
-    "weather"
+    "nature"
   ],
   "tags": [
     "storage",
     "sync",
     "sky",
-    "online"
+    "online",
+    "weather"
   ],
   "keywords": [
     "backup files",

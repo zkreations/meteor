@@ -5,10 +5,9 @@
     "design"
   ],
   "tags": [
-    "shape",
+    "geometry",
     "dots",
-    "symbols",
-    "geometry"
+    "symbols"
   ],
   "keywords": [
     "basic shape",
@@ -18,6 +17,7 @@
     "design element",
     "round",
     "simple circle",
-    "outline"
+    "outline",
+    "shape"
   ]
 }

@@ -8,13 +8,10 @@
   "tags": [
     "sidebar",
     "drawer",
-    "panel",
     "ui",
     "toggle"
   ],
   "keywords": [
-    "toggle sidebar",
-    "left panel",
     "collapse navigation",
     "drawer menu",
     "app layout",

@@ -186,7 +186,7 @@ body {
   }
 
   .size-chip-active {
-    @apply border-brand-active text-brand shadow-sm;
+    @apply border-brand-active text-brand;
   }
 
   .chip-list {

@@ -2,13 +2,13 @@
   "name": "cloud-drizzle",
   "title": "Cloud Drizzle",
   "categories": [
-    "weather",
     "nature"
   ],
   "tags": [
     "rain",
     "forecast",
-    "sky"
+    "sky",
+    "weather"
   ],
   "keywords": [
     "misty rain",

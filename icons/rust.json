@@ -9,12 +9,11 @@
     "logo",
     "programming",
     "language",
-    "systems",
+    "system",
     "software"
   ],
   "keywords": [
     "rust lang",
-    "systems programming",
     "cargo",
     "memory safety",
     "webassembly",

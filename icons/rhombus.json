@@ -5,9 +5,8 @@
     "design"
   ],
   "tags": [
-    "shape",
-    "polygon",
-    "geometry"
+    "geometry",
+    "polygon"
   ],
   "keywords": [
     "geometric shape",
@@ -18,6 +17,7 @@
     "design element",
     "abstract shape",
     "diamond",
-    "tilted-square"
+    "tilted-square",
+    "shape"
   ]
 }

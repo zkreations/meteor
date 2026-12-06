@@ -5,7 +5,6 @@
     "design"
   ],
   "tags": [
-    "shape",
     "geometry",
     "box",
     "tile"
@@ -19,6 +18,7 @@
     "layout element",
     "pixel block",
     "basic shape",
-    "block"
+    "block",
+    "shape"
   ]
 }

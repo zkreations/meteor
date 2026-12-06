@@ -9,8 +9,6 @@
     "data",
     "analytics",
     "statistics",
-    "visualization",
-    "reporting",
     "trend"
   ],
   "keywords": [
@@ -24,6 +22,8 @@
     "sales report",
     "historical data",
     "trend analysis",
-    "metrics"
+    "metrics",
+    "visualization",
+    "reporting"
   ]
 }

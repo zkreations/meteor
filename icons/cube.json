@@ -8,7 +8,6 @@
   "tags": [
     "box",
     "3d",
-    "shape",
     "geometry"
   ],
   "keywords": [
@@ -18,6 +17,7 @@
     "dimension",
     "spatial form",
     "model cube",
-    "isometric shape"
+    "isometric shape",
+    "shape"
   ]
 }

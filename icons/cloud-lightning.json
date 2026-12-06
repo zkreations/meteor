@@ -2,12 +2,12 @@
   "name": "cloud-lightning",
   "title": "Cloud Lightning",
   "categories": [
-    "weather",
     "nature"
   ],
   "tags": [
     "storm",
-    "forecast"
+    "forecast",
+    "weather"
   ],
   "keywords": [
     "severe weather",

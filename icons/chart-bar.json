@@ -8,9 +8,7 @@
     "business",
     "data",
     "analytics",
-    "statistics",
-    "visualization",
-    "reporting"
+    "statistics"
   ],
   "keywords": [
     "dashboard",
@@ -22,6 +20,8 @@
     "horizontal bars",
     "vertical bars",
     "graph",
-    "metrics"
+    "metrics",
+    "visualization",
+    "reporting"
   ]
 }

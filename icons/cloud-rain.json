@@ -2,13 +2,13 @@
   "name": "cloud-rain",
   "title": "Cloud Rain",
   "categories": [
-    "weather",
     "nature"
   ],
   "tags": [
     "storm",
     "forecast",
-    "sky"
+    "sky",
+    "weather"
   ],
   "keywords": [
     "wet weather",

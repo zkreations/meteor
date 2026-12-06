@@ -5,9 +5,8 @@
     "design"
   ],
   "tags": [
-    "shape",
-    "polygon",
-    "geometry"
+    "geometry",
+    "polygon"
   ],
   "keywords": [
     "geometric shape",
@@ -18,6 +17,7 @@
     "math shape",
     "polygon figure",
     "UI badge shape",
-    "six-sided"
+    "six-sided",
+    "shape"
   ]
 }

@@ -2,12 +2,13 @@
   "name": "bolt",
   "title": "Bolt",
   "categories": [
-    "weather"
+    "nature"
   ],
   "tags": [
     "energy",
     "power",
-    "electricity"
+    "electricity",
+    "weather"
   ],
   "keywords": [
     "fast action",

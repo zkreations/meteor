@@ -5,9 +5,8 @@
     "multimedia"
   ],
   "tags": [
-    "playlist",
-    "audio",
     "songs",
+    "audio",
     "media"
   ],
   "keywords": [
@@ -17,6 +16,7 @@
     "media library",
     "music player list",
     "audio tracks",
-    "playlist view"
+    "playlist view",
+    "playlist"
   ]
 }

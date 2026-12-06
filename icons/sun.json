@@ -2,11 +2,11 @@
   "name": "sun",
   "title": "Sun",
   "categories": [
-    "nature",
-    "weather"
+    "nature"
   ],
   "tags": [
-    "light"
+    "light",
+    "weather"
   ],
   "keywords": [
     "sunlight",

@@ -7,17 +7,17 @@
   ],
   "tags": [
     "verified",
-    "approved",
+    "success",
     "account",
     "profile",
     "member"
   ],
   "keywords": [
-    "verified user",
     "approved member",
     "active account",
     "identity confirmed",
     "accepted invite",
-    "user status"
+    "user status",
+    "approved"
   ]
 }

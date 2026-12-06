@@ -9,7 +9,6 @@
     "ai",
     "assistant",
     "developer",
-    "llm",
     "automation",
     "logo"
   ],
@@ -21,6 +20,7 @@
     "natural language processing",
     "machine learning",
     "anthropic",
-    "reasoning model"
+    "reasoning model",
+    "llm"
   ]
 }

@@ -8,7 +8,6 @@
     "audio",
     "sound",
     "songs",
-    "playlist",
     "entertainment",
     "media"
   ],
@@ -18,6 +17,7 @@
     "audio playback",
     "music streaming",
     "albums",
-    "sound system"
+    "sound system",
+    "playlist"
   ]
 }

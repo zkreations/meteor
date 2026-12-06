@@ -2,11 +2,11 @@
   "name": "cloud-snow",
   "title": "Cloud Snow",
   "categories": [
-    "weather",
     "nature"
   ],
   "tags": [
-    "forecast"
+    "forecast",
+    "weather"
   ],
   "keywords": [
     "snowfall",

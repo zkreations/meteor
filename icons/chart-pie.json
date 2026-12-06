@@ -8,9 +8,7 @@
     "business",
     "data",
     "analytics",
-    "statistics",
-    "visualization",
-    "reporting"
+    "statistics"
   ],
   "keywords": [
     "dashboard",
@@ -23,6 +21,8 @@
     "comparison",
     "segments",
     "metrics",
-    "distribution"
+    "distribution",
+    "visualization",
+    "reporting"
   ]
 }

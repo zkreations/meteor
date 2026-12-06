@@ -5,7 +5,6 @@
     "design"
   ],
   "tags": [
-    "shape",
     "geometry",
     "polygon",
     "arrow",
@@ -19,6 +18,7 @@
     "UI shape",
     "diagram element",
     "pointed shape",
-    "vector shape"
+    "vector shape",
+    "shape"
   ]
 }

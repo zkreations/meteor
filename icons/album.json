@@ -10,7 +10,6 @@
     "audio",
     "songs",
     "collection",
-    "playlist",
     "media"
   ],
   "keywords": [
@@ -20,6 +19,7 @@
     "audio library",
     "lp",
     "vinyl",
-    "record"
+    "record",
+    "playlist"
   ]
 }

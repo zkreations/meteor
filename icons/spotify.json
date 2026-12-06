@@ -9,9 +9,8 @@
     "music",
     "streaming",
     "audio",
-    "playlist",
-    "podcasts",
     "songs",
+    "podcasts",
     "media",
     "logo"
   ],
@@ -22,6 +21,7 @@
     "stream music",
     "discover music",
     "artists",
-    "offline listening"
+    "offline listening",
+    "playlist"
   ]
 }
