@@ -104,6 +104,7 @@ export default {
             types: './src/esm/icons.d.ts',
             default: './src/esm/icons.js',
           },
+          './icons/*.svg': './icons/*.svg',
           './icons/*': {
             types: './src/esm/icons/*.d.ts',
             default: './src/esm/icons/*.js',

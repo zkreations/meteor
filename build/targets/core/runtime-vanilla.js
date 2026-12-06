@@ -59,7 +59,7 @@ function getIconNodes(value) {
 }
 
 function normalizeIcons(input) {
-  const normalized = {}
+  const normalized = Object.create(null)
 
   for (const [name, iconData] of Object.entries(input || {})) {
     const nodes = getIconNodes(iconData)
@@ -144,7 +144,9 @@ export function createIcons(options = {}) {
 
   for (const node of nodes) {
     const iconName = node.getAttribute(nameAttr)
-    const iconNodes = iconMap[iconName]
+    const iconNodes = iconName && Object.hasOwn(iconMap, iconName)
+      ? iconMap[iconName]
+      : undefined
 
     if (!iconNodes) {
       continue
