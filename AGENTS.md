@@ -1,22 +1,21 @@
 # Meteor Icons
 
-## Source of truth & build pipeline
+## Source of truth & generated files
 
-- **Edit `icons/` and `build/`, never generated files in `packages/`.** Generated package outputs (`packages/*/src/`, `packages/core/exports/`, `packages/core/icons/`) are gitignored and overwritten by `pnpm build` (no `.gitkeep` files are created).
-- **`pnpm build` runs `build/index.js` and mutates `icons/` in-place.** `build/pipeline/icons-sync.js` normalizes every SVG via SVGO (`build/config/svgo.config.js`), enforces `defaultSvgAttributes` (`build/config/icons.config.js`), creates missing `<name>.json` draft metadata files (warning to fill `categories`, `tags`, `keywords`), and deletes orphan `.json` files. Use `pnpm build:check` to verify without mutating `icons/`.
-- **Run `pnpm build` before `pnpm test`** on a fresh checkout or after changing `icons/` or `build/`—the test suites import and pack the generated package outputs.
-- **Framework validation runs isolated in `test/frameworks/*`.** Run `pnpm test:fw --all` (or `pnpm test:fw <name>`) to verify each framework harness with frozen lockfiles, Vite/Astro consumer builds, and `tsc`/`vue-tsc`/`svelte-check`/`astro check`.
-- **Package config lives in `build/config/icons.config.js` and metadata schema in `shared/icon-metadata-schema.js`.** Update package exports, peer dependencies, or default SVG attributes in `icons.config.js` and run `pnpm build` rather than editing `packages/*/package.json` by hand.
+- **Icons (`icons/*.svg`) are handcrafted by the maintainer.** Agent work targets `icons/*.json` metadata, `shared/`, `build/`, `docs/`, and `test/`.
+- **Edit generator sources, then run `pnpm build`:**
+  - `build/config/icons.config.js` generates `packages/*/package.json` (tracked in git) and defines `defaultSvgAttributes` and package exports.
+  - `build/targets/readme-data.js` generates `packages/*/README.md` (tracked in git).
+  - `packages/*/src/`, `packages/core/exports/`, and `packages/core/icons/` are gitignored outputs regenerated on every build.
+- **`pnpm build` mutates `icons/` in-place.** `build/pipeline/icons-sync.js` normalizes SVGs via SVGO, creates draft `icons/<name>.json` files for new SVGs, and removes orphan `.json` files. Use `pnpm build:check` to validate `icons/`, metadata, manifests, and READMEs without modifying tracked sources.
+- **`shared/` bridges `build/` and `docs/`.** `shared/icon-metadata-schema.js` validates `icons/*.json` (mirrored by the strict Zod schema in `docs/src/content.config.ts`), and `shared/svg-path-parser.js` is aliased as `@meteor-shared/*` in `docs/` and Vitest.
 
-## Icon design rules
+## Build & verification
 
-All icons target minimal SVG output on a `24×24` viewBox (`stroke="currentColor"`, `fill="none"`, `stroke-width="2"`, rounded caps/joins):
-
-- **Allowed border radii:** `1`, `2`, `3`, `4`, `6`, `8` only.
-- **Arrow lengths:** `5`, `6`, or `10` units horizontally/vertically; `3`, `4`, `5`, or `7` units diagonally.
-- **Standard square:** `<rect width="18" height="18" x="3" y="3" rx="2"/>`.
-- **Naming:** kebab-case in `icons/<name>.svg`.
+- **Run `pnpm build` before tests or docs commands** on a fresh checkout or after editing `icons/`, `shared/`, or `build/`—`test/`, `docs/`, and `test:pack` consume generated outputs from `packages/`. (For docs-only work, `node ./build/index.js --only=core,astro` suffices.)
+- **`pnpm test` covers only root Vitest projects** (`icons`, `build`, `core-node`, `core-dom`, `docs`, `docs-dom`). Full CI validation also runs `pnpm lint`, `pnpm typecheck`, `pnpm test:pack`, `pnpm --filter @meteor-icons/docs check`, `pnpm docs:build`, and `pnpm test:fw --all`.
+- **Framework harnesses in `test/frameworks/*` live outside `pnpm-workspace.yaml`.** `test/frameworks/run.js` installs each harness independently (`--ignore-workspace --frozen-lockfile`) and runs its Vite/Astro consumer build plus `tsc`/`vue-tsc`/`svelte-check`/`astro check`.
 
 ## References
 
-- Read [CONTRIBUTING.md](CONTRIBUTING.md) when preparing PRs, scoping icon submissions, or checking contribution guidelines.
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) when preparing PRs or updating repository setup and contributor guidelines.
