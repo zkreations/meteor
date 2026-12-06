@@ -161,6 +161,7 @@ export function initIconSearch(root: HTMLElement) {
     document.dispatchEvent(new CustomEvent(ICON_CATEGORY_CHANGE, {
       detail: {
         svg: getActiveIconSvg(),
+        name: categoryIconMap.get(activeCategory) ?? null,
       },
     }))
   }

@@ -7,14 +7,26 @@ import { ICON_SETTINGS_CHANGE } from '@shared/events/iconSettingsChange'
 import { cloneSvg } from '@shared/svg/svg'
 import { renderSkeletonSvg, SKELETON_CONFIG } from './skeletonRenderer'
 
-let cachedCatalogSvgs: readonly SVGElement[] | null = null
+interface SkeletonIconSource {
+  name: string
+  svg: SVGElement
+}
 
-function getCatalogIconSvgs(): readonly SVGElement[] {
-  if (cachedCatalogSvgs)
-    return cachedCatalogSvgs
+function getCandidateIcons(): readonly SkeletonIconSource[] {
+  const icons: SkeletonIconSource[] = []
 
+  for (const name of SKELETON_CONFIG.random.candidates) {
+    const svg = getIconSvgByName(name)
+    if (svg)
+      icons.push({ name, svg })
+  }
+
+  return icons
+}
+
+function getCatalogIcons(): readonly SkeletonIconSource[] {
   const seen = new Set<string>()
-  const svgs: SVGElement[] = []
+  const icons: SkeletonIconSource[] = []
 
   document.querySelectorAll<HTMLElement>('[data-icon-grid] [data-name]').forEach((container) => {
     const name = container.dataset.name
@@ -26,21 +38,18 @@ function getCatalogIconSvgs(): readonly SVGElement[] {
       return
 
     seen.add(name)
-    svgs.push(svg)
+    icons.push({ name, svg })
   })
 
-  if (svgs.length > 0) {
-    cachedCatalogSvgs = svgs
-  }
-
-  return svgs
+  return icons
 }
 
 export class SvgSkeleton extends HTMLElement {
   private sourceSvg: SVGElement | null = null
+  private currentName: string | null = null
 
   connectedCallback(): void {
-    this.captureInitialSource()
+    this.addEventListener('click', this.handleClick)
 
     if (this.hasAttribute('data-reactive')) {
       document.addEventListener(ICON_CATEGORY_CHANGE, this.handleIconCategoryChange)
@@ -48,22 +57,47 @@ export class SvgSkeleton extends HTMLElement {
 
     document.addEventListener(ICON_SETTINGS_CHANGE, this.handleIconSettingsChange)
 
+    if (this.querySelector(SKELETON_CONFIG.selectors.renderZone)) {
+      this.initializeSource()
+    }
+    else {
+      // Wait for child nodes when upgraded mid-parse (e.g. innerHTML insertion).
+      queueMicrotask(() => {
+        if (this.isConnected) {
+          this.initializeSource()
+        }
+      })
+    }
+  }
+
+  private initializeSource(): void {
+    this.captureInitialSource()
+
     if (!this.sourceSvg && this.hasAttribute('data-random')) {
       this.pickRandomIcon()
       return
     }
 
+    this.syncDetailLink()
     this.render()
   }
 
   disconnectedCallback(): void {
+    this.removeEventListener('click', this.handleClick)
     document.removeEventListener(ICON_CATEGORY_CHANGE, this.handleIconCategoryChange)
     document.removeEventListener(ICON_SETTINGS_CHANGE, this.handleIconSettingsChange)
   }
 
+  private handleClick = (event: MouseEvent): void => {
+    const target = event.target as Element | null
+    if (target?.closest('[data-skeleton-shuffle]')) {
+      this.pickRandomIcon()
+    }
+  }
+
   private handleIconCategoryChange = (event: CustomEvent<IconCategoryChangeDetail>): void => {
     if (event.detail.svg) {
-      this.setSourceSvg(event.detail.svg)
+      this.setSourceSvg(event.detail.svg, event.detail.name ?? null)
     }
     else {
       this.hasAttribute('data-random')
@@ -85,49 +119,75 @@ export class SvgSkeleton extends HTMLElement {
 
     if (initialSvg) {
       this.sourceSvg = cloneSvg(initialSvg)
+      this.currentName = this.dataset.name || this.closest<HTMLElement>('[data-name]')?.dataset.name || null
     }
   }
 
   public pickRandomIcon(): void {
-    const svg = this.resolveRandomIconSvg()
+    const icon = this.resolveRandomIcon()
 
-    if (svg) {
-      this.setSourceSvg(svg)
+    if (icon) {
+      this.setSourceSvg(icon.svg, icon.name)
     }
   }
 
-  private resolveRandomIconSvg(): SVGElement | null {
-    if (!SKELETON_CONFIG.random.useCandidates) {
-      const catalogSvgs = getCatalogIconSvgs()
-      if (catalogSvgs.length > 0) {
-        return catalogSvgs[Math.floor(Math.random() * catalogSvgs.length)]
-      }
-    }
+  private resolveRandomIcon(): SkeletonIconSource | null {
+    const pool = SKELETON_CONFIG.random.useCandidates
+      ? getCandidateIcons()
+      : getCatalogIcons()
 
-    const candidates: readonly string[] = SKELETON_CONFIG.random.candidates
-    if (candidates.length === 0)
+    if (pool.length === 0)
       return null
 
-    const name = candidates[Math.floor(Math.random() * candidates.length)]
-    return getIconSvgByName(name)
+    const candidates = pool.length > 1 && this.currentName
+      ? pool.filter(item => item.name !== this.currentName)
+      : pool
+    const selectionPool = candidates.length > 0
+      ? candidates
+      : pool
+
+    return selectionPool[Math.floor(Math.random() * selectionPool.length)]
   }
 
   public setSourceIconByName(name: string): void {
     const svg = getIconSvgByName(name)
 
     if (svg) {
-      this.setSourceSvg(svg)
+      this.setSourceSvg(svg, name)
     }
   }
 
-  public setSourceSvg(svg: SVGElement): void {
+  public setSourceSvg(svg: SVGElement, name: string | null = null): void {
     this.sourceSvg = cloneSvg(svg)
+    this.currentName = name
+    this.syncDetailLink()
     this.render()
   }
 
   public clearSourceSvg(): void {
     this.sourceSvg = null
+    this.currentName = null
+    this.syncDetailLink()
     this.render()
+  }
+
+  private syncDetailLink(): void {
+    const link = this.querySelector<HTMLAnchorElement>('[data-skeleton-detail]')
+    if (!link)
+      return
+
+    if (!this.currentName) {
+      link.hidden = true
+      link.setAttribute('href', '/')
+      link.title = 'View icon details'
+      link.setAttribute('aria-label', 'View icon details')
+      return
+    }
+
+    link.setAttribute('href', `/icons/${this.currentName}`)
+    link.title = `View ${this.currentName} details`
+    link.setAttribute('aria-label', `View details for ${this.currentName}`)
+    link.hidden = false
   }
 
   private render(): void {

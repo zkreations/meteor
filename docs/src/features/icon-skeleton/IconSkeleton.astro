@@ -1,14 +1,25 @@
 ---
+import { FileSearch, Shuffle } from '@meteor-icons/astro'
 import { createGridPath } from '@shared/svg/svg'
 
 interface Props {
   customClass?: string;
   random?: boolean;
   reactive?: boolean;
+  showShuffle?: boolean;
+  showDetail?: boolean;
 }
 
-const { customClass, random = false, reactive = false } = Astro.props;
+const {
+  customClass = '',
+  random = false,
+  reactive = false,
+  showShuffle = false,
+  showDetail = false,
+} = Astro.props;
 const gridPath = createGridPath(23);
+const hasActions = showShuffle || showDetail;
+const actionButtonClass = 'inline-flex items-center justify-center w-8 h-8 rounded-md bg-surface/90 border border-outline text-on-surface hover:text-brand-active hover:border-brand-active transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-brand-active';
 ---
 
 <svg-skeleton
@@ -27,6 +38,34 @@ const gridPath = createGridPath(23);
       <path d={gridPath}/>
     </svg>
   </label>
+
+  {hasActions && (
+    <div class="absolute bottom-2 right-2 z-10 flex items-center gap-1.5">
+      {showShuffle && (
+        <button
+          type="button"
+          data-skeleton-shuffle
+          class={actionButtonClass}
+          aria-label="Show another random icon"
+          title="Random icon"
+        >
+          <Shuffle class="w-4 h-4" aria-hidden="true" />
+        </button>
+      )}
+      {showDetail && (
+        <a
+          href="/"
+          data-skeleton-detail
+          hidden
+          class={actionButtonClass}
+          aria-label="View icon details"
+          title="View icon details"
+        >
+          <FileSearch class="w-4 h-4" aria-hidden="true" />
+        </a>
+      )}
+    </div>
+  )}
 </svg-skeleton>
 
 <script>
