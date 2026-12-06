@@ -118,6 +118,13 @@ describe('@meteor-icons/astro', () => {
 
       assertTreeShakenDist(distDir, {
         expectedSnippets: ['i-alarm-clock', 'm1 4 3-3m16 0 3 3M12 7v5l3 3'],
+        forbiddenSnippets: [
+          '1.4 17q',
+          'alarm-snooze',
+          'i-youtube',
+          'i-hamlet',
+          'minimal=',
+        ],
       })
     }
     finally {

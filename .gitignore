@@ -23,5 +23,5 @@ packages/core/icons/
 # Isolated framework test harnesses
 test/frameworks/*/node_modules
 test/frameworks/*/dist
-test/frameworks/*/.astro
+test/frameworks/**/.astro
 !test/frameworks/*/consumer/index.html
