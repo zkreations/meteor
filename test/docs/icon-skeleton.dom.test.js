@@ -196,7 +196,7 @@ describe('docs iconSkeleton', () => {
   it('draws cumulative strokes smoothly during play, stops on canvas click or Escape, and respects prefers-reduced-motion', async () => {
     vi.useFakeTimers()
 
-    vi.spyOn(SVGElement.prototype, 'animate').mockImplementation((_keyframes, options) => {
+    const animateSpy = vi.spyOn(SVGElement.prototype, 'animate').mockImplementation((_keyframes, options) => {
       const target = new EventTarget()
       const duration = typeof options === 'number'
         ? options
@@ -233,7 +233,7 @@ describe('docs iconSkeleton', () => {
       showDetail: false,
       showPlay: true,
       showToggle: true,
-      initialSvg: '<svg viewBox="0 0 24 24"><path d="M2 12h10l6-6" /></svg>',
+      initialSvg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M2 12h10l6-6" /></svg>',
     })
 
     const playBtn = skeleton.querySelector('[data-skeleton-play]')
@@ -251,15 +251,20 @@ describe('docs iconSkeleton', () => {
     expect(skeleton.hasAttribute('data-playing')).toBe(true)
     expect(actions.hasAttribute('inert')).toBe(true)
     expect(traceLayer.classList.contains('opacity-100')).toBe(true)
-    // Only drawable segments (2 lines; MoveTo M2 12 is skipped cleanly)
-    expect(traceLayer.children.length).toBe(2)
+    // Only drawable segments (circle + 2 lines; MoveTo M2 12 is skipped cleanly)
+    expect(traceLayer.children.length).toBe(3)
     expect(traceLayer.children[0].style.opacity).toBe('1')
+    expect(Number(traceLayer.children[1].style.strokeDasharray)).toBeGreaterThan(1)
     expect(traceLayer.children[1].style.opacity).toBe('0')
 
-    // Advancing past the first stroke accumulates the second while keeping the first visible
-    vi.advanceTimersByTime(400)
+    // First segment uses an ease-in curve rather than plain linear
+    expect(animateSpy.mock.calls[0][1].easing).toContain('cubic-bezier')
+
+    // Advancing past the first stroke clears dasharray/dashoffset for seamless closure and starts the next
+    vi.advanceTimersByTime(450)
     expect(traceLayer.children[0].style.opacity).toBe('1')
-    expect(traceLayer.children[0].style.strokeDashoffset).toBe('0')
+    expect(traceLayer.children[0].style.strokeDasharray).toBe('')
+    expect(traceLayer.children[0].style.strokeDashoffset).toBe('')
     expect(traceLayer.children[1].style.opacity).toBe('1')
 
     // Clicking anywhere on the canvas stops playback, restores buttons, and clears trace layer
@@ -269,21 +274,28 @@ describe('docs iconSkeleton', () => {
     expect(actions.hasAttribute('inert')).toBe(false)
     expect(traceLayer.children.length).toBe(0)
 
-    // Escape also stops playback
+    // Natural completion reveals the solid icon preview for 1 second, then returns to skeleton
     playBtn.click()
+    vi.advanceTimersByTime(900)
     expect(skeleton.isPlayingTrace()).toBe(true)
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
-    expect(skeleton.isPlayingTrace()).toBe(false)
-    expect(skeleton.hasAttribute('data-playing')).toBe(false)
-    expect(traceLayer.children.length).toBe(0)
+    expect(skeleton.hasAttribute('data-preview')).toBe(true)
+    expect(skeleton.hasAttribute('data-playing')).toBe(true)
 
-    // Natural completion fades out and cleans up trace layer
-    playBtn.click()
-    vi.advanceTimersByTime(2200)
+    vi.advanceTimersByTime(1000)
     expect(skeleton.isPlayingTrace()).toBe(false)
+    expect(skeleton.hasAttribute('data-preview')).toBe(false)
     expect(skeleton.hasAttribute('data-playing')).toBe(false)
     expect(traceLayer.classList.contains('opacity-0')).toBe(true)
     expect(traceLayer.children.length).toBe(0)
+
+    // Escape during the 1-second solid icon reveal restores skeleton immediately
+    playBtn.click()
+    vi.advanceTimersByTime(900)
+    expect(skeleton.hasAttribute('data-preview')).toBe(true)
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    expect(skeleton.isPlayingTrace()).toBe(false)
+    expect(skeleton.hasAttribute('data-preview')).toBe(false)
+    expect(skeleton.hasAttribute('data-playing')).toBe(false)
 
     // Reduced motion advances a single static step without hiding buttons
     matchMediaMock.mockImplementation(query => ({
