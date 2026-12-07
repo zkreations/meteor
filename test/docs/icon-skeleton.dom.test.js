@@ -164,31 +164,58 @@ describe('docs iconSkeleton', () => {
     expect(renderedNodes.length).toBe(2)
     expect(hitTargets.length).toBe(2)
 
-    // Hover highlights segment and clears on pointerleave
+    // Hover highlights persistent group smoothly via opacity classes and clears on pointerleave
     hitTargets[0].dispatchEvent(new Event('pointermove', { bubbles: true }))
-    expect(highlightLayer.querySelector('rect')).not.toBeNull()
+    const rectGroup = highlightLayer.querySelector('[data-highlight-segment="el-0"]')
+    const pathGroup = highlightLayer.querySelector('[data-highlight-segment="el-1-cmd-1"]')
+    expect(rectGroup).not.toBeNull()
+    expect(rectGroup.classList.contains('opacity-100')).toBe(true)
+    expect(rectGroup.querySelector('rect')).not.toBeNull()
+    expect(pathGroup.classList.contains('opacity-0')).toBe(true)
 
     skeleton.dispatchEvent(new Event('pointerleave'))
-    expect(highlightLayer.children.length).toBe(0)
+    expect(rectGroup.classList.contains('opacity-0')).toBe(true)
 
     // Clicking a segment does not pin it
     hitTargets[1].dispatchEvent(new MouseEvent('click', { bubbles: true }))
-    expect(highlightLayer.children.length).toBe(0)
+    expect(pathGroup.classList.contains('opacity-0')).toBe(true)
 
     // Touch highlights while pressed and clears on release
     const touchDown = new Event('pointerdown', { bubbles: true })
     Object.defineProperty(touchDown, 'pointerType', { value: 'touch' })
     hitTargets[1].dispatchEvent(touchDown)
-    expect(highlightLayer.querySelector('path')?.getAttribute('d')).toBe('M12 3v18')
+    expect(pathGroup.classList.contains('opacity-100')).toBe(true)
+    expect(pathGroup.querySelector('path')?.getAttribute('d')).toBe('M12 3v18')
 
     const touchUp = new Event('pointerup', { bubbles: true })
     Object.defineProperty(touchUp, 'pointerType', { value: 'touch' })
     skeleton.dispatchEvent(touchUp)
-    expect(highlightLayer.children.length).toBe(0)
+    expect(pathGroup.classList.contains('opacity-0')).toBe(true)
   })
 
-  it('hides all action buttons during play, stops on canvas click or Escape, and respects prefers-reduced-motion', async () => {
+  it('draws cumulative strokes smoothly during play, stops on canvas click or Escape, and respects prefers-reduced-motion', async () => {
     vi.useFakeTimers()
+
+    vi.spyOn(SVGElement.prototype, 'animate').mockImplementation((_keyframes, options) => {
+      const target = new EventTarget()
+      const duration = typeof options === 'number'
+        ? options
+        : (options?.duration ?? 0)
+      let rejectFinished
+      const finished = new Promise((_resolve, reject) => {
+        rejectFinished = reject
+      })
+      const timer = setTimeout(() => {
+        target.dispatchEvent(new Event('finish'))
+      }, duration)
+      return Object.assign(target, {
+        finished,
+        cancel() {
+          clearTimeout(timer)
+          rejectFinished(new DOMException('The animation was canceled.', 'AbortError'))
+        },
+      })
+    })
 
     const matchMediaMock = vi.fn().mockImplementation(query => ({
       matches: false,
@@ -213,6 +240,7 @@ describe('docs iconSkeleton', () => {
     const toggleBtn = skeleton.querySelector('[data-skeleton-toggle]')
     const actions = skeleton.querySelector('[data-skeleton-actions]')
     const highlightLayer = skeleton.querySelector('[data-skeleton-highlight-layer]')
+    const traceLayer = skeleton.querySelector('[data-skeleton-trace-layer]')
 
     // Start from preview mode: Play restores skeleton mode and hides buttons
     toggleBtn.click()
@@ -222,14 +250,24 @@ describe('docs iconSkeleton', () => {
     expect(skeleton.hasAttribute('data-preview')).toBe(false)
     expect(skeleton.hasAttribute('data-playing')).toBe(true)
     expect(actions.hasAttribute('inert')).toBe(true)
-    expect(highlightLayer.children.length).toBeGreaterThan(0)
+    expect(traceLayer.classList.contains('opacity-100')).toBe(true)
+    // Only drawable segments (2 lines; MoveTo M2 12 is skipped cleanly)
+    expect(traceLayer.children.length).toBe(2)
+    expect(traceLayer.children[0].style.opacity).toBe('1')
+    expect(traceLayer.children[1].style.opacity).toBe('0')
 
-    // Clicking anywhere on the canvas stops playback and restores buttons
+    // Advancing past the first stroke accumulates the second while keeping the first visible
+    vi.advanceTimersByTime(400)
+    expect(traceLayer.children[0].style.opacity).toBe('1')
+    expect(traceLayer.children[0].style.strokeDashoffset).toBe('0')
+    expect(traceLayer.children[1].style.opacity).toBe('1')
+
+    // Clicking anywhere on the canvas stops playback, restores buttons, and clears trace layer
     skeleton.querySelector('.render-zone').dispatchEvent(new MouseEvent('click', { bubbles: true }))
     expect(skeleton.isPlayingTrace()).toBe(false)
     expect(skeleton.hasAttribute('data-playing')).toBe(false)
     expect(actions.hasAttribute('inert')).toBe(false)
-    expect(highlightLayer.children.length).toBe(0)
+    expect(traceLayer.children.length).toBe(0)
 
     // Escape also stops playback
     playBtn.click()
@@ -237,13 +275,15 @@ describe('docs iconSkeleton', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     expect(skeleton.isPlayingTrace()).toBe(false)
     expect(skeleton.hasAttribute('data-playing')).toBe(false)
+    expect(traceLayer.children.length).toBe(0)
 
-    // Natural completion restores buttons
+    // Natural completion fades out and cleans up trace layer
     playBtn.click()
-    vi.advanceTimersByTime(550 * 4)
+    vi.advanceTimersByTime(2200)
     expect(skeleton.isPlayingTrace()).toBe(false)
     expect(skeleton.hasAttribute('data-playing')).toBe(false)
-    expect(highlightLayer.children.length).toBe(0)
+    expect(traceLayer.classList.contains('opacity-0')).toBe(true)
+    expect(traceLayer.children.length).toBe(0)
 
     // Reduced motion advances a single static step without hiding buttons
     matchMediaMock.mockImplementation(query => ({
@@ -255,7 +295,7 @@ describe('docs iconSkeleton', () => {
     playBtn.click()
     expect(skeleton.isPlayingTrace()).toBe(false)
     expect(skeleton.hasAttribute('data-playing')).toBe(false)
-    expect(highlightLayer.children.length).toBeGreaterThan(0)
+    expect(highlightLayer.querySelectorAll('[data-highlight-segment].opacity-100').length).toBe(1)
   })
 
   it('extracts reflected curves and close segments cleanly via extractSvgAnatomy', () => {
