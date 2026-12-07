@@ -1,12 +1,13 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
 import config from '../../build/config/icons.config.js'
 import svgoConfig from '../../build/config/svgo.config.js'
-import { compareAscii, mapConcurrent } from '../../build/pipeline/fs-utils.js'
+import { emitFrameworkPackage } from '../../build/pipeline/emit-framework.js'
+import { compareAscii, mapConcurrent, syncDirectoryFiles, writeIfChanged } from '../../build/pipeline/fs-utils.js'
 import { createIconIrFromMap, resolveIconIr } from '../../build/pipeline/icons-ir.js'
 import { syncIcons, writeIconsJson } from '../../build/pipeline/icons-sync.js'
 import { buildPackageManifest } from '../../build/pipeline/manifest-utils.js'
@@ -333,5 +334,82 @@ describe('build pipeline utilities', () => {
         stdio: ['ignore', 'pipe', 'pipe'],
       },
     )).toThrow(/Empty --only target list/)
+  })
+
+  it('writes files only when changed and prunes orphan entries in syncDirectoryFiles', async () => {
+    const root = makeTempDir()
+    const targetDir = join(root, 'icons')
+    const filePath = join(targetDir, 'star.js')
+
+    expect(await writeIfChanged(filePath, 'export default 1\n')).toBe(true)
+    const past = new Date(Date.now() - 10_000)
+    utimesSync(filePath, past, past)
+    const { statSync } = await import('node:fs')
+    const initialMtime = statSync(filePath).mtimeMs
+
+    expect(await writeIfChanged(filePath, 'export default 1\n')).toBe(false)
+    expect(statSync(filePath).mtimeMs).toBe(initialMtime)
+
+    expect(await writeIfChanged(filePath, 'export default 2\n')).toBe(true)
+    expect(readFileSync(filePath, 'utf8')).toBe('export default 2\n')
+
+    writeFileSync(join(targetDir, 'stale.js'), 'old', 'utf8')
+    mkdirSync(join(targetDir, 'stale-dir'), { recursive: true })
+    writeFileSync(join(targetDir, 'stale-dir', 'nested.js'), 'old', 'utf8')
+
+    await syncDirectoryFiles(targetDir, [
+      ['star.js', 'export default 2\n'],
+      ['home.js', 'export default 3\n'],
+    ])
+
+    expect(existsSync(join(targetDir, 'stale.js'))).toBe(false)
+    expect(existsSync(join(targetDir, 'stale-dir'))).toBe(false)
+    expect(readFileSync(join(targetDir, 'star.js'), 'utf8')).toBe('export default 2\n')
+    expect(readFileSync(join(targetDir, 'home.js'), 'utf8')).toBe('export default 3\n')
+  })
+
+  it('emits framework icon leaves before barrel index and prunes removed icons', async () => {
+    const root = makeTempDir()
+    const srcDir = join(root, 'src')
+    const iconsDir = join(srcDir, 'icons')
+    mkdirSync(iconsDir, { recursive: true })
+    writeFileSync(join(iconsDir, 'removed.astro'), '<old />', 'utf8')
+    writeFileSync(join(iconsDir, 'removed.d.ts'), 'old', 'utf8')
+
+    const ir = createIconIrFromMap({
+      star: {
+        nodes: [
+          {
+            tag: 'path',
+            attrs: { d: 'M12 1v22' },
+          },
+        ],
+      },
+    })
+
+    let leavesPresentWhenIndexBuilt = false
+    await emitFrameworkPackage({
+      label: 'Test',
+      srcDirUrl: pathToFileURL(`${srcDir}/`),
+      ext: 'astro',
+      indexExt: 'js',
+      typesImportPath: '../types.js',
+      iconIr: ir,
+      sharedFiles: { 'Icon.astro': '<svg><slot /></svg>' },
+      buildIconSource: iconName => `<Icon name="${iconName}" />`,
+      buildIndexSource: (names) => {
+        leavesPresentWhenIndexBuilt = names.every((name) => {
+          const hasAstro = existsSync(join(iconsDir, `${name}.astro`))
+          const hasTypes = existsSync(join(iconsDir, `${name}.d.ts`))
+          return hasAstro && hasTypes
+        })
+        return names.map(name => `export { default as ${toPascalCase(name)} } from './icons/${name}.astro'\n`).join('')
+      },
+    })
+
+    expect(leavesPresentWhenIndexBuilt).toBe(true)
+    expect(existsSync(join(iconsDir, 'removed.astro'))).toBe(false)
+    expect(existsSync(join(iconsDir, 'removed.d.ts'))).toBe(false)
+    expect(readFileSync(join(srcDir, 'index.js'), 'utf8')).toContain('./icons/star.astro')
   })
 })
