@@ -76,6 +76,13 @@ export default defineConfig({
           environment: 'node',
         },
       },
+      {
+        test: {
+          name: 'figma',
+          include: ['test/figma/**/*.test.js'],
+          environment: 'node',
+        },
+      },
     ],
   },
 })

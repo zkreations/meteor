@@ -3,6 +3,7 @@ import { logInfo } from './pipeline/fs-utils.js'
 import { resolveIconIr } from './pipeline/icons-ir.js'
 import { syncIcons } from './pipeline/icons-sync.js'
 import { generateCorePackage } from './targets/core/index.js'
+import { generateFigmaPlugin } from './targets/figma.js'
 import { FRAMEWORK_GENERATORS } from './targets/frameworks/index.js'
 import { generateIconify } from './targets/iconify.js'
 import { generatePackageManifests } from './targets/packages.js'
@@ -11,6 +12,7 @@ import { generateReadmes } from './targets/readme.js'
 const VALID_TARGETS = new Set([
   'svg',
   'core',
+  'figma',
   'frameworks',
   'iconify',
   'packages',
@@ -45,9 +47,10 @@ async function runBuild() {
 
   const needsSync = !only || only.has('svg')
   const needsCore = !only || only.has('core')
+  const needsFigma = !only || only.has('figma')
   const needsIconify = !only || only.has('iconify')
   const needsFrameworks = !only || only.has('frameworks') || Object.keys(FRAMEWORK_GENERATORS).some(k => only.has(k))
-  const needsIr = needsCore || needsFrameworks || needsIconify
+  const needsIr = needsCore || needsFigma || needsFrameworks || needsIconify
 
   let iconIr = null
   if (needsSync) {
@@ -61,6 +64,10 @@ async function runBuild() {
 
   if (needsCore) {
     tasks.push(generateCorePackage(iconIr))
+  }
+
+  if (needsFigma) {
+    tasks.push(generateFigmaPlugin(iconIr))
   }
 
   if (needsIconify) {
