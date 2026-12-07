@@ -3,6 +3,7 @@ import antfu from '@antfu/eslint-config'
 export default antfu({
   ignores: [
     'packages/*/src/**',
+    '!packages/mcp/src/**',
     'packages/core/exports/**',
     'packages/core/icons/**',
     '.workbench/**',

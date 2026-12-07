@@ -17,6 +17,7 @@ _site
 vendor
 # Ignore generated package outputs.
 packages/*/src/
+!packages/mcp/src/
 packages/core/exports/
 packages/core/icons/
 
