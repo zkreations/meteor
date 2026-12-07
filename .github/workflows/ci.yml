@@ -55,7 +55,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        fw: [react, preact, vue, solid, svelte, astro]
+        fw: [react, react-native, angular, preact, vue, solid, svelte, astro]
     steps:
       - uses: actions/checkout@v4
 

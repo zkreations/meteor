@@ -24,7 +24,7 @@ Each icon is written and refined directly at the SVG path level—simplifying co
 
 On [meteoricons.com](https://meteoricons.com/), you can browse the catalog and inspect each icon's SVG path skeleton (anchor points, control handles, and commands).
 
-The same SVG sources generate packages for vanilla JS, Astro, React, Preact, Vue, SolidJS, and Svelte.
+The same SVG sources generate packages for vanilla JS, Astro, React, React Native, Angular, Preact, Vue, SolidJS, and Svelte.
 
 ## Packages
 
@@ -32,7 +32,10 @@ The same SVG sources generate packages for vanilla JS, Astro, React, Preact, Vue
 | --- | --- | --- |
 | [`packages/core`](./packages/core) | [`meteor-icons`](https://www.npmjs.com/package/meteor-icons) | Node.js `>= 22.12.0` (ESM/tooling) |
 | [`packages/astro`](./packages/astro) | [`@meteor-icons/astro`](https://www.npmjs.com/package/@meteor-icons/astro) | `astro >= 4` |
+| [`packages/figma`](./packages/figma) | Offline Figma / FigJam plugin & Community Library builder | `private` |
 | [`packages/react`](./packages/react) | [`@meteor-icons/react`](https://www.npmjs.com/package/@meteor-icons/react) | `react >= 17` |
+| [`packages/react-native`](./packages/react-native) | [`@meteor-icons/react-native`](https://www.npmjs.com/package/@meteor-icons/react-native) | `react >= 18`, `react-native-svg >= 13` |
+| [`packages/angular`](./packages/angular) | [`@meteor-icons/angular`](https://www.npmjs.com/package/@meteor-icons/angular) | `@angular/core >= 19.0.0` |
 | [`packages/preact`](./packages/preact) | [`@meteor-icons/preact`](https://www.npmjs.com/package/@meteor-icons/preact) | `preact >= 10` |
 | [`packages/vue`](./packages/vue) | [`@meteor-icons/vue`](https://www.npmjs.com/package/@meteor-icons/vue) | `vue >= 3` |
 | [`packages/solid`](./packages/solid) | [`@meteor-icons/solid`](https://www.npmjs.com/package/@meteor-icons/solid) | `solid-js >= 2`, `@solidjs/web >= 2` |
@@ -53,10 +56,13 @@ packages/       Published npm packages
   core/         Vanilla JS, browser bundle, sprite, and raw SVGs
   astro/        Astro components
   react/        React components
+  react-native/ React Native components
+  angular/      Angular standalone component and icon data
   preact/       Preact components
   vue/          Vue 3 components
   solid/        SolidJS components
   svelte/       Svelte 5 components
+  figma/        Offline Figma & FigJam plugin (private)
 build/          Build orchestrator (`index.js`) and generators
   config/       Package manifests and SVGO configuration
   pipeline/     SVG sync, IR loader, and framework emitter
@@ -100,6 +106,16 @@ pnpm docs:dev
 pnpm --filter @meteor-icons/docs check
 pnpm docs:build
 ```
+
+### Figma Plugin
+
+Build the offline Figma & FigJam plugin (`packages/figma/dist/code.js` and `packages/figma/dist/ui.html`):
+
+```sh
+pnpm build:figma
+```
+
+In Figma Desktop, go to **Plugins → Development → Import plugin from manifest…** and select `packages/figma/manifest.json`. Use **Insert Icons** to browse and place icons with editable strokes, or **Build Community Library** to generate categorized Figma components for all 500 icons.
 
 ## How the build works
 

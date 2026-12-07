@@ -8,7 +8,8 @@ interface Props {
   frameworks?: string[]
 }
 
-const { defaultFw = 'react', iconName, frameworks = ['Astro', 'React', 'Preact', 'Vue', 'Solid', 'Svelte'] } = Astro.props;
+const { defaultFw = 'react', iconName, frameworks = ['Astro', 'React', 'React Native', 'Angular', 'Preact', 'Vue', 'Solid', 'Svelte'] } = Astro.props;
+const toFwKey = (label: string): FwKey => label.toLowerCase().replace(/\s+/g, '-') as FwKey;
 ---
 
 <div data-framework-tabs-container class="bg-surface-container rounded-lg sm:px-5 sm:pt-5 px-4 pt-4">
@@ -18,17 +19,20 @@ const { defaultFw = 'react', iconName, frameworks = ['Astro', 'React', 'Preact',
       aria-label="Frameworks"
       class="flex items-center gap-3 scrollbar overflow-x-auto overflow-y-hidden whitespace-nowrap"
     >
-      {frameworks.map((framework) => (
-        <button
-          type="button"
-          role="tab"
-          data-impl-toggle={framework.toLowerCase()}
-          aria-selected={framework.toLowerCase() === defaultFw ? "true" : "false"}
-          class="pb-3 cursor-pointer transition-colors aria-selected:text-on-surface border-b-2 border-transparent aria-selected:border-brand-active"
-        >
-          {framework}
-        </button>
-      ))}
+      {frameworks.map((framework) => {
+        const fw = toFwKey(framework)
+        return (
+          <button
+            type="button"
+            role="tab"
+            data-impl-toggle={fw}
+            aria-selected={fw === defaultFw ? "true" : "false"}
+            class="pb-3 cursor-pointer transition-colors aria-selected:text-on-surface border-b-2 border-transparent aria-selected:border-brand-active"
+          >
+            {framework}
+          </button>
+        )
+      })}
     </div>
 
     <button
@@ -44,7 +48,7 @@ const { defaultFw = 'react', iconName, frameworks = ['Astro', 'React', 'Preact',
   <div class="flex items-center scrollbar overflow-x-auto overflow-y-hidden sm:pb-5 pb-4">
     {iconName ? (
       frameworks.map((framework) => {
-        const fw = framework.toLowerCase() as FwKey
+        const fw = toFwKey(framework)
         return (
           <pre
             role="tabpanel"

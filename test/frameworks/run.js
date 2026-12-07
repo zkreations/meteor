@@ -5,6 +5,8 @@ import process from 'node:process'
 
 const ALL_FRAMEWORKS = [
   'react',
+  'react-native',
+  'angular',
   'preact',
   'vue',
   'solid',

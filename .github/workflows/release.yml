@@ -43,6 +43,8 @@ jobs:
         run: |
           pnpm --filter meteor-icons publish --access public --no-git-checks
           pnpm --filter @meteor-icons/react publish --access public --no-git-checks
+          pnpm --filter @meteor-icons/react-native publish --access public --no-git-checks
+          pnpm --filter @meteor-icons/angular publish --access public --no-git-checks
           pnpm --filter @meteor-icons/preact publish --access public --no-git-checks
           pnpm --filter @meteor-icons/vue publish --access public --no-git-checks
           pnpm --filter @meteor-icons/solid publish --access public --no-git-checks

@@ -33,6 +33,18 @@ const PACKAGE_SPECS = [
     ],
   },
   { key: 'react', indexExt: 'js', ext: 'js' },
+  { key: 'react-native', indexExt: 'js', ext: 'js' },
+  {
+    key: 'angular',
+    requiredFiles: [
+      'dist/fesm2022/meteor-icons-angular.mjs',
+      'dist/types/meteor-icons-angular.d.ts',
+      'dist/icons/alarm-clock.mjs',
+      'dist/icons/alarm-clock.d.ts',
+      'dist/icons/hamlet.mjs',
+      'dist/icons/hamlet.d.ts',
+    ],
+  },
   { key: 'preact', indexExt: 'js', ext: 'js' },
   { key: 'vue', indexExt: 'js', ext: 'js' },
   { key: 'solid', indexExt: 'jsx', ext: 'jsx' },

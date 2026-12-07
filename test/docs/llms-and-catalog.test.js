@@ -33,6 +33,8 @@ describe('docs /llms.txt and /api/icons-catalog.json', () => {
     for (const fw of [
       'astro',
       'react',
+      'react-native',
+      'angular',
       'preact',
       'vue',
       'solid',
