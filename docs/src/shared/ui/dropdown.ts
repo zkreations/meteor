@@ -7,10 +7,16 @@ const VALID_HAS_POPUP = new Set([
   'grid',
   'dialog',
 ])
+const NAVIGABLE_ROLES = new Set(['menu', 'listbox'])
 
 export interface DropdownOptions {
   activeClass?: string
   onOpen?: (closeSelf: () => void) => void
+}
+
+function getMenuItems(target: HTMLElement): HTMLElement[] {
+  return Array.from(target.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]'))
+    .filter(item => !item.hidden && item.getAttribute('aria-disabled') !== 'true')
 }
 
 function resolveHasPopup(button: HTMLElement, target: HTMLElement): string | null {
@@ -45,8 +51,18 @@ export function initDropdown(
   const activeClass = options.activeClass ?? ACTIVE_CLASS
   const buttonEl = button
   const targetEl = target
+  const isNavigableMenu = NAVIGABLE_ROLES.has(targetEl.getAttribute('role') ?? '')
 
   let isOpen = false
+
+  function focusItem(index: number): void {
+    const items = getMenuItems(targetEl)
+    if (items.length === 0)
+      return
+
+    const wrapped = (index + items.length) % items.length
+    items[wrapped]?.focus()
+  }
 
   function close(restoreFocus = false): void {
     if (!isOpen)
@@ -65,6 +81,7 @@ export function initDropdown(
     document.removeEventListener('focusin', handleFocusOutside)
     document.removeEventListener('keydown', handleEscape)
     targetEl.removeEventListener('click', handleDropdownAction)
+    targetEl.removeEventListener('keydown', handleMenuKeydown)
 
     if (shouldRestoreFocus)
       buttonEl.focus()
@@ -105,7 +122,62 @@ export function initDropdown(
 
   function handleEscape(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
+      event.stopPropagation()
       close(true)
+    }
+  }
+
+  function handleMenuKeydown(event: KeyboardEvent): void {
+    if (!isNavigableMenu)
+      return
+
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key))
+      return
+
+    const items = getMenuItems(targetEl)
+    if (items.length === 0)
+      return
+
+    event.preventDefault()
+    if (event.key === 'Home') {
+      focusItem(0)
+      return
+    }
+    if (event.key === 'End') {
+      focusItem(items.length - 1)
+      return
+    }
+
+    const active = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null
+    const currentIndex = active
+      ? items.indexOf(active)
+      : -1
+    if (currentIndex === -1) {
+      focusItem(event.key === 'ArrowUp'
+        ? items.length - 1
+        : 0)
+      return
+    }
+
+    focusItem(currentIndex + (event.key === 'ArrowUp'
+      ? -1
+      : 1))
+  }
+
+  function handleTriggerKeydown(event: KeyboardEvent): void {
+    if (!isNavigableMenu)
+      return
+
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      if (!isOpen)
+        open()
+      const items = getMenuItems(targetEl)
+      focusItem(event.key === 'ArrowUp'
+        ? items.length - 1
+        : 0)
     }
   }
 
@@ -125,6 +197,7 @@ export function initDropdown(
     document.addEventListener('focusin', handleFocusOutside)
     document.addEventListener('keydown', handleEscape)
     targetEl.addEventListener('click', handleDropdownAction)
+    targetEl.addEventListener('keydown', handleMenuKeydown)
   }
 
   function toggle(): void {
@@ -146,10 +219,12 @@ export function initDropdown(
     buttonEl.setAttribute('aria-haspopup', hasPopup)
 
   buttonEl.addEventListener('click', toggle)
+  buttonEl.addEventListener('keydown', handleTriggerKeydown)
 
   return () => {
     close()
     buttonEl.removeEventListener('click', toggle)
+    buttonEl.removeEventListener('keydown', handleTriggerKeydown)
   }
 }
 
