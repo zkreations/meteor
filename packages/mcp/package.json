@@ -1,0 +1,37 @@
+{
+  "name": "@meteor-icons/mcp",
+  "type": "module",
+  "version": "5.0.0",
+  "private": false,
+  "description": "Read-only Model Context Protocol (MCP) server for searching and retrieving Meteor Icons over stdio.",
+  "author": "Abel Moreira <daniel@zkreations.com>",
+  "license": "MIT",
+  "homepage": "https://meteoricons.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zkreations/meteor.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zkreations/meteor/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "icons",
+    "svg",
+    "meteor-icons"
+  ],
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "main": "./src/index.js",
+  "bin": {
+    "meteor-icons-mcp": "./src/index.js"
+  },
+  "files": [
+    "src"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

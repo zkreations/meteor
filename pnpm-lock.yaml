@@ -67,6 +67,8 @@ importers:
 
   packages/core: {}
 
+  packages/mcp: {}
+
   packages/preact:
     dependencies:
       preact:
