@@ -78,8 +78,8 @@ const htmlCode = `<i data-i="${slug}"></i>`
             </button>
           </div>
         </div>
-        <TabsFramework defaultFw="astro" iconName={icon.name} />
-        <IconActions />
+        <TabsFramework iconName={icon.name} dropdownName="frameworks-detail" />
+        <IconActions dropdownName="copy-formats-detail" />
       </div>
       <IconSkeleton customClass="max-w-92 flex-shrink-0" interactive showPlay showToggle>
         <CatalogIcon name={name} />

@@ -98,7 +98,7 @@ export function initIconModal(root: HTMLElement) {
 
   modal.querySelector('[data-modal-backdrop]')?.addEventListener('click', close)
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape')
+    if (e.key === 'Escape' && !modal.querySelector('.dropdown-visible'))
       close()
   })
 
