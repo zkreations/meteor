@@ -52,6 +52,21 @@ function prefersReducedMotion(): boolean {
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
+function easeTimeAtFraction(u: number): number {
+  const clamped = Math.min(1, Math.max(0, u))
+  return Math.acos(1 - 2 * clamped) / Math.PI
+}
+
+function getSegmentEasing(index: number, total: number): string {
+  if (total === 1)
+    return 'cubic-bezier(0.45, 0, 0.15, 1)'
+  if (index === 0)
+    return 'cubic-bezier(0.4, 0, 1, 1)'
+  if (index === total - 1)
+    return 'cubic-bezier(0, 0, 0.2, 1)'
+  return 'linear'
+}
+
 export class SvgSkeleton extends HTMLElement {
   private sourceSvg: SVGElement | null = null
   private currentName: string | null = null
@@ -368,19 +383,14 @@ export class SvgSkeleton extends HTMLElement {
 
     traceLayer?.classList.remove('opacity-100')
     traceLayer?.classList.add('opacity-0')
+    traceLayer?.replaceChildren()
     strokeLayer?.classList.remove(SKELETON_CONFIG.classes.dimmed)
+    this.removeAttribute('data-preview')
 
     this.isPlaying = false
     this.activeAnimation = null
     this.setPlayingState(false)
     onStep?.(null, -1, true)
-
-    this.cleanupTimeout = setTimeout(() => {
-      this.cleanupTimeout = null
-      if (runId === this.traceRunId) {
-        traceLayer?.replaceChildren()
-      }
-    }, 220)
   }
 
   public playStepTrace(onStep?: (segmentId: string | null, index: number, finished: boolean) => void): void {
@@ -411,10 +421,15 @@ export class SvgSkeleton extends HTMLElement {
     }
 
     const totalLength = items.reduce((sum, item) => sum + item.length, 0)
-    const totalDuration = Math.min(1650, Math.max(650, Math.round(totalLength * 22)))
-    const easing = items.length === 1
-      ? 'ease-in-out'
-      : 'linear'
+    const totalDuration = Math.min(1650, Math.max(750, Math.round(totalLength * 22)))
+
+    let covered = 0
+    const segmentDurations = items.map((item) => {
+      const u0 = covered / totalLength
+      covered += item.length
+      const u1 = covered / totalLength
+      return Math.max(55, Math.round((easeTimeAtFraction(u1) - easeTimeAtFraction(u0)) * totalDuration))
+    })
 
     const runId = ++this.traceRunId
     this.isPlaying = true
@@ -432,36 +447,50 @@ export class SvgSkeleton extends HTMLElement {
         return
 
       if (index >= items.length) {
+        traceLayer?.classList.remove('opacity-100')
+        traceLayer?.classList.add('opacity-0')
+        strokeLayer?.classList.remove(SKELETON_CONFIG.classes.dimmed)
+        this.setAttribute('data-preview', '')
+
+        this.cleanupTimeout = setTimeout(() => {
+          this.cleanupTimeout = null
+          if (runId === this.traceRunId) {
+            traceLayer?.replaceChildren()
+          }
+        }, 220)
+
         this.traceTimeout = setTimeout(() => {
           this.traceTimeout = null
           this.finishPlayback(runId, onStep)
-        }, 220)
+        }, 1000)
         return
       }
 
       const item = items[index]
-      const segDuration = Math.max(70, Math.round((item.length / totalLength) * totalDuration))
+      const segDuration = segmentDurations[index]
+      const segEasing = getSegmentEasing(index, items.length)
       item.element.style.opacity = '1'
       onStep?.(item.segmentId, index, false)
 
       const completeSegment = (): void => {
         if (runId !== this.traceRunId)
           return
-        item.element.style.strokeDashoffset = '0'
+        item.element.style.strokeDasharray = ''
+        item.element.style.strokeDashoffset = ''
         this.activeAnimation = null
         runNext(index + 1)
       }
 
       if (typeof item.element.animate === 'function') {
+        item.element.style.strokeDashoffset = '0'
         const animation = item.element.animate(
           [
-            { strokeDashoffset: item.length },
+            { strokeDashoffset: item.dashLength },
             { strokeDashoffset: 0 },
           ],
           {
             duration: segDuration,
-            easing,
-            fill: 'forwards',
+            easing: segEasing,
           },
         )
         this.activeAnimation = animation
@@ -480,6 +509,7 @@ export class SvgSkeleton extends HTMLElement {
   }
 
   public stopStepTrace(): void {
+    const wasPlaying = this.isPlaying
     this.traceRunId++
     this.clearTimers()
 
@@ -498,6 +528,10 @@ export class SvgSkeleton extends HTMLElement {
     traceLayer?.classList.add('opacity-0')
     traceLayer?.replaceChildren()
     strokeLayer?.classList.remove(SKELETON_CONFIG.classes.dimmed)
+
+    if (wasPlaying) {
+      this.removeAttribute('data-preview')
+    }
 
     this.setPlayingState(false)
   }

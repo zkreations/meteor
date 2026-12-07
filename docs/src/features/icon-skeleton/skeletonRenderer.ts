@@ -109,6 +109,7 @@ export interface TraceStrokeItem {
   segmentId: string
   element: SVGElement
   length: number
+  dashLength: number
 }
 
 export function getScaleMetrics(scale: number): ScaleMetrics {
@@ -404,14 +405,19 @@ export function buildTraceStrokes(
       length = 1
     }
 
-    shape.style.strokeDasharray = String(length)
-    shape.style.strokeDashoffset = String(length)
+    const dashLength = shape.hasAttribute('pathLength')
+      ? 1.05
+      : length + 1.5
+
+    shape.style.strokeDasharray = String(dashLength)
+    shape.style.strokeDashoffset = String(dashLength)
     shape.style.opacity = '0'
 
     items.push({
       segmentId: segment.id,
       element: shape,
       length,
+      dashLength,
     })
   }
 
