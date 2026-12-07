@@ -1,5 +1,13 @@
 import { getIconSvgFromContainer } from '@shared/dom/iconRegistry'
-import { copyIconMinimalSvg, copyIconSvg, downloadIconPng, downloadIconSvg } from './IconClipboard'
+import {
+  copyIconBase64,
+  copyIconCss,
+  copyIconDataUri,
+  copyIconMinimalSvg,
+  copyIconSvg,
+  downloadIconPng,
+  downloadIconSvg,
+} from './IconClipboard'
 
 export interface IconActionTarget {
   svg: SVGElement | null
@@ -12,6 +20,40 @@ export interface IconActionButtonsOptions {
   pngFallbackSize?: number
 }
 
+const ACTION_HANDLERS: Array<[
+  selector: string,
+  handler: (svg: SVGElement, name: string, pngFallbackSize: number) => void,
+]> = [
+  [
+    '[data-action-copy-svg]',
+    (svg, name) => copyIconSvg(svg, name),
+  ],
+  [
+    '[data-action-copy-minimal]',
+    (svg, name) => copyIconMinimalSvg(svg, name),
+  ],
+  [
+    '[data-action-copy-data-uri]',
+    (svg, name) => copyIconDataUri(svg, name),
+  ],
+  [
+    '[data-action-copy-base64]',
+    (svg, name) => copyIconBase64(svg, name),
+  ],
+  [
+    '[data-action-copy-css]',
+    (svg, name) => copyIconCss(svg, name),
+  ],
+  [
+    '[data-action-download-svg]',
+    (svg, name) => downloadIconSvg(svg, name),
+  ],
+  [
+    '[data-action-download-png]',
+    (svg, name, pngFallbackSize) => downloadIconPng(svg, name, pngFallbackSize),
+  ],
+]
+
 export function bindIconActionButtons(
   root: HTMLElement,
   resolveTarget: IconActionTargetResolver,
@@ -21,30 +63,15 @@ export function bindIconActionButtons(
 
   root.addEventListener('click', (e) => {
     const trigger = e.target as HTMLElement
-
-    const isCopy = trigger.closest('[data-action-copy-svg]')
-    const isMinimalCopy = trigger.closest('[data-action-copy-minimal]')
-    const isDownloadPng = trigger.closest('[data-action-download-png]')
-    const isDownloadSvg = trigger.closest('[data-action-download-svg]')
-
-    if (!isCopy && !isMinimalCopy && !isDownloadPng && !isDownloadSvg)
+    const matched = ACTION_HANDLERS.find(([selector]) => Boolean(trigger.closest(selector)))
+    if (!matched)
       return
 
     const { svg, name } = resolveTarget(trigger)
     if (!svg)
       return
 
-    if (isCopy)
-      copyIconSvg(svg, name)
-
-    if (isMinimalCopy)
-      copyIconMinimalSvg(svg, name)
-
-    if (isDownloadSvg)
-      downloadIconSvg(svg, name)
-
-    if (isDownloadPng)
-      downloadIconPng(svg, name, pngFallbackSize)
+    matched[1](svg, name, pngFallbackSize)
   })
 }
 

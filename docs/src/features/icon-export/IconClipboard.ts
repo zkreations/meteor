@@ -50,29 +50,88 @@ function getProcessedMinimalSvgString(
   return clone.outerHTML
 }
 
-export async function copyIconMinimalSvg(svg: SVGElement, name: string) {
-  const svgStr = getProcessedMinimalSvgString(svg, name)
+function toBase64(value: string): string {
+  const bytes = new TextEncoder().encode(value)
+  let binary = ''
+  bytes.forEach((byte) => {
+    binary += String.fromCharCode(byte)
+  })
+  return btoa(binary)
+}
 
+export function getSvgDataUriString(
+  svg: SVGElement,
+  name: string,
+  config: IconCustomizeConfig,
+): string {
+  const svgStr = getProcessedSvgString(svg, name, config)
+  return `data:image/svg+xml,${encodeURIComponent(svgStr)}`
+}
+
+export function getSvgBase64String(
+  svg: SVGElement,
+  name: string,
+  config: IconCustomizeConfig,
+): string {
+  const svgStr = getProcessedSvgString(svg, name, config)
+  return `data:image/svg+xml;base64,${toBase64(svgStr)}`
+}
+
+export function getSvgCssString(
+  svg: SVGElement,
+  name: string,
+  config: IconCustomizeConfig,
+): string {
+  const dataUri = getSvgDataUriString(svg, name, config)
+  const size = `${Number.parseInt(config.size, 10) || 24}px`
+  const color = config.color === 'currentColor'
+    ? 'currentColor'
+    : config.color
+  return [
+    `.i-${name} {`,
+    `  display: inline-block;`,
+    `  width: ${size};`,
+    `  height: ${size};`,
+    `  background-color: ${color};`,
+    `  mask: url("${dataUri}") no-repeat center / contain;`,
+    `}`,
+  ].join('\n')
+}
+
+async function copyTextWithToast(value: string, label: string): Promise<void> {
   try {
-    await navigator.clipboard.writeText(svgStr)
-    showToast('Minimal SVG copied!')
+    await navigator.clipboard.writeText(value)
+    showToast(`${label} copied!`)
   }
   catch {
-    showToast('Failed to copy Minimal SVG')
+    showToast(`Failed to copy ${label}`)
   }
+}
+
+export async function copyIconMinimalSvg(svg: SVGElement, name: string) {
+  const svgStr = getProcessedMinimalSvgString(svg, name)
+  await copyTextWithToast(svgStr, 'Minimal SVG')
 }
 
 export async function copyIconSvg(svg: SVGElement, name: string) {
   const config = getIconSettings()
   const svgStr = getProcessedSvgString(svg, name, config)
+  await copyTextWithToast(svgStr, 'SVG')
+}
 
-  try {
-    await navigator.clipboard.writeText(svgStr)
-    showToast('SVG copied!')
-  }
-  catch {
-    showToast('Failed to copy SVG')
-  }
+export async function copyIconDataUri(svg: SVGElement, name: string) {
+  const config = getIconSettings()
+  await copyTextWithToast(getSvgDataUriString(svg, name, config), 'Data URI')
+}
+
+export async function copyIconBase64(svg: SVGElement, name: string) {
+  const config = getIconSettings()
+  await copyTextWithToast(getSvgBase64String(svg, name, config), 'Base64')
+}
+
+export async function copyIconCss(svg: SVGElement, name: string) {
+  const config = getIconSettings()
+  await copyTextWithToast(getSvgCssString(svg, name, config), 'CSS')
 }
 
 export function downloadIconSvg(svg: SVGElement, name: string) {
