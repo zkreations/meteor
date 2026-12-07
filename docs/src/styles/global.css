@@ -73,6 +73,10 @@ body {
   @apply bg-surface text-on-surface-variant overflow-x-hidden antialiased;
 }
 
+body, html {
+  @apply scroll-smooth;
+}
+
 @layer components {
   .i {
     stroke-width: var(--i-stroke, 2);

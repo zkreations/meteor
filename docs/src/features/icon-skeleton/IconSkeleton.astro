@@ -1,46 +1,78 @@
 ---
-import { FileSearch, Shuffle } from '@meteor-icons/astro'
+import { FileSearch, PenNib, Play, Shuffle } from '@meteor-icons/astro'
 import { createGridPath } from '@shared/svg/svg'
 
 interface Props {
   customClass?: string;
   random?: boolean;
   reactive?: boolean;
+  interactive?: boolean;
   showShuffle?: boolean;
   showDetail?: boolean;
+  showPlay?: boolean;
+  showToggle?: boolean;
 }
 
 const {
   customClass = '',
   random = false,
   reactive = false,
+  interactive = false,
   showShuffle = false,
   showDetail = false,
+  showPlay = false,
+  showToggle = false,
 } = Astro.props;
 const gridPath = createGridPath(23);
-const hasActions = showShuffle || showDetail;
-const actionButtonClass = 'transition rounded-full p-2 bg-surface-container/50 hover:bg-surface-container-high/50 cursor-pointer';
+const hasActions = showPlay || showToggle || showShuffle || showDetail;
+const actionButtonClass = 'transition rounded-full p-2 bg-surface-container/50 hover:bg-surface-container-high/50 cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-brand-active';
 ---
 
 <svg-skeleton
-  class={`svg-skeleton-wrapper w-full aspect-square rounded relative ${customClass}`}
+  class={`svg-skeleton-wrapper group w-full aspect-square rounded relative block ${customClass}`}
+  tabindex="-1"
   data-random={random}
   data-reactive={reactive}
+  data-interactive={interactive}
 >
-  <label class="block w-full h-full absolute inset-0 cursor-pointer pointer-events-auto">
-    <span class="sr-only">Toggle icon skeleton mode</span>
-    <input type="checkbox" class="sr-only peer"/>
-    <div class="render-zone w-full h-full relative transition-opacity peer-checked:opacity-0 pointer-events-none"></div>
-    <div class="source-slot w-full h-full stroke-1 absolute inset-0 text-on-surface *:opacity-10 *:transition-opacity peer-checked:*:opacity-100 *:w-full *:h-full icon-customize" aria-hidden="true">
+  <div class="w-full h-full absolute inset-0">
+    <div class="render-zone w-full h-full relative transition-opacity group-data-[preview]:opacity-0 group-data-[preview]:pointer-events-none pointer-events-none"></div>
+    <div class="source-slot w-full h-full stroke-1 absolute inset-0 text-on-surface *:opacity-10 *:transition-opacity group-data-[preview]:*:opacity-100 *:w-full *:h-full icon-customize pointer-events-none" aria-hidden="true">
       <slot />
     </div>
     <svg class="svg-skeleton-bg w-full h-full stroke-1 absolute inset-0 text-on-surface-variant/10 pointer-events-none" viewBox="0 0 240 240" fill="none" stroke="currentColor" stroke-width="1">
       <path d={gridPath}/>
     </svg>
-  </label>
+  </div>
 
   {hasActions && (
-    <div class="absolute bottom-2 right-2 z-10 flex items-center gap-1.5">
+    <div
+      data-skeleton-actions
+      class="absolute bottom-2 right-2 z-10 flex items-center gap-1.5 transition-opacity group-data-[playing]:opacity-0 group-data-[playing]:pointer-events-none"
+    >
+      {showPlay && (
+        <button
+          type="button"
+          data-skeleton-play
+          class={actionButtonClass}
+          aria-label="Play path animation"
+          title="Play path"
+        >
+          <Play class="w-5 h-5" aria-hidden="true" />
+        </button>
+      )}
+      {showToggle && (
+        <button
+          type="button"
+          data-skeleton-toggle
+          aria-pressed="true"
+          class={`${actionButtonClass} aria-[pressed=true]:bg-brand-subtle/50 aria-[pressed=true]:text-brand`}
+          aria-label="Toggle skeleton view"
+          title="Toggle skeleton"
+        >
+          <PenNib class="w-5 h-5" aria-hidden="true" />
+        </button>
+      )}
       {showShuffle && (
         <button
           type="button"
