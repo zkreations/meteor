@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { initTabsFramework, snippet } from '../../docs/src/features/framework-tabs/FrameworkTabs.ts'
+import { computeVisibleTabCount, initTabsFramework, snippet } from '../../docs/src/features/framework-tabs/FrameworkTabs.ts'
 import { bindIconActionButtons } from '../../docs/src/features/icon-export/iconActions.ts'
 import { initIconModal } from '../../docs/src/features/icon-modal/iconModal.ts'
 import { renderSkeletonSvg } from '../../docs/src/features/icon-skeleton/skeletonRenderer.ts'
-import { initDropdowns } from '../../docs/src/shared/ui/dropdown.ts'
+import { computeDropdownPlacement, initDropdowns } from '../../docs/src/shared/ui/dropdown.ts'
 
 function createCatalogDom() {
   document.body.innerHTML = `
@@ -210,27 +210,34 @@ describe('docs iconModal, dropdown focus, scrollLock, and skeletonRenderer', () 
     }
   })
 
-  it('switches primary tabs with arrow keys, pre-displays Astro on More trigger, and persists choice', () => {
+  it('switches visible tabs with arrow keys, pre-displays first overflow option, and persists choice', () => {
     document.body.innerHTML = `
-      <div data-framework-tabs-container>
-        <div role="tablist" aria-label="Frameworks">
-          <button type="button" role="tab" data-impl-toggle="react" aria-selected="true" tabindex="0">React</button>
-          <button type="button" role="tab" data-impl-toggle="vue" aria-selected="false" tabindex="-1">Vue</button>
-          <button type="button" role="tab" data-impl-toggle="svelte" aria-selected="false" tabindex="-1">Svelte</button>
-        </div>
-        <button type="button" data-dropdown-trigger="frameworks-modal" data-more-active="false">
-          <span data-impl-more-label data-default-label="Astro">Astro</span>
-          <span data-impl-more-chevron></span>
-        </button>
-        <div data-dropdown="frameworks-modal" role="menu">
-          <button type="button" role="menuitemradio" data-impl-toggle="astro" data-impl-secondary="true" data-impl-label="Astro" data-dropdown-close aria-checked="false">
-            Astro
-            <span data-impl-check class="invisible"></span>
-          </button>
-          <button type="button" role="menuitemradio" data-impl-toggle="solid" data-impl-secondary="true" data-impl-label="Solid" data-dropdown-close aria-checked="false">
-            Solid
-            <span data-impl-check class="invisible"></span>
-          </button>
+      <div data-framework-tabs-container data-max-visible="2">
+        <div data-impl-header>
+          <div role="tablist" aria-label="Frameworks">
+            <button type="button" role="tab" data-impl-toggle="react" aria-selected="true" tabindex="0">React</button>
+            <button type="button" role="tab" data-impl-toggle="vue" aria-selected="false" tabindex="-1">Vue</button>
+            <button type="button" role="tab" data-impl-toggle="astro" hidden aria-selected="false" tabindex="-1">Astro</button>
+            <button type="button" role="tab" data-impl-toggle="solid" hidden aria-selected="false" tabindex="-1">Solid</button>
+          </div>
+          <div class="relative">
+            <button type="button" data-dropdown-trigger="frameworks-modal" data-more-active="false">
+              <span data-impl-more-label data-default-label="Astro">Astro</span>
+              <span data-impl-more-chevron></span>
+            </button>
+            <div data-dropdown="frameworks-modal" role="menu">
+              <button type="button" role="menuitemradio" data-impl-toggle="react" data-impl-overflow="true" data-impl-label="React" data-dropdown-close hidden aria-checked="false">React</button>
+              <button type="button" role="menuitemradio" data-impl-toggle="vue" data-impl-overflow="true" data-impl-label="Vue" data-dropdown-close hidden aria-checked="false">Vue</button>
+              <button type="button" role="menuitemradio" data-impl-toggle="astro" data-impl-overflow="true" data-impl-label="Astro" data-dropdown-close aria-checked="false">
+                Astro
+                <span data-impl-check class="invisible"></span>
+              </button>
+              <button type="button" role="menuitemradio" data-impl-toggle="solid" data-impl-overflow="true" data-impl-label="Solid" data-dropdown-close aria-checked="false">
+                Solid
+                <span data-impl-check class="invisible"></span>
+              </button>
+            </div>
+          </div>
         </div>
         <pre data-impl-display></pre>
       </div>
@@ -240,10 +247,10 @@ describe('docs iconModal, dropdown focus, scrollLock, and skeletonRenderer', () 
     const cleanupDropdowns = initDropdowns(container)
     const controller = initTabsFramework(container, 'star')
     const tablist = container.querySelector('[role="tablist"]')
-    const reactTab = container.querySelector('[data-impl-toggle="react"]')
-    const vueTab = container.querySelector('[data-impl-toggle="vue"]')
-    const astroItem = container.querySelector('[data-impl-toggle="astro"]')
-    const solidItem = container.querySelector('[data-impl-toggle="solid"]')
+    const reactTab = container.querySelector('[role="tab"][data-impl-toggle="react"]')
+    const vueTab = container.querySelector('[role="tab"][data-impl-toggle="vue"]')
+    const astroItem = container.querySelector('[data-impl-overflow="true"][data-impl-toggle="astro"]')
+    const solidItem = container.querySelector('[data-impl-overflow="true"][data-impl-toggle="solid"]')
     const moreTrigger = container.querySelector('[data-dropdown-trigger="frameworks-modal"]')
     const moreLabel = container.querySelector('[data-impl-more-label]')
     const display = container.querySelector('[data-impl-display]')
@@ -252,6 +259,7 @@ describe('docs iconModal, dropdown focus, scrollLock, and skeletonRenderer', () 
     expect(moreTrigger.dataset.moreActive).toBe('false')
     expect(moreLabel.textContent).toBe('Astro')
 
+    // ArrowRight wraps only across visible tabs, skipping hidden overflow tabs
     reactTab.focus()
     tablist.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
     expect(document.activeElement).toBe(vueTab)
@@ -259,10 +267,13 @@ describe('docs iconModal, dropdown focus, scrollLock, and skeletonRenderer', () 
     expect(reactTab.getAttribute('aria-selected')).toBe('false')
     expect(display.textContent).toBe(snippet('star', 'vue'))
 
+    tablist.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+    expect(document.activeElement).toBe(reactTab)
+
     solidItem.click()
     expect(controller.getCurrentFramework()).toBe('solid')
     expect(display.textContent).toBe(snippet('star', 'solid'))
-    expect(vueTab.getAttribute('aria-selected')).toBe('false')
+    expect(reactTab.getAttribute('aria-selected')).toBe('false')
     expect(reactTab.tabIndex).toBe(0)
     expect(moreTrigger.dataset.moreActive).toBe('true')
     expect(moreLabel.textContent).toBe('Solid')
@@ -277,6 +288,175 @@ describe('docs iconModal, dropdown focus, scrollLock, and skeletonRenderer', () 
     expect(moreTrigger.dataset.moreActive).toBe('false')
     expect(moreLabel.textContent).toBe('Astro')
     cleanupDropdowns()
+  })
+
+  it('computes responsive visible tab count without overflow or scrollbars', () => {
+    const tabWidths = [50, 40, 55, 70, 50, 60]
+
+    // Wide container without maxVisible fits all tabs without More dropdown
+    expect(computeVisibleTabCount({
+      headerWidth: 450,
+      copyWidth: 24,
+      moreWidth: 72,
+      headerGap: 12,
+      tabGap: 12,
+      tabWidths,
+    })).toBe(6)
+
+    // Wide container with maxVisible=4 caps visible tabs at 4
+    expect(computeVisibleTabCount({
+      headerWidth: 450,
+      copyWidth: 24,
+      moreWidth: 72,
+      headerGap: 12,
+      tabGap: 12,
+      tabWidths,
+      maxVisible: 4,
+    })).toBe(4)
+
+    // Narrow mobile container automatically moves Angular (70px) into overflow
+    expect(computeVisibleTabCount({
+      headerWidth: 290,
+      copyWidth: 24,
+      moreWidth: 72,
+      headerGap: 12,
+      tabGap: 12,
+      tabWidths,
+      maxVisible: 4,
+    })).toBe(3)
+  })
+
+  it('defaults to 4 visible tabs and reflows visible tabs when selecting a long overflow label like React Native', () => {
+    document.body.innerHTML = `
+      <div data-framework-tabs-container>
+        <div data-impl-header>
+          <div role="tablist" aria-label="Frameworks">
+            <button type="button" role="tab" data-impl-toggle="react" aria-selected="true">React</button>
+            <button type="button" role="tab" data-impl-toggle="vue" aria-selected="false">Vue</button>
+            <button type="button" role="tab" data-impl-toggle="svelte" aria-selected="false">Svelte</button>
+            <button type="button" role="tab" data-impl-toggle="angular" aria-selected="false">Angular</button>
+            <button type="button" role="tab" data-impl-toggle="astro" aria-selected="false">Astro</button>
+            <button type="button" role="tab" data-impl-toggle="react-native" aria-selected="false">React Native</button>
+          </div>
+          <div class="relative">
+            <button type="button" data-dropdown-trigger="frameworks-modal" data-more-active="false">
+              <span data-impl-more-label data-default-label="Astro">Astro</span>
+            </button>
+            <div data-dropdown="frameworks-modal" role="menu">
+              <button type="button" role="menuitemradio" data-impl-toggle="react" data-impl-overflow="true" data-impl-label="React">React</button>
+              <button type="button" role="menuitemradio" data-impl-toggle="vue" data-impl-overflow="true" data-impl-label="Vue">Vue</button>
+              <button type="button" role="menuitemradio" data-impl-toggle="svelte" data-impl-overflow="true" data-impl-label="Svelte">Svelte</button>
+              <button type="button" role="menuitemradio" data-impl-toggle="angular" data-impl-overflow="true" data-impl-label="Angular">Angular</button>
+              <button type="button" role="menuitemradio" data-impl-toggle="astro" data-impl-overflow="true" data-impl-label="Astro">Astro</button>
+              <button type="button" role="menuitemradio" data-impl-toggle="react-native" data-impl-overflow="true" data-impl-label="React Native">React Native</button>
+            </div>
+          </div>
+          <button type="button" data-copy-impl>Copy</button>
+        </div>
+        <pre data-impl-display></pre>
+      </div>
+    `
+
+    const container = document.querySelector('[data-framework-tabs-container]')
+    const header = container.querySelector('[data-impl-header]')
+    const moreTrigger = container.querySelector('[data-dropdown-trigger]')
+    const moreWrapper = moreTrigger.parentElement
+    const moreLabel = container.querySelector('[data-impl-more-label]')
+    const copyBtn = container.querySelector('[data-copy-impl]')
+    const tabEls = Array.from(container.querySelectorAll('[role="tab"]'))
+
+    const widths = {
+      'react': 44,
+      'vue': 30,
+      'svelte': 48,
+      'angular': 62,
+      'astro': 42,
+      'react-native': 102,
+    }
+
+    vi.spyOn(header, 'getBoundingClientRect').mockReturnValue({ width: 345 })
+    vi.spyOn(copyBtn, 'getBoundingClientRect').mockReturnValue({ width: 20 })
+    tabEls.forEach((tab) => {
+      vi.spyOn(tab, 'getBoundingClientRect').mockReturnValue({ width: widths[tab.dataset.implToggle] })
+    })
+    vi.spyOn(moreWrapper, 'getBoundingClientRect').mockImplementation(() => ({
+      width: moreLabel.textContent === 'React Native'
+        ? 120
+        : 62,
+    }))
+
+    initTabsFramework(container, 'star')
+
+    // With headerWidth=345 and Astro=62, all 4 default tabs (44+12+30+12+48+12+62=220 <= 345-20-62-24=239) fit, capped at 4
+    expect(tabEls.filter(tab => !tab.hidden).map(tab => tab.dataset.implToggle)).toEqual(['react', 'vue', 'svelte', 'angular'])
+    expect(moreLabel.textContent).toBe('Astro')
+
+    // Selecting React Native widens trigger to 120px (budget=345-20-120-24=181), pushing Angular into overflow to prevent overlap
+    const rnItem = container.querySelector('[data-impl-overflow="true"][data-impl-toggle="react-native"]')
+    rnItem.click()
+
+    expect(tabEls.filter(tab => !tab.hidden).map(tab => tab.dataset.implToggle)).toEqual(['react', 'vue', 'svelte'])
+    expect(container.querySelector('[role="tab"][data-impl-toggle="angular"]').classList.contains('hidden')).toBe(true)
+    expect(container.querySelector('[data-impl-overflow="true"][data-impl-toggle="angular"]').hidden).toBe(false)
+    expect(moreTrigger.dataset.moreActive).toBe('true')
+    expect(moreLabel.textContent).toBe('React Native')
+  })
+
+  it('clamps and flips dropdown placement within mobile viewport bounds', () => {
+    // Left-aligned trigger near right edge of 375px viewport flips/clamps cleanly inside [12, 363]
+    const mobileRightEdge = computeDropdownPlacement({
+      viewportWidth: 375,
+      viewportHeight: 667,
+      triggerRect: {
+        left: 260,
+        right: 330,
+        top: 120,
+        bottom: 156,
+      },
+      wrapperRect: { left: 260 },
+      panelWidth: 200,
+      panelHeight: 180,
+      preferRight: false,
+    })
+    expect(260 + mobileRightEdge.left).toBeGreaterThanOrEqual(12)
+    expect(260 + mobileRightEdge.left + 200).toBeLessThanOrEqual(363)
+    expect(mobileRightEdge.flipUp).toBe(false)
+
+    // Right-aligned trigger near left edge clamps so it never overflows left
+    const mobileLeftEdge = computeDropdownPlacement({
+      viewportWidth: 320,
+      viewportHeight: 667,
+      triggerRect: {
+        left: 20,
+        right: 80,
+        top: 120,
+        bottom: 156,
+      },
+      wrapperRect: { left: 20 },
+      panelWidth: 200,
+      panelHeight: 180,
+      preferRight: true,
+    })
+    expect(20 + mobileLeftEdge.left).toBeGreaterThanOrEqual(12)
+    expect(20 + mobileLeftEdge.left + 200).toBeLessThanOrEqual(308)
+
+    // Trigger near bottom of viewport flips upward when more space is available above
+    const bottomFlip = computeDropdownPlacement({
+      viewportWidth: 375,
+      viewportHeight: 500,
+      triggerRect: {
+        left: 200,
+        right: 340,
+        top: 420,
+        bottom: 468,
+      },
+      wrapperRect: { left: 200 },
+      panelWidth: 200,
+      panelHeight: 180,
+      preferRight: true,
+    })
+    expect(bottomFlip.flipUp).toBe(true)
+    expect(bottomFlip.maxHeight).toBe(408)
   })
 
   it('closes nested dropdown on Escape without closing the open icon modal', () => {
