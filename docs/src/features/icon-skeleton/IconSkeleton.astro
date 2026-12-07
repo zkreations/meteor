@@ -36,8 +36,8 @@ const actionButtonClass = 'transition rounded-full p-2 bg-surface-container/50 h
   data-interactive={interactive}
 >
   <div class="w-full h-full absolute inset-0">
-    <div class="render-zone w-full h-full relative transition-opacity group-data-[preview]:opacity-0 group-data-[preview]:pointer-events-none pointer-events-none"></div>
-    <div class="source-slot w-full h-full stroke-1 absolute inset-0 text-on-surface *:opacity-10 *:transition-opacity group-data-[preview]:*:opacity-100 *:w-full *:h-full icon-customize pointer-events-none" aria-hidden="true">
+    <div class="render-zone w-full h-full relative transition-opacity group-data-preview:opacity-0 group-data-preview:pointer-events-none pointer-events-none"></div>
+    <div class="source-slot w-full h-full stroke-1 absolute inset-0 text-on-surface *:opacity-10 *:transition-opacity group-data-preview:*:opacity-100 *:w-full *:h-full icon-customize pointer-events-none" aria-hidden="true">
       <slot />
     </div>
     <svg class="svg-skeleton-bg w-full h-full stroke-1 absolute inset-0 text-on-surface-variant/10 pointer-events-none" viewBox="0 0 240 240" fill="none" stroke="currentColor" stroke-width="1">
@@ -48,7 +48,7 @@ const actionButtonClass = 'transition rounded-full p-2 bg-surface-container/50 h
   {hasActions && (
     <div
       data-skeleton-actions
-      class="absolute bottom-2 right-2 z-10 flex items-center gap-1.5 transition-opacity group-data-[playing]:opacity-0 group-data-[playing]:pointer-events-none"
+      class="absolute bottom-2 right-2 z-10 flex items-center gap-1.5 transition-opacity group-data-playing:opacity-0 group-data-playing:pointer-events-none"
     >
       {showPlay && (
         <button
@@ -66,7 +66,7 @@ const actionButtonClass = 'transition rounded-full p-2 bg-surface-container/50 h
           type="button"
           data-skeleton-toggle
           aria-pressed="true"
-          class={`${actionButtonClass} aria-[pressed=true]:bg-brand-subtle/50 aria-[pressed=true]:text-brand`}
+          class={`${actionButtonClass} aria-pressed:bg-brand-subtle/50 aria-pressed:text-brand`}
           aria-label="Toggle skeleton view"
           title="Toggle skeleton"
         >
