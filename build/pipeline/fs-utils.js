@@ -52,9 +52,63 @@ export async function mapConcurrent(items, limit, worker) {
   return results
 }
 
-export async function resetDir(dir) {
-  await fs.rm(dir, { recursive: true, force: true })
-  await fs.mkdir(dir, { recursive: true })
+function toFsPath(target) {
+  return target instanceof URL
+    ? fileURLToPath(target)
+    : target
+}
+
+/**
+ * Writes a UTF-8 file only when missing or content changed, avoiding watcher churn.
+ *
+ * @param {string | URL} fileTarget
+ * @param {string} content
+ * @returns {Promise<boolean>} true if the file was created or updated
+ */
+export async function writeIfChanged(fileTarget, content) {
+  const targetPath = toFsPath(fileTarget)
+
+  try {
+    const currentContent = await fs.readFile(targetPath, 'utf8')
+    if (currentContent === content) {
+      return false
+    }
+  }
+  catch (error) {
+    if (error?.code !== 'ENOENT') {
+      throw error
+    }
+  }
+
+  await fs.mkdir(path.dirname(targetPath), { recursive: true })
+  await fs.writeFile(targetPath, content, 'utf8')
+  return true
+}
+
+/**
+ * Reconciles flat files in a directory: writes changed/new files first, then prunes orphans.
+ *
+ * @param {string | URL} dir
+ * @param {Iterable<[string, string]>} entries
+ * @param {{ concurrency?: number }} [options]
+ */
+export async function syncDirectoryFiles(dir, entries, { concurrency = 48 } = {}) {
+  const dirPath = toFsPath(dir)
+  const entryList = Array.from(entries)
+  const expectedNames = new Set(entryList.map(([fileName]) => fileName))
+
+  await fs.mkdir(dirPath, { recursive: true })
+
+  await mapConcurrent(entryList, concurrency, async ([fileName, content]) => {
+    await writeIfChanged(path.join(dirPath, fileName), content)
+  })
+
+  const existingEntries = await fs.readdir(dirPath, { withFileTypes: true })
+  const staleEntries = existingEntries.filter(entry => !expectedNames.has(entry.name))
+
+  await mapConcurrent(staleEntries, concurrency, async (entry) => {
+    await fs.rm(path.join(dirPath, entry.name), { recursive: true, force: true })
+  })
 }
 
 export async function readSvgFiles(dir) {

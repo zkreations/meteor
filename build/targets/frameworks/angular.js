@@ -1,9 +1,8 @@
-import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ngPackagr } from 'ng-packagr'
 import config, { getPackageDirUrl, getPackageSrcDirUrl } from '../../config/icons.config.js'
-import { logInfo, mapConcurrent, resetDir } from '../../pipeline/fs-utils.js'
+import { logInfo, syncDirectoryFiles, writeIfChanged } from '../../pipeline/fs-utils.js'
 import { resolveIconIr } from '../../pipeline/icons-ir.js'
 import { jsLiteral, toPascalCase } from '../../pipeline/svg-utils.js'
 import { loadRuntimeTemplate } from './runtime-loader.js'
@@ -76,25 +75,23 @@ export async function generateAngularPackage(iconIr) {
   const distDirUrl = new URL('./dist/', pkgDirUrl)
   const distIconsDirUrl = new URL('./icons/', distDirUrl)
 
-  await resetDir(srcIconsDirUrl)
-  await fs.mkdir(srcDirUrl, { recursive: true })
-
   const componentSource = await loadRuntimeTemplate(RUNTIME_URL, config.runtimeDefaults)
+  const srcIconEntries = iconNames.map((iconName) => {
+    const nodes = iconMap[iconName]?.nodes || []
+    const pascalName = toPascalCase(iconName)
+    return [
+      `${iconName}.ts`,
+      buildIconTsSource(iconName, nodes, pascalName),
+    ]
+  })
 
   await Promise.all([
-    fs.writeFile(new URL('./types.ts', srcDirUrl), buildTypesSource(), 'utf8'),
-    fs.writeFile(new URL('./meteor-icon.component.ts', srcDirUrl), componentSource, 'utf8'),
-    fs.writeFile(new URL('./public-api.ts', srcDirUrl), buildPublicApiSource(iconNames), 'utf8'),
-    mapConcurrent(iconNames, config.concurrency.write, async (iconName) => {
-      const nodes = iconMap[iconName]?.nodes || []
-      const pascalName = toPascalCase(iconName)
-      await fs.writeFile(
-        new URL(`./${iconName}.ts`, srcIconsDirUrl),
-        buildIconTsSource(iconName, nodes, pascalName),
-        'utf8',
-      )
-    }),
+    writeIfChanged(new URL('./types.ts', srcDirUrl), buildTypesSource()),
+    writeIfChanged(new URL('./meteor-icon.component.ts', srcDirUrl), componentSource),
+    syncDirectoryFiles(srcIconsDirUrl, srcIconEntries, { concurrency: config.concurrency.write }),
   ])
+
+  await writeIfChanged(new URL('./public-api.ts', srcDirUrl), buildPublicApiSource(iconNames))
 
   const pkgDirPath = fileURLToPath(pkgDirUrl)
   await ngPackagr()
@@ -102,23 +99,21 @@ export async function generateAngularPackage(iconIr) {
     .withTsConfig(path.join(pkgDirPath, 'tsconfig.lib.json'))
     .build()
 
-  await resetDir(distIconsDirUrl)
-  await mapConcurrent(iconNames, config.concurrency.write, async (iconName) => {
+  const distIconEntries = iconNames.flatMap((iconName) => {
     const nodes = iconMap[iconName]?.nodes || []
     const pascalName = toPascalCase(iconName)
-    await Promise.all([
-      fs.writeFile(
-        new URL(`./${iconName}.mjs`, distIconsDirUrl),
+    return [
+      [
+        `${iconName}.mjs`,
         buildSubpathIconJsSource(iconName, nodes, pascalName),
-        'utf8',
-      ),
-      fs.writeFile(
-        new URL(`./${iconName}.d.ts`, distIconsDirUrl),
+      ],
+      [
+        `${iconName}.d.ts`,
         buildSubpathIconDtsSource(pascalName),
-        'utf8',
-      ),
-    ])
+      ],
+    ]
   })
+  await syncDirectoryFiles(distIconsDirUrl, distIconEntries, { concurrency: config.concurrency.write })
 
   logInfo(`Angular package generated (${iconNames.length} icons)`)
 }

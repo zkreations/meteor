@@ -2,7 +2,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import rootPkg from '../../package.json' with { type: 'json' }
 import config from '../config/icons.config.js'
-import { compareAscii, logInfo, mapConcurrent } from '../pipeline/fs-utils.js'
+import { compareAscii, logInfo, mapConcurrent, writeIfChanged } from '../pipeline/fs-utils.js'
 import { resolveIconIr } from '../pipeline/icons-ir.js'
 
 function buildStrokeWrapperAttrs(defaults) {
@@ -94,8 +94,7 @@ export async function generateIconify(
   const metadataByIcon = await readAllIconMetadata(iconsDir, resolvedIr.iconNames)
   const iconifyJson = buildIconifyJson(resolvedIr.processed, metadataByIcon, config.runtimeDefaults)
 
-  await fs.mkdir(path.dirname(outputPath), { recursive: true })
-  await fs.writeFile(outputPath, `${JSON.stringify(iconifyJson, null, 2)}\n`, 'utf8')
+  await writeIfChanged(outputPath, `${JSON.stringify(iconifyJson, null, 2)}\n`)
 
   logInfo(`IconifyJSON generated (${resolvedIr.iconNames.length} icons): ${path.relative(config.rootDir, outputPath)}`)
   return iconifyJson

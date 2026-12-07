@@ -1,6 +1,5 @@
-import fs from 'node:fs/promises'
 import config from '../config/icons.config.js'
-import { logInfo, mapConcurrent, resetDir } from './fs-utils.js'
+import { logInfo, syncDirectoryFiles, writeIfChanged } from './fs-utils.js'
 import { resolveIconIr } from './icons-ir.js'
 import { buildNamedExportsIndex, toPascalCase } from './svg-utils.js'
 
@@ -35,44 +34,42 @@ export async function emitFrameworkPackage({
   const { iconMap, iconNames } = await resolveIconIr(iconIr)
   const iconsDirUrl = new URL('./icons/', srcDirUrl)
 
-  await resetDir(iconsDirUrl)
-  await fs.mkdir(srcDirUrl, { recursive: true })
-
-  const rootWrites = [
-    fs.writeFile(new URL(`./index.${indexExt}`, srcDirUrl), buildIndexSource(iconNames), 'utf8'),
-    fs.writeFile(new URL('./index.d.ts', srcDirUrl), buildIndexTypesSource(iconNames), 'utf8'),
-  ]
-
+  const sharedWrites = []
   if (createIconSource) {
-    rootWrites.push(fs.writeFile(new URL(`./create-icon.${ext}`, srcDirUrl), createIconSource(), 'utf8'))
+    sharedWrites.push(writeIfChanged(new URL(`./create-icon.${ext}`, srcDirUrl), createIconSource()))
   }
   if (createIconTypesSource) {
-    rootWrites.push(fs.writeFile(new URL('./create-icon.d.ts', srcDirUrl), createIconTypesSource(), 'utf8'))
+    sharedWrites.push(writeIfChanged(new URL('./create-icon.d.ts', srcDirUrl), createIconTypesSource()))
   }
-
   for (const [relativePath, content] of Object.entries(sharedFiles)) {
-    rootWrites.push(fs.writeFile(new URL(`./${relativePath}`, srcDirUrl), content, 'utf8'))
+    sharedWrites.push(writeIfChanged(new URL(`./${relativePath}`, srcDirUrl), content))
   }
 
-  await Promise.all(rootWrites)
-
-  await mapConcurrent(iconNames, concurrency, async (iconName) => {
+  const iconEntries = iconNames.flatMap((iconName) => {
     const nodes = iconMap[iconName]?.nodes || []
     const pascalName = toPascalCase(iconName)
-
-    await Promise.all([
-      fs.writeFile(
-        new URL(`./${iconName}.${ext}`, iconsDirUrl),
+    return [
+      [
+        `${iconName}.${ext}`,
         buildIconSource(iconName, nodes, pascalName),
-        'utf8',
-      ),
-      fs.writeFile(
-        new URL(`./${iconName}.d.ts`, iconsDirUrl),
+      ],
+      [
+        `${iconName}.d.ts`,
         buildIconTypesSource(iconName, pascalName),
-        'utf8',
-      ),
-    ])
+      ],
+    ]
   })
+
+  await Promise.all([
+    ...sharedWrites,
+    syncDirectoryFiles(iconsDirUrl, iconEntries, { concurrency }),
+  ])
+
+  // Write barrel indexes last so watchers never observe exports pointing to missing leaves.
+  await Promise.all([
+    writeIfChanged(new URL(`./index.${indexExt}`, srcDirUrl), buildIndexSource(iconNames)),
+    writeIfChanged(new URL('./index.d.ts', srcDirUrl), buildIndexTypesSource(iconNames)),
+  ])
 
   logInfo(`${label} package generated (${iconNames.length} icons)`)
 }

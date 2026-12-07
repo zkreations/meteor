@@ -7,7 +7,7 @@ import {
 } from '../../shared/icon-metadata-schema.js'
 import config from '../config/icons.config.js'
 import svgoConfig from '../config/svgo.config.js'
-import { compareAscii, logInfo, mapConcurrent, readSvgFiles } from './fs-utils.js'
+import { compareAscii, logInfo, mapConcurrent, readSvgFiles, writeIfChanged } from './fs-utils.js'
 import { normalizeSvgContent, toPascalCase } from './svg-utils.js'
 
 export async function processIconFile(filePath, options = {}) {
@@ -166,8 +166,7 @@ async function syncIconMetadata(iconsDir, svgIconNames, { checkOnly = false } = 
 }
 
 export async function writeIconsJson(outputDir, iconMap, jsonFilename = config.jsonFilename) {
-  await fs.mkdir(outputDir, { recursive: true })
-  await fs.writeFile(path.join(outputDir, jsonFilename), JSON.stringify(iconMap), 'utf8')
+  await writeIfChanged(path.join(outputDir, jsonFilename), JSON.stringify(iconMap))
 }
 
 export async function syncIcons({

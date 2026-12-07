@@ -2,7 +2,7 @@ import fs from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { build as esbuild } from 'esbuild'
 import config from '../../config/icons.config.js'
-import { logInfo, mapConcurrent, resetDir } from '../../pipeline/fs-utils.js'
+import { logInfo, syncDirectoryFiles, writeIfChanged } from '../../pipeline/fs-utils.js'
 import { resolveIconIr } from '../../pipeline/icons-ir.js'
 import { buildNamedExportsIndex, jsLiteral, toPascalCase } from '../../pipeline/svg-utils.js'
 
@@ -163,31 +163,37 @@ if (typeof globalThis !== 'undefined') {
 export async function generateCoreVanilla(iconIr) {
   const { iconMap, iconNames } = await resolveIconIr(iconIr)
 
-  await fs.mkdir(config.coreEsmDirUrl, { recursive: true })
-  await fs.mkdir(config.coreExportsDirUrl, { recursive: true })
-  await resetDir(config.coreEsmIconsDirUrl)
-
   const sharedIconTypes = buildIconTypesSource()
   const createIconsSource = await buildCreateIconsSource()
+  const iconEntries = iconNames.flatMap((iconName) => {
+    const nodes = iconMap[iconName]?.nodes || []
+    return [
+      [
+        `${iconName}.js`,
+        buildIconModuleSource(nodes),
+      ],
+      [
+        `${iconName}.d.ts`,
+        sharedIconTypes,
+      ],
+    ]
+  })
 
   await Promise.all([
-    fs.writeFile(new URL('./create-icons.js', config.coreEsmDirUrl), createIconsSource, 'utf8'),
-    fs.writeFile(new URL('./create-icons.d.ts', config.coreEsmDirUrl), buildCreateIconsTypesSource(), 'utf8'),
-    fs.writeFile(new URL('./icons.js', config.coreEsmDirUrl), buildIconsMapModuleSource(iconNames), 'utf8'),
-    fs.writeFile(new URL('./icons.d.ts', config.coreEsmDirUrl), buildIconsMapTypesSource(iconNames), 'utf8'),
-    fs.writeFile(new URL('./index.js', config.coreEsmDirUrl), buildEsmIndexSource(iconNames), 'utf8'),
-    fs.writeFile(new URL('./index.d.ts', config.coreEsmDirUrl), buildEsmIndexTypesSource(iconNames), 'utf8'),
-    mapConcurrent(iconNames, config.concurrency.write, async (iconName) => {
-      const nodes = iconMap[iconName]?.nodes || []
-      await Promise.all([
-        fs.writeFile(new URL(`./${iconName}.js`, config.coreEsmIconsDirUrl), buildIconModuleSource(nodes), 'utf8'),
-        fs.writeFile(new URL(`./${iconName}.d.ts`, config.coreEsmIconsDirUrl), sharedIconTypes, 'utf8'),
-      ])
-    }),
+    writeIfChanged(new URL('./create-icons.js', config.coreEsmDirUrl), createIconsSource),
+    writeIfChanged(new URL('./create-icons.d.ts', config.coreEsmDirUrl), buildCreateIconsTypesSource()),
+    syncDirectoryFiles(config.coreEsmIconsDirUrl, iconEntries, { concurrency: config.concurrency.write }),
+  ])
+
+  await Promise.all([
+    writeIfChanged(new URL('./icons.js', config.coreEsmDirUrl), buildIconsMapModuleSource(iconNames)),
+    writeIfChanged(new URL('./icons.d.ts', config.coreEsmDirUrl), buildIconsMapTypesSource(iconNames)),
+    writeIfChanged(new URL('./index.js', config.coreEsmDirUrl), buildEsmIndexSource(iconNames)),
+    writeIfChanged(new URL('./index.d.ts', config.coreEsmDirUrl), buildEsmIndexTypesSource(iconNames)),
   ])
 
   const browserBundle = await buildBrowserBundleSource()
-  await fs.writeFile(new URL(`./${config.jsFilename}`, config.coreExportsDirUrl), browserBundle, 'utf8')
+  await writeIfChanged(new URL(`./${config.jsFilename}`, config.coreExportsDirUrl), browserBundle)
 
   logInfo(`Vanilla core package generated (${iconNames.length} icons)`)
 }

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { build as esbuild } from 'esbuild'
 import rootPkg from '../../package.json' with { type: 'json' }
 import config, { getPackageDirUrl, getPackageSrcDirUrl } from '../config/icons.config.js'
-import { compareAscii, logInfo, mapConcurrent } from '../pipeline/fs-utils.js'
+import { compareAscii, logInfo, mapConcurrent, writeIfChanged } from '../pipeline/fs-utils.js'
 import { resolveIconIr } from '../pipeline/icons-ir.js'
 
 async function readMetadataMap(iconsDir, iconNames) {
@@ -193,10 +193,9 @@ export async function generateFigmaPlugin(iconIr, { iconsDir = config.iconsDir }
   await fs.mkdir(generatedDirPath, { recursive: true })
   await fs.mkdir(distDirPath, { recursive: true })
 
-  await fs.writeFile(
+  await writeIfChanged(
     path.join(generatedDirPath, 'icons-catalog.js'),
     buildCatalogSource(resolvedIr.processed, metadataByIcon),
-    'utf8',
   )
 
   await esbuild({
@@ -223,10 +222,9 @@ export async function generateFigmaPlugin(iconIr, { iconsDir = config.iconsDir }
 
   const uiCss = await fs.readFile(path.join(srcDirPath, 'ui.css'), 'utf8')
   const uiJs = uiResult.outputFiles[0].text
-  await fs.writeFile(
+  await writeIfChanged(
     path.join(distDirPath, 'ui.html'),
     buildUiHtml({ js: uiJs, css: uiCss }),
-    'utf8',
   )
 
   logInfo(`Figma plugin built (${resolvedIr.iconNames.length} icons): ${path.relative(config.rootDir, distDirPath)}`)
