@@ -14,6 +14,63 @@ export interface DropdownOptions {
   onOpen?: (closeSelf: () => void) => void
 }
 
+export interface DropdownPlacementInput {
+  viewportWidth: number
+  viewportHeight: number
+  triggerRect: { left: number, right: number, top: number, bottom: number }
+  wrapperRect: { left: number }
+  panelWidth: number
+  panelHeight: number
+  preferRight: boolean
+  margin?: number
+}
+
+export interface DropdownPlacementResult {
+  left: number
+  flipUp: boolean
+  maxHeight: number
+}
+
+/** Calcula la posición del panel dentro del viewport evitando desbordamientos. */
+export function computeDropdownPlacement(input: DropdownPlacementInput): DropdownPlacementResult {
+  const {
+    viewportWidth,
+    viewportHeight,
+    triggerRect,
+    wrapperRect,
+    panelWidth,
+    panelHeight,
+    preferRight,
+    margin = 12,
+  } = input
+
+  const clampedWidth = Math.min(panelWidth, Math.max(0, viewportWidth - margin * 2))
+  let targetLeft = preferRight
+    ? triggerRect.right - clampedWidth
+    : triggerRect.left
+
+  if (!preferRight && targetLeft + clampedWidth > viewportWidth - margin && triggerRect.right - clampedWidth >= margin)
+    targetLeft = triggerRect.right - clampedWidth
+  else if (preferRight && targetLeft < margin && triggerRect.left + clampedWidth <= viewportWidth - margin)
+    targetLeft = triggerRect.left
+
+  const maxLeft = Math.max(margin, viewportWidth - margin - clampedWidth)
+  const clampedLeft = Math.min(Math.max(targetLeft, margin), maxLeft)
+
+  const spaceBelow = viewportHeight - triggerRect.bottom - margin
+  const spaceAbove = triggerRect.top - margin
+  const flipUp = panelHeight > spaceBelow && spaceAbove > spaceBelow
+  const availableHeight = flipUp
+    ? spaceAbove
+    : spaceBelow
+
+  return {
+    left: clampedLeft - wrapperRect.left,
+    flipUp,
+    maxHeight: Math.max(120, Math.floor(availableHeight)),
+  }
+}
+
 function getMenuItems(target: HTMLElement): HTMLElement[] {
   return Array.from(target.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]'))
     .filter(item => !item.hidden && item.getAttribute('aria-disabled') !== 'true')
@@ -52,8 +109,57 @@ export function initDropdown(
   const buttonEl = button
   const targetEl = target
   const isNavigableMenu = NAVIGABLE_ROLES.has(targetEl.getAttribute('role') ?? '')
+  const preferRight = targetEl.classList.contains('right-0')
 
   let isOpen = false
+
+  function resetPosition(): void {
+    targetEl.style.left = ''
+    targetEl.style.right = ''
+    targetEl.style.top = ''
+    targetEl.style.bottom = ''
+    targetEl.style.marginTop = ''
+    targetEl.style.marginBottom = ''
+    targetEl.style.maxHeight = ''
+  }
+
+  function positionPanel(): void {
+    resetPosition()
+
+    const viewportWidth = document.documentElement.clientWidth
+    const viewportHeight = document.documentElement.clientHeight
+    const wrapper = targetEl.offsetParent instanceof HTMLElement
+      ? targetEl.offsetParent
+      : buttonEl.parentElement
+    if (!wrapper || viewportWidth <= 0 || viewportHeight <= 0)
+      return
+
+    const panelWidth = targetEl.offsetWidth
+    const panelHeight = targetEl.offsetHeight
+    if (panelWidth === 0)
+      return
+
+    const { left, flipUp, maxHeight } = computeDropdownPlacement({
+      viewportWidth,
+      viewportHeight,
+      triggerRect: buttonEl.getBoundingClientRect(),
+      wrapperRect: wrapper.getBoundingClientRect(),
+      panelWidth,
+      panelHeight,
+      preferRight,
+    })
+
+    targetEl.style.left = `${left}px`
+    targetEl.style.right = 'auto'
+    targetEl.style.maxHeight = `${maxHeight}px`
+
+    if (flipUp) {
+      targetEl.style.top = 'auto'
+      targetEl.style.bottom = '100%'
+      targetEl.style.marginTop = '0px'
+      targetEl.style.marginBottom = '0.5rem'
+    }
+  }
 
   function focusItem(index: number): void {
     const items = getMenuItems(targetEl)
@@ -80,6 +186,7 @@ export function initDropdown(
     document.removeEventListener('click', handleClickOutside)
     document.removeEventListener('focusin', handleFocusOutside)
     document.removeEventListener('keydown', handleEscape)
+    window.removeEventListener('resize', positionPanel)
     targetEl.removeEventListener('click', handleDropdownAction)
     targetEl.removeEventListener('keydown', handleMenuKeydown)
 
@@ -192,10 +299,12 @@ export function initDropdown(
     buttonEl.classList.add(activeClass)
     targetEl.classList.add(activeClass)
     buttonEl.setAttribute('aria-expanded', 'true')
+    positionPanel()
 
     document.addEventListener('click', handleClickOutside)
     document.addEventListener('focusin', handleFocusOutside)
     document.addEventListener('keydown', handleEscape)
+    window.addEventListener('resize', positionPanel)
     targetEl.addEventListener('click', handleDropdownAction)
     targetEl.addEventListener('keydown', handleMenuKeydown)
   }
