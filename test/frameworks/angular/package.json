@@ -1,0 +1,19 @@
+{
+  "name": "meteor-icons-test-angular",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "ngc --noEmit && vitest run"
+  },
+  "dependencies": {
+    "@angular/compiler": "22.3.0",
+    "@angular/core": "22.3.0",
+    "@meteor-icons/angular": "link:../../../packages/angular",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@angular/compiler-cli": "22.3.0",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.12"
+  }
+}
