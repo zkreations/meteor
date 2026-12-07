@@ -9,45 +9,54 @@ interface Props {
   defaultFw?: FwKey
   iconName?: string
   frameworks?: string[]
-  moreFrameworks?: string[]
+  maxVisible?: number
   dropdownName?: string
 }
 
 const {
   defaultFw = 'react',
   iconName,
-  frameworks = ['React', 'Vue', 'Svelte', 'Angular'],
-  moreFrameworks = ['Astro', 'Preact', 'Solid', 'React Native'],
+  frameworks = ['React', 'Vue', 'Svelte', 'Angular', 'Astro', 'Preact', 'Solid', 'React Native'],
+  maxVisible = 4,
   dropdownName = iconName ? 'frameworks-detail' : 'frameworks-modal',
 } = Astro.props;
 
 const toFwKey = (label: string): FwKey => label.toLowerCase().replace(/\s+/g, '-') as FwKey;
-const allOptions = [...frameworks, ...moreFrameworks];
-const isPrimaryDefault = frameworks.some(fw => toFwKey(fw) === defaultFw);
-const defaultMoreLabel = moreFrameworks[0] ?? '';
-const activeSecondaryLabel = moreFrameworks.find(fw => toFwKey(fw) === defaultFw) ?? '';
-const isSecondaryDefault = !isPrimaryDefault && Boolean(activeSecondaryLabel);
-const triggerMoreLabel = isSecondaryDefault ? activeSecondaryLabel : defaultMoreLabel;
+const initialVisibleCount = Math.min(frameworks.length, Math.max(1, maxVisible));
+const initialOverflow = frameworks.slice(initialVisibleCount);
+const isSelectedVisible = frameworks.some((fw, index) => index < initialVisibleCount && toFwKey(fw) === defaultFw);
+const defaultMoreLabel = initialOverflow[0] ?? '';
+const activeOverflowLabel = initialOverflow.find(fw => toFwKey(fw) === defaultFw) ?? '';
+const triggerMoreLabel = isSelectedVisible ? defaultMoreLabel : (activeOverflowLabel || defaultMoreLabel);
 ---
 
-<div data-framework-tabs-container class="bg-surface-container rounded-lg sm:px-5 sm:pt-5 px-4 pt-4">
-  <div class="flex items-center gap-3 font-medium border-b border-outline mb-4">
+<div
+  data-framework-tabs-container
+  data-max-visible={String(initialVisibleCount)}
+  class="bg-surface-container rounded-lg sm:px-5 sm:pt-5 px-4 pt-4"
+>
+  <div data-impl-header class="flex items-center gap-3 font-medium border-b border-outline mb-4">
     <div
       role="tablist"
       aria-label="Frameworks"
-      class="flex items-center gap-3 scrollbar overflow-x-auto overflow-y-hidden whitespace-nowrap"
+      class="flex items-center gap-3 overflow-hidden whitespace-nowrap min-w-0"
     >
       {frameworks.map((framework, index) => {
         const fw = toFwKey(framework)
-        const selected = fw === defaultFw
+        const isHidden = index >= initialVisibleCount
+        const selected = fw === defaultFw && !isHidden
         return (
           <button
             type="button"
             role="tab"
             data-impl-toggle={fw}
+            hidden={isHidden}
             aria-selected={selected ? "true" : "false"}
-            tabindex={selected || (!isPrimaryDefault && index === 0) ? 0 : -1}
-            class="pb-3 cursor-pointer transition-colors aria-selected:text-on-surface border-b-2 border-transparent aria-selected:border-brand-active focus:outline-none focus-visible:outline-2 focus-visible:outline-brand-active rounded-t"
+            tabindex={selected || (!isSelectedVisible && index === 0) ? 0 : -1}
+            class:list={[
+              'pb-3 shrink-0 cursor-pointer transition-colors aria-selected:text-on-surface border-b-2 border-transparent aria-selected:border-brand-active focus:outline-none focus-visible:outline-2 focus-visible:outline-brand-active rounded-t',
+              isHidden && 'hidden',
+            ]}
           >
             {framework}
           </button>
@@ -55,46 +64,48 @@ const triggerMoreLabel = isSecondaryDefault ? activeSecondaryLabel : defaultMore
       })}
     </div>
 
-    {moreFrameworks.length > 0 && (
-      <Dropdown
-        name={dropdownName}
-        label="More frameworks"
-        role="menu"
-        dense
-        triggerVariant="bare"
-        triggerClass="pb-3 px-1 flex items-center gap-1 text-on-surface-variant cursor-pointer transition-colors border-b-2 border-transparent hover:text-on-surface data-[more-active=true]:text-on-surface data-[more-active=true]:border-brand-active focus:outline-none focus-visible:outline-2 focus-visible:outline-brand-active rounded-t"
-        panelClass="min-w-50 font-normal"
-      >
-        <Fragment slot="trigger">
-          <span data-impl-more-label data-default-label={defaultMoreLabel}>
-            {triggerMoreLabel}
-          </span>
-          <ChevronDown data-impl-more-chevron class="w-4 h-4 shrink-0" aria-hidden="true" />
-        </Fragment>
+    <Dropdown
+      name={dropdownName}
+      label="More frameworks"
+      role="menu"
+      dense
+      align="right"
+      triggerVariant="bare"
+      class:list={['shrink-0', initialOverflow.length === 0 && 'hidden']}
+      triggerClass="pb-3 px-1 flex items-center gap-1 whitespace-nowrap text-on-surface-variant cursor-pointer transition-colors border-b-2 border-transparent hover:text-on-surface data-[more-active=true]:text-on-surface data-[more-active=true]:border-brand-active focus:outline-none focus-visible:outline-2 focus-visible:outline-brand-active rounded-t"
+      panelClass="min-w-50 font-normal"
+    >
+      <Fragment slot="trigger">
+        <span data-impl-more-label data-default-label={defaultMoreLabel}>
+          {triggerMoreLabel}
+        </span>
+        <ChevronDown data-impl-more-chevron class="w-4 h-4 shrink-0" aria-hidden="true" />
+      </Fragment>
 
-        <div role="group" aria-label="More frameworks">
-          {moreFrameworks.map((framework) => {
-            const fw = toFwKey(framework)
-            const selected = fw === defaultFw
-            return (
-              <button
-                type="button"
-                role="menuitemradio"
-                data-impl-toggle={fw}
-                data-impl-secondary="true"
-                data-impl-label={framework}
-                data-dropdown-close
-                aria-checked={selected ? "true" : "false"}
-                class:list={['dropdown-item', selected && 'dropdown-item-active']}
-              >
-                <span class="truncate">{framework}</span>
-                <Check data-impl-check class:list={['w-4 h-4 ml-auto shrink-0', !selected && 'invisible']} aria-hidden="true" />
-              </button>
-            )
-          })}
-        </div>
-      </Dropdown>
-    )}
+      <div role="group" aria-label="More frameworks">
+        {frameworks.map((framework, index) => {
+          const fw = toFwKey(framework)
+          const isHidden = index < initialVisibleCount
+          const selected = fw === defaultFw && !isHidden
+          return (
+            <button
+              type="button"
+              role="menuitemradio"
+              data-impl-toggle={fw}
+              data-impl-overflow="true"
+              data-impl-label={framework}
+              data-dropdown-close
+              hidden={isHidden}
+              aria-checked={selected ? "true" : "false"}
+              class:list={['dropdown-item', selected && 'dropdown-item-active', isHidden && 'hidden']}
+            >
+              <span class="truncate">{framework}</span>
+              <Check data-impl-check class:list={['w-4 h-4 ml-auto shrink-0', !selected && 'invisible']} aria-hidden="true" />
+            </button>
+          )
+        })}
+      </div>
+    </Dropdown>
 
     <button
       type="button"
@@ -108,7 +119,7 @@ const triggerMoreLabel = isSecondaryDefault ? activeSecondaryLabel : defaultMore
 
   <div class="flex items-center scrollbar overflow-x-auto overflow-y-hidden sm:pb-5 pb-4">
     {iconName ? (
-      allOptions.map((framework) => {
+      frameworks.map((framework) => {
         const fw = toFwKey(framework)
         return (
           <pre
