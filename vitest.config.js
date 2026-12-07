@@ -69,6 +69,13 @@ export default defineConfig({
           environment: 'happy-dom',
         },
       },
+      {
+        test: {
+          name: 'mcp',
+          include: ['test/mcp/**/*.test.js'],
+          environment: 'node',
+        },
+      },
     ],
   },
 })
