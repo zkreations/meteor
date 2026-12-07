@@ -57,7 +57,7 @@ function insertEditableIcon(msg: InsertMessage): void {
   figma.notify(`Inserted ${entry.name}`)
 }
 
-function buildCommunityLibrary(): void {
+async function buildCommunityLibrary(): Promise<void> {
   const PAGE_NAME = 'Meteor Icons'
   let libraryPage = figma.root.children.find(
     page => page.type === 'PAGE' && page.name === PAGE_NAME,
@@ -68,11 +68,11 @@ function buildCommunityLibrary(): void {
     libraryPage.name = PAGE_NAME
   }
 
+  await figma.setCurrentPageAsync(libraryPage)
+
   for (const child of [...libraryPage.children]) {
     child.remove()
   }
-
-  figma.currentPage = libraryPage
 
   const COLUMNS = 12
   const CELL = 24
@@ -157,7 +157,7 @@ function buildCommunityLibrary(): void {
 }
 
 if (figma.command === 'build-library') {
-  buildCommunityLibrary()
+  void buildCommunityLibrary()
 }
 else {
   figma.showUI(__html__, {

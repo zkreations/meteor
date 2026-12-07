@@ -1,6 +1,6 @@
 {
   "name": "Meteor Icons",
-  "id": "meteor-icons-plugin",
+  "id": "1711755320552716375",
   "api": "1.0.0",
   "editorType": [
     "figma",
@@ -8,6 +8,7 @@
   ],
   "main": "dist/code.js",
   "ui": "dist/ui.html",
+  "documentAccess": "dynamic-page",
   "networkAccess": {
     "allowedDomains": [
       "none"
