@@ -22,6 +22,8 @@ const frameworks = [
   ['Vue.js', 'vue', Vuejs],
   ['Figma', 'figma', Figma],
 ];
+
+const figmaUrl = '#comming-soon';
 ---
 
 <section class="pt-10 md:pt-18 wrapper">
@@ -33,8 +35,9 @@ const frameworks = [
       </p>
       <div class="mt-6 flex gap-4 flex-wrap justify-center lg:justify-start *:hover:text-brand-active *:transition-colors">
         {frameworks.map(([name, pkg, Icon]) => (
+
           <a
-            href={`https://www.npmjs.com/package/@meteor-icons/${pkg}`}
+            href={name === 'Figma' ? figmaUrl : `https://www.npmjs.com/package/@meteor-icons/${pkg}`}
             title={`${name} Package`}
             aria-label={`${name} Package`}
             target="_blank"
