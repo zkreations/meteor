@@ -59,8 +59,9 @@ For more information, see [CONTRIBUTING.md](https://github.com/zkreations/meteor
 Meteor Icons is licensed under the MIT License.`
 }
 
-function buildHeader(installPkg, dirKey) {
-  return `![cover](https://raw.githubusercontent.com/zkreations/meteor/main/packages/${dirKey}/assets/cover.png)
+function buildHeader(installPkg, dirKey, coverUrl) {
+  const resolvedCoverUrl = coverUrl || `https://raw.githubusercontent.com/zkreations/meteor/main/packages/${dirKey}/assets/cover.png`
+  return `![cover](${resolvedCoverUrl})
 
 ${buildBadges(installPkg)}
 
@@ -78,8 +79,8 @@ function buildSection({ title, description, snippet, table }) {
   return parts.join('\n')
 }
 
-function buildCoreReadme({ installPkg, about, features, contents, usageSections, bestPractices, dirKey }) {
-  return `${buildHeader(installPkg, dirKey)}
+function buildCoreReadme({ installPkg, about, features, contents, usageSections, bestPractices, dirKey, coverUrl }) {
+  return `${buildHeader(installPkg, dirKey, coverUrl)}
 
 ## About
 
@@ -111,7 +112,18 @@ ${buildSharedFooter()}
 `
 }
 
-function buildFrameworkReadme({ peerLabel, installPkg, installNote, usageSnippet, subpathSnippet, props, exampleSnippet, dirKey }) {
+function buildFrameworkReadme({
+  peerLabel,
+  installPkg,
+  installNote,
+  usageSnippet,
+  subpathSnippet,
+  props,
+  exampleSnippet,
+  dirKey,
+  coverUrl,
+  stylingSection,
+}) {
   const installationBlock = installNote
     ? `\`\`\`sh
 npm install ${installPkg}
@@ -122,7 +134,22 @@ ${installNote}`
 npm install ${installPkg}
 \`\`\``
 
-  return `${buildHeader(installPkg, dirKey)}
+  const resolvedStylingSection = stylingSection !== undefined
+    ? stylingSection
+    : `### Styling with CSS
+
+Every icon includes self-contained SVG presentation attributes (\`width\`, \`height\`, \`stroke\`, \`stroke-width\`, \`fill="none"\`). Because presentation attributes have zero CSS specificity, global rules targeting \`.i\` or utility classes (such as Tailwind) override them automatically without extra configuration:
+
+\`\`\`css
+.i {
+  stroke-width: var(--i-stroke, 2);
+  width: var(--i-size, 24px);
+  height: var(--i-size, 24px);
+  stroke: var(--i-color, currentColor);
+}
+\`\`\``
+
+  return `${buildHeader(installPkg, dirKey, coverUrl)}
 
 ## About
 
@@ -158,20 +185,9 @@ All icons share the same props:
 
 ${buildPropsTable(props)}
 
-### Styling with CSS
-
-Every icon includes self-contained SVG presentation attributes (\`width\`, \`height\`, \`stroke\`, \`stroke-width\`, \`fill="none"\`). Because presentation attributes have zero CSS specificity, global rules targeting \`.i\` or utility classes (such as Tailwind) override them automatically without extra configuration:
-
-\`\`\`css
-.i {
-  stroke-width: var(--i-stroke, 2);
-  width: var(--i-size, 24px);
-  height: var(--i-size, 24px);
-  stroke: var(--i-color, currentColor);
-}
-\`\`\`
-
-### Example
+${resolvedStylingSection
+  ? `${resolvedStylingSection}\n\n`
+  : ''}### Example
 
 ${exampleSnippet}
 

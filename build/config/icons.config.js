@@ -93,7 +93,7 @@ export default {
     },
 
     entries: {
-      core: {
+      'core': {
         name: 'meteor-icons',
         exports: {
           '.': {
@@ -124,7 +124,7 @@ export default {
         ],
       },
 
-      astro: makeFrameworkEntry({
+      'astro': makeFrameworkEntry({
         name: '@meteor-icons/astro',
         ext: 'astro',
         indexExt: 'js',
@@ -133,28 +133,58 @@ export default {
         mainCondition: 'default',
       }),
 
-      preact: makeFrameworkEntry({
+      'angular': {
+        name: '@meteor-icons/angular',
+        exports: {
+          '.': {
+            types: './dist/types/meteor-icons-angular.d.ts',
+            default: './dist/fesm2022/meteor-icons-angular.mjs',
+          },
+          './icons/*': {
+            types: './dist/icons/*.d.ts',
+            default: './dist/icons/*.mjs',
+          },
+        },
+        main: 'dist/fesm2022/meteor-icons-angular.mjs',
+        module: 'dist/fesm2022/meteor-icons-angular.mjs',
+        types: 'dist/types/meteor-icons-angular.d.ts',
+        files: ['dist'],
+        peerDependencies: {
+          '@angular/core': '>=19.0.0',
+        },
+      },
+
+      'preact': makeFrameworkEntry({
         name: '@meteor-icons/preact',
         ext: 'js',
         peer: 'preact',
         peerVersion: '>=10',
       }),
 
-      react: makeFrameworkEntry({
+      'react': makeFrameworkEntry({
         name: '@meteor-icons/react',
         ext: 'js',
         peer: 'react',
         peerVersion: '>=17',
       }),
 
-      vue: makeFrameworkEntry({
+      'react-native': makeFrameworkEntry({
+        name: '@meteor-icons/react-native',
+        ext: 'js',
+        peerDependencies: {
+          'react': '>=18',
+          'react-native-svg': '>=13',
+        },
+      }),
+
+      'vue': makeFrameworkEntry({
         name: '@meteor-icons/vue',
         ext: 'js',
         peer: 'vue',
         peerVersion: '>=3',
       }),
 
-      solid: makeFrameworkEntry({
+      'solid': makeFrameworkEntry({
         name: '@meteor-icons/solid',
         ext: 'jsx',
         peerDependencies: {
@@ -163,7 +193,7 @@ export default {
         },
       }),
 
-      svelte: makeFrameworkEntry({
+      'svelte': makeFrameworkEntry({
         name: '@meteor-icons/svelte',
         ext: 'svelte',
         indexExt: 'js',

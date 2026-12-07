@@ -87,7 +87,7 @@ function frameworkProps(classKey, restKey) {
 }
 
 export const PACKAGE_README_CONFIGS = {
-  core: {
+  'core': {
     type: 'core',
     about: 'A lightweight, source-first icon package that contains the base Meteor Icons assets and generated exports. Unlike the framework wrappers, this package gives you direct access to the raw SVGs, the canonical icon map, and an ESM tree-shakeable vanilla JS runtime — making it suitable for custom build pipelines, CDN usage, and non-framework environments.',
     features: [
@@ -210,7 +210,7 @@ createIcons({ icons })
     ],
   },
 
-  react: {
+  'react': {
     peerLabel: 'React',
     usageSnippet: `\`\`\`jsx
 import { Code, Star } from '@meteor-icons/react'
@@ -239,7 +239,51 @@ export default function App() {
 \`\`\``,
   },
 
-  preact: {
+  'react-native': {
+    peerLabel: 'React Native',
+    coverUrl: 'https://raw.githubusercontent.com/zkreations/meteor/main/assets/cover.png',
+    installNote: 'Requires `react >= 18` and `react-native-svg >= 13`:\n\n```sh\nnpm install react-native-svg\n```',
+    usageSnippet: `\`\`\`tsx
+import { Code, Star } from '@meteor-icons/react-native'
+
+export default function App() {
+  return <Code color="#000" />
+}
+\`\`\``,
+    subpathSnippet: `\`\`\`tsx
+import Code from '@meteor-icons/react-native/icons/code'
+\`\`\``,
+    props: [
+      PROP.size,
+      PROP.color,
+      PROP.strokeWidth,
+      {
+        name: '`...rest`',
+        type: '*SvgProps*',
+        default: '-',
+        description: 'Any valid react-native-svg SvgProps',
+      },
+    ],
+    stylingSection: `### Styling in React Native
+
+Pass \`color\`, \`size\`, \`strokeWidth\`, \`style\`, or NativeWind \`className\` directly to any icon component. Unlike the web packages, no default \`className\` is injected.`,
+    exampleSnippet: `\`\`\`tsx
+import { Code } from '@meteor-icons/react-native'
+
+export default function App() {
+  return (
+    <Code
+      size={48}
+      color="red"
+      strokeWidth={1}
+      accessibilityLabel="code icon"
+    />
+  )
+}
+\`\`\``,
+  },
+
+  'preact': {
     peerLabel: 'Preact',
     usageSnippet: `\`\`\`jsx
 import { Code, Star } from '@meteor-icons/preact'
@@ -268,7 +312,7 @@ export default function App() {
 \`\`\``,
   },
 
-  vue: {
+  'vue': {
     peerLabel: 'Vue',
     usageSnippet: `\`\`\`vue
 <script setup>
@@ -294,7 +338,7 @@ import { Code } from '@meteor-icons/vue'
 \`\`\``,
   },
 
-  solid: {
+  'solid': {
     peerLabel: 'SolidJS',
     installNote: 'Requires `solid-js >= 2` and `@solidjs/web >= 2`.',
     usageSnippet: `\`\`\`jsx
@@ -317,7 +361,7 @@ export default function App() {
 \`\`\``,
   },
 
-  svelte: {
+  'svelte': {
     peerLabel: 'Svelte',
     installNote: 'Requires `svelte >= 5` (uses Svelte 5 `$props()` runes and `...rest` attribute forwarding).',
     usageSnippet: `\`\`\`svelte
@@ -342,7 +386,7 @@ export default function App() {
 \`\`\``,
   },
 
-  astro: {
+  'astro': {
     peerLabel: 'Astro',
     usageSnippet: `\`\`\`astro
 ---
@@ -363,6 +407,67 @@ import { Code } from '@meteor-icons/astro'
 ---
 
 <Code size={48} color='red' strokeWidth={1} class='icon-large' aria-label='code icon' />
+\`\`\``,
+  },
+
+  'angular': {
+    peerLabel: 'Angular',
+    coverUrl: 'https://raw.githubusercontent.com/zkreations/meteor/main/assets/cover.png',
+    installNote: 'Requires `@angular/core >= 19.0.0` (standalone signal-based `<meteor-icon>` component, zoneless-ready).',
+    usageSnippet: `\`\`\`ts
+import { Component } from '@angular/core'
+import { Code, MeteorIcon, Star } from '@meteor-icons/angular'
+
+@Component({
+  selector: 'app-example',
+  imports: [MeteorIcon],
+  template: '<meteor-icon [icon]="Code" />',
+})
+export class ExampleComponent {
+  protected readonly Code = Code
+  protected readonly Star = Star
+}
+\`\`\``,
+    subpathSnippet: `\`\`\`ts
+import Code from '@meteor-icons/angular/icons/code'
+\`\`\``,
+    props: [
+      {
+        name: '`icon`',
+        type: '*MeteorIconData*',
+        default: 'required',
+        description: 'Icon data imported from `@meteor-icons/angular` or subpath',
+      },
+      PROP.size,
+      PROP.color,
+      PROP.strokeWidth,
+      {
+        name: '`svgClass`',
+        type: '*string*',
+        default: '\'\'',
+        description: 'Additional CSS classes applied to the inner SVG',
+      },
+    ],
+    exampleSnippet: `\`\`\`ts
+import { Component } from '@angular/core'
+import { Code, MeteorIcon } from '@meteor-icons/angular'
+
+@Component({
+  selector: 'app-example',
+  imports: [MeteorIcon],
+  template: \`
+    <meteor-icon
+      [icon]="Code"
+      [size]="48"
+      color="red"
+      [strokeWidth]="1"
+      svgClass="icon-large"
+    />
+  \`,
+})
+export class ExampleComponent {
+  protected readonly Code = Code
+}
 \`\`\``,
   },
 }
