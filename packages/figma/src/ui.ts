@@ -2,28 +2,122 @@ import { CATALOG, CATEGORIES } from './generated/icons-catalog.js'
 import { buildIconSvg, filterIcons, sanitizeHexColor } from './svg-builder.js'
 
 const searchInput = document.getElementById('search') as HTMLInputElement
-const categorySelect = document.getElementById('category') as HTMLSelectElement
+const categoryTrigger = document.getElementById('category-trigger') as HTMLButtonElement
+const categoryLabel = document.getElementById('category-label') as HTMLElement
+const categoryDropdown = document.getElementById('category-dropdown') as HTMLElement
+const categoryList = document.getElementById('category-list') as HTMLElement
+
+const settingsTrigger = document.getElementById('settings-trigger') as HTMLButtonElement
+const settingsDropdown = document.getElementById('settings-dropdown') as HTMLElement
+const resetBtn = document.getElementById('reset-settings') as HTMLButtonElement
+
 const sizeInput = document.getElementById('size') as HTMLInputElement
 const strokeInput = document.getElementById('stroke-width') as HTMLInputElement
 const colorInput = document.getElementById('color') as HTMLInputElement
+const colorValue = document.getElementById('color-value') as HTMLElement
 const sizeValue = document.getElementById('size-value') as HTMLElement
 const strokeValue = document.getElementById('stroke-value') as HTMLElement
-const countLabel = document.getElementById('result-count') as HTMLElement
+const specPill = document.getElementById('spec-pill') as HTMLElement
 const grid = document.getElementById('icon-grid') as HTMLElement
 
 const svgParser = new DOMParser()
+let activeCategory = 'all'
 
-for (const category of CATEGORIES) {
-  const option = document.createElement('option')
-  option.value = category
-  option.textContent = category
-  categorySelect.appendChild(option)
+function capitalize(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1)
 }
+
+function buildCategoryCounts(): Map<string, number> {
+  const counts = new Map<string, number>()
+  for (const entry of CATALOG) {
+    for (const category of entry.categories) {
+      counts.set(category, (counts.get(category) ?? 0) + 1)
+    }
+  }
+  return counts
+}
+
+function renderCategories(): void {
+  const counts = buildCategoryCounts()
+  categoryList.replaceChildren()
+
+  const addOption = (value: string, label: string, count: number) => {
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.className = value === activeCategory
+      ? 'dropdown-item dropdown-item-active'
+      : 'dropdown-item'
+    btn.setAttribute('aria-current', String(value === activeCategory))
+
+    const nameSpan = document.createElement('span')
+    nameSpan.textContent = label
+    const countSpan = document.createElement('span')
+    countSpan.className = 'dropdown-count'
+    countSpan.textContent = String(count)
+
+    btn.appendChild(nameSpan)
+    btn.appendChild(countSpan)
+    btn.addEventListener('click', () => {
+      activeCategory = value
+      categoryLabel.textContent = label
+      closeDropdowns()
+      renderCategories()
+      render()
+    })
+    categoryList.appendChild(btn)
+  }
+
+  addOption('all', 'All', CATALOG.length)
+  for (const category of CATEGORIES) {
+    addOption(category, capitalize(category), counts.get(category) ?? 0)
+  }
+}
+
+function closeDropdowns(): void {
+  categoryDropdown.hidden = true
+  settingsDropdown.hidden = true
+  categoryTrigger.setAttribute('aria-expanded', 'false')
+  settingsTrigger.setAttribute('aria-expanded', 'false')
+}
+
+categoryTrigger.addEventListener('click', (event) => {
+  event.stopPropagation()
+  const willOpen = categoryDropdown.hidden
+  closeDropdowns()
+  categoryDropdown.hidden = !willOpen
+  categoryTrigger.setAttribute('aria-expanded', String(willOpen))
+})
+
+settingsTrigger.addEventListener('click', (event) => {
+  event.stopPropagation()
+  const willOpen = settingsDropdown.hidden
+  closeDropdowns()
+  settingsDropdown.hidden = !willOpen
+  settingsTrigger.setAttribute('aria-expanded', String(willOpen))
+})
+
+settingsDropdown.addEventListener('click', (event) => {
+  event.stopPropagation()
+})
+
+document.addEventListener('click', closeDropdowns)
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    closeDropdowns()
+  }
+})
+
+resetBtn.addEventListener('click', () => {
+  sizeInput.value = '24'
+  strokeInput.value = '2'
+  colorInput.value = '#000000'
+  render()
+})
 
 function getState() {
   return {
     query: searchInput.value,
-    category: categorySelect.value,
+    category: activeCategory,
     size: Number(sizeInput.value) || 24,
     strokeWidth: Number(strokeInput.value) || 2,
     color: sanitizeHexColor(colorInput.value),
@@ -44,14 +138,15 @@ function createPreviewSvg(nodes: typeof CATALOG[number]['nodes'], strokeWidth: n
 function render(): void {
   const state = getState()
   sizeValue.textContent = `${state.size}px`
-  strokeValue.textContent = String(state.strokeWidth)
+  strokeValue.textContent = `${state.strokeWidth}px`
+  colorValue.textContent = state.color
 
   const matches = filterIcons(CATALOG, {
     query: state.query,
     category: state.category,
   })
 
-  countLabel.textContent = `${matches.length} / ${CATALOG.length} icons`
+  specPill.textContent = `${matches.length} · ${state.size}px`
   grid.replaceChildren()
 
   if (matches.length === 0) {
@@ -132,9 +227,9 @@ function render(): void {
 }
 
 searchInput.addEventListener('input', render)
-categorySelect.addEventListener('change', render)
 sizeInput.addEventListener('input', render)
 strokeInput.addEventListener('input', render)
 colorInput.addEventListener('input', render)
 
+renderCategories()
 render()

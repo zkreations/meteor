@@ -54,32 +54,87 @@ function buildUiHtml({ js, css }) {
   </head>
   <body>
     <div class="app">
+      <header class="header">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13 3L4 14h7l-1 7 9-11h-7l1-7z"/>
+          </svg>
+          <span>Meteor Icons</span>
+        </div>
+        <span id="spec-pill" class="meta-pill"></span>
+      </header>
+
       <div class="toolbar">
-        <div class="search-row">
-          <input id="search" class="input" type="search" placeholder="Search 500 icons..." aria-label="Search icons" autofocus />
-          <select id="category" class="select" aria-label="Filter by category">
-            <option value="all">All categories</option>
-          </select>
+        <div class="icon-filters">
+          <button id="category-trigger" class="filter-btn" type="button" aria-expanded="false" aria-controls="category-dropdown" aria-label="Filter by category">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/>
+              <rect x="14" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            <span id="category-label" class="category-label">All</span>
+          </button>
+
+          <input id="search" class="search-input" type="search" placeholder="Search 500 icons" aria-label="Search icons" autocomplete="off" spellcheck="false" autofocus />
+
+          <span class="search-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.3-4.3"/>
+            </svg>
+          </span>
+
+          <button id="settings-trigger" class="filter-btn" type="button" aria-expanded="false" aria-controls="settings-dropdown" aria-label="Icon settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7"/>
+              <line x1="4" y1="17" x2="20" y2="17"/>
+              <circle cx="9" cy="7" r="2"/>
+              <circle cx="15" cy="17" r="2"/>
+            </svg>
+          </button>
         </div>
-        <div class="controls-row">
-          <label class="control">
-            <span class="control-label"><span>Size</span><span id="size-value">24px</span></span>
-            <input id="size" type="range" min="16" max="64" step="4" value="24" />
-          </label>
-          <label class="control">
-            <span class="control-label"><span>Stroke</span><span id="stroke-value">2</span></span>
-            <input id="stroke-width" type="range" min="1" max="3" step="0.25" value="2" />
-          </label>
-          <label class="control">
-            <span class="control-label"><span>Color</span></span>
-            <input id="color" class="color-input" type="color" value="#000000" aria-label="Stroke color" />
-          </label>
+
+        <div id="category-dropdown" class="dropdown" role="menu" hidden>
+          <div id="category-list" class="dropdown-body"></div>
+        </div>
+
+        <div id="settings-dropdown" class="dropdown" role="dialog" aria-label="Icon settings" hidden>
+          <div class="dropdown-header">
+            <span class="dropdown-title">Settings</span>
+            <button id="reset-settings" class="filter-btn" type="button" aria-label="Reset settings" title="Reset settings">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </button>
+          </div>
+          <div class="settings-body">
+            <div class="setting-row">
+              <label class="setting-label" for="color">Color</label>
+              <label class="color-chip">
+                <input id="color" class="color-input" type="color" value="#000000" aria-label="Stroke color" />
+                <span id="color-value" class="setting-value">#000000</span>
+              </label>
+            </div>
+            <div>
+              <div class="setting-row">
+                <label class="setting-label" for="stroke-width">Stroke width</label>
+                <span id="stroke-value" class="setting-value">2px</span>
+              </div>
+              <input id="stroke-width" class="range-input" type="range" min="1" max="3" step="0.25" value="2" />
+            </div>
+            <div>
+              <div class="setting-row">
+                <label class="setting-label" for="size">Size</label>
+                <span id="size-value" class="setting-value">24px</span>
+              </div>
+              <input id="size" class="range-input" type="range" min="16" max="64" step="4" value="24" />
+            </div>
+          </div>
         </div>
       </div>
-      <div class="status-bar">
-        <span id="result-count"></span>
-        <span>Editable strokes</span>
-      </div>
+
       <div id="icon-grid" class="grid" role="list"></div>
     </div>
     <script>${js}</script>

@@ -83,9 +83,11 @@ describe('figma plugin', () => {
 
   it('ships an offline manifest.json and builds dist/code.js + dist/ui.html', () => {
     const manifest = JSON.parse(readFileSync(resolve(FIGMA_DIR, 'manifest.json'), 'utf8'))
+    expect(manifest.id).toBe('1711755320552716375')
     expect(manifest.api).toBe('1.0.0')
     expect(manifest.main).toBe('dist/code.js')
     expect(manifest.ui).toBe('dist/ui.html')
+    expect(manifest.documentAccess).toBe('dynamic-page')
     expect(manifest.networkAccess).toEqual({
       allowedDomains: ['none'],
     })
@@ -101,6 +103,6 @@ describe('figma plugin', () => {
     expect(codeJs.length).toBeGreaterThan(1000)
     expect(uiHtml).toContain('<!doctype html>')
     expect(uiHtml).toContain('alarm-clock')
-    expect(uiHtml).toContain('--figma-color-bg')
+    expect(uiHtml).toContain('--meteor-brand')
   })
 })
