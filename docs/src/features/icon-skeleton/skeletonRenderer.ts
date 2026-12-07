@@ -14,6 +14,7 @@ export const SKELETON_CONFIG = {
     sourceSlotSvg: '.source-slot',
     strokeLayer: '[data-skeleton-stroke-layer]',
     highlightLayer: '[data-skeleton-highlight-layer]',
+    traceLayer: '[data-skeleton-trace-layer]',
   },
   random: {
     useCandidates: false as boolean,
@@ -66,6 +67,7 @@ export const SKELETON_CONFIG = {
     node: 'fill-on-surface',
     control: 'fill-surface-container stroke-on-surface/60',
     dimmed: 'opacity-35',
+    highlightGroup: 'opacity-0 transition-opacity duration-150 ease-out',
     highlightStroke: 'stroke-brand-active',
     highlightNode: 'fill-brand-active',
     highlightControl: 'fill-surface stroke-brand-active',
@@ -101,6 +103,12 @@ export interface RenderSkeletonOptions {
   interactive?: boolean
   hasHighlightLayer?: boolean
   segments?: readonly SegmentGeometry[]
+}
+
+export interface TraceStrokeItem {
+  segmentId: string
+  element: SVGElement
+  length: number
 }
 
 export function getScaleMetrics(scale: number): ScaleMetrics {
@@ -164,7 +172,7 @@ function copyShape(
 function copySourceShapes(
   sourceSvg: SVGElement,
   layer: SVGGElement,
-  interactive: boolean,
+  markPrimitives: boolean,
 ): void {
   const elements = Array.from(sourceSvg.querySelectorAll(SKELETON_SHAPE_TAGS.join(',')))
   elements.forEach((el, elementIndex) => {
@@ -172,12 +180,119 @@ function copySourceShapes(
     const className = tag === 'path'
       ? undefined
       : SKELETON_CONFIG.classes.nonPath
-    const segmentId = interactive && tag !== 'path'
+    const segmentId = markPrimitives && tag !== 'path'
       ? `el-${elementIndex}`
       : undefined
 
     copyShape(el, tag, layer, className, segmentId)
   })
+}
+
+function createHighlightedShape(
+  segment: SegmentGeometry,
+  strokeLayer: SVGGElement,
+  strokeWidth: number,
+): SVGElement | null {
+  if (segment.dSegment) {
+    return createSvgEl('path', {
+      'd': segment.dSegment,
+      'fill': 'none',
+      'class': SKELETON_CONFIG.classes.highlightStroke,
+      'stroke-width': strokeWidth,
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
+    })
+  }
+
+  if (segment.tag !== 'path') {
+    const sourceShape = strokeLayer.querySelector(`[data-segment-id="${segment.id}"]`)
+    if (!sourceShape)
+      return null
+
+    const clone = sourceShape.cloneNode(false) as SVGElement
+    clone.removeAttribute('data-segment-id')
+    clone.setAttribute('fill', 'none')
+    clone.setAttribute('class', SKELETON_CONFIG.classes.highlightStroke)
+    clone.setAttribute('stroke-width', String(strokeWidth))
+    return clone
+  }
+
+  return null
+}
+
+function populateHighlightLayer(
+  highlightLayer: SVGGElement,
+  strokeLayer: SVGGElement,
+  segments: readonly SegmentGeometry[],
+  metrics: ScaleMetrics,
+): void {
+  for (const segment of segments) {
+    const group = createSvgEl('g', {
+      'data-highlight-segment': segment.id,
+      'class': SKELETON_CONFIG.classes.highlightGroup,
+    })
+
+    const shape = createHighlightedShape(segment, strokeLayer, metrics.highlightStrokeWidth)
+    if (shape) {
+      group.appendChild(shape)
+    }
+
+    for (const handle of segment.handles) {
+      group.appendChild(
+        createSvgEl('line', {
+          'x1': handle.x1,
+          'y1': handle.y1,
+          'x2': handle.x2,
+          'y2': handle.y2,
+          'class': SKELETON_CONFIG.classes.highlightStroke,
+          'stroke-width': metrics.handleWidth * 1.4,
+        }),
+      )
+    }
+
+    for (const control of segment.controls) {
+      group.appendChild(
+        createSvgEl('circle', {
+          'cx': control.x,
+          'cy': control.y,
+          'r': metrics.highlightControlRadius,
+          'class': SKELETON_CONFIG.classes.highlightControl,
+          'stroke-width': metrics.controlStrokeWidth * 1.3,
+        }),
+      )
+    }
+
+    const highlightAnchors = segment.anchors.length > 0
+      ? segment.anchors
+      : segment.cmd?.toUpperCase() === 'Z' && segment.end
+        ? [segment.end]
+        : []
+
+    for (const anchor of highlightAnchors) {
+      group.appendChild(
+        createSvgEl('circle', {
+          cx: anchor.x,
+          cy: anchor.y,
+          r: metrics.highlightAnchorRadius,
+          class: SKELETON_CONFIG.classes.highlightNode,
+        }),
+      )
+    }
+
+    if (segment.start && segment.cmd?.toUpperCase() !== 'M') {
+      group.appendChild(
+        createSvgEl('circle', {
+          'cx': segment.start.x,
+          'cy': segment.start.y,
+          'r': metrics.anchorRadius * 1.2,
+          'class': SKELETON_CONFIG.classes.highlightControl,
+          'stroke-width': metrics.controlStrokeWidth * 1.3,
+        }),
+      )
+    }
+
+    highlightLayer.appendChild(group)
+  }
 }
 
 function renderGeometryOverlays(
@@ -236,107 +351,71 @@ function renderGeometryOverlays(
 export function highlightSkeletonSegment(
   svg: SVGSVGElement,
   segmentId: string | null,
-  segments: readonly SegmentGeometry[],
 ): void {
   const highlightLayer = svg.querySelector<SVGGElement>(SKELETON_CONFIG.selectors.highlightLayer)
   const strokeLayer = svg.querySelector<SVGGElement>(SKELETON_CONFIG.selectors.strokeLayer)
   if (!highlightLayer)
     return
 
-  highlightLayer.replaceChildren()
+  let matched = false
+  highlightLayer.querySelectorAll<SVGGElement>('[data-highlight-segment]').forEach((group) => {
+    const isMatch = Boolean(segmentId && group.getAttribute('data-highlight-segment') === segmentId)
+    if (isMatch)
+      matched = true
+    group.classList.toggle('opacity-100', isMatch)
+    group.classList.toggle('opacity-0', !isMatch)
+  })
 
-  if (!segmentId) {
-    strokeLayer?.classList.remove(SKELETON_CONFIG.classes.dimmed)
-    return
-  }
+  strokeLayer?.classList.toggle(SKELETON_CONFIG.classes.dimmed, matched)
+}
 
-  const segment = segments.find(item => item.id === segmentId)
-  if (!segment) {
-    strokeLayer?.classList.remove(SKELETON_CONFIG.classes.dimmed)
-    return
-  }
+export function buildTraceStrokes(
+  svg: SVGSVGElement,
+  segments: readonly SegmentGeometry[],
+): TraceStrokeItem[] {
+  const traceLayer = svg.querySelector<SVGGElement>(SKELETON_CONFIG.selectors.traceLayer)
+  const strokeLayer = svg.querySelector<SVGGElement>(SKELETON_CONFIG.selectors.strokeLayer)
+  if (!traceLayer || !strokeLayer)
+    return []
+
+  traceLayer.replaceChildren()
 
   const [, , vbW, vbH] = parseViewBox(svg)
   const metrics = getScaleMetrics(Math.max(vbW, vbH))
-  strokeLayer?.classList.add(SKELETON_CONFIG.classes.dimmed)
+  const items: TraceStrokeItem[] = []
 
-  if (segment.dSegment) {
-    highlightLayer.appendChild(
-      createSvgEl('path', {
-        'd': segment.dSegment,
-        'fill': 'none',
-        'class': SKELETON_CONFIG.classes.highlightStroke,
-        'stroke-width': metrics.highlightStrokeWidth,
-        'stroke-linecap': 'round',
-        'stroke-linejoin': 'round',
-      }),
-    )
-  }
-  else if (segment.tag !== 'path') {
-    const sourceShape = strokeLayer?.querySelector(`[data-segment-id="${segment.id}"]`)
-    if (sourceShape) {
-      const clone = sourceShape.cloneNode(false) as SVGElement
-      clone.removeAttribute('data-segment-id')
-      clone.setAttribute('fill', 'none')
-      clone.setAttribute('class', SKELETON_CONFIG.classes.highlightStroke)
-      clone.setAttribute('stroke-width', String(metrics.highlightStrokeWidth))
-      highlightLayer.appendChild(clone)
+  for (const segment of segments) {
+    const shape = createHighlightedShape(segment, strokeLayer, metrics.highlightStrokeWidth)
+    if (!shape)
+      continue
+
+    traceLayer.appendChild(shape)
+
+    let length = 0
+    if (typeof (shape as SVGGeometryElement).getTotalLength === 'function') {
+      const measured = (shape as SVGGeometryElement).getTotalLength()
+      if (Number.isFinite(measured) && measured > 0) {
+        length = measured
+      }
     }
+
+    if (length <= 0) {
+      shape.setAttribute('pathLength', '1')
+      length = 1
+    }
+
+    shape.style.strokeDasharray = String(length)
+    shape.style.strokeDashoffset = String(length)
+    shape.style.opacity = '0'
+
+    items.push({
+      segmentId: segment.id,
+      element: shape,
+      length,
+    })
   }
 
-  for (const handle of segment.handles) {
-    highlightLayer.appendChild(
-      createSvgEl('line', {
-        'x1': handle.x1,
-        'y1': handle.y1,
-        'x2': handle.x2,
-        'y2': handle.y2,
-        'class': SKELETON_CONFIG.classes.highlightStroke,
-        'stroke-width': metrics.handleWidth * 1.4,
-      }),
-    )
-  }
-
-  for (const control of segment.controls) {
-    highlightLayer.appendChild(
-      createSvgEl('circle', {
-        'cx': control.x,
-        'cy': control.y,
-        'r': metrics.highlightControlRadius,
-        'class': SKELETON_CONFIG.classes.highlightControl,
-        'stroke-width': metrics.controlStrokeWidth * 1.3,
-      }),
-    )
-  }
-
-  const highlightAnchors = segment.anchors.length > 0
-    ? segment.anchors
-    : segment.cmd?.toUpperCase() === 'Z' && segment.end
-      ? [segment.end]
-      : []
-
-  for (const anchor of highlightAnchors) {
-    highlightLayer.appendChild(
-      createSvgEl('circle', {
-        cx: anchor.x,
-        cy: anchor.y,
-        r: metrics.highlightAnchorRadius,
-        class: SKELETON_CONFIG.classes.highlightNode,
-      }),
-    )
-  }
-
-  if (segment.start && segment.cmd?.toUpperCase() !== 'M') {
-    highlightLayer.appendChild(
-      createSvgEl('circle', {
-        'cx': segment.start.x,
-        'cy': segment.start.y,
-        'r': metrics.anchorRadius * 1.2,
-        'class': SKELETON_CONFIG.classes.highlightControl,
-        'stroke-width': metrics.controlStrokeWidth * 1.3,
-      }),
-    )
-  }
+  return items
 }
 
 export function renderSkeletonSvg(
@@ -361,12 +440,12 @@ export function renderSkeletonSvg(
   const strokeLayer = createSvgEl('g', {
     'data-skeleton-stroke-layer': '',
     'fill': 'none',
-    'class': `${SKELETON_CONFIG.classes.path} transition-opacity`,
+    'class': `${SKELETON_CONFIG.classes.path} transition-opacity duration-150`,
     'stroke-width': metrics.pathStrokeWidth,
     'stroke-linecap': 'round',
     'stroke-linejoin': 'round',
   })
-  copySourceShapes(sourceSvg, strokeLayer, interactive)
+  copySourceShapes(sourceSvg, strokeLayer, hasHighlightLayer)
   svg.appendChild(strokeLayer)
 
   const handleLayer = createSvgEl('g')
@@ -378,9 +457,16 @@ export function renderSkeletonSvg(
       'data-skeleton-highlight-layer': '',
       'class': 'pointer-events-none',
     })
+    const traceLayer = createSvgEl('g', {
+      'data-skeleton-trace-layer': '',
+      'class': 'pointer-events-none opacity-0 transition-opacity duration-200 ease-out',
+    })
 
+    populateHighlightLayer(highlightLayer, strokeLayer, segments, metrics)
     renderGeometryOverlays(segments, handleLayer, nodeLayer, metrics, interactive)
+
     svg.appendChild(highlightLayer)
+    svg.appendChild(traceLayer)
     svg.appendChild(handleLayer)
     svg.appendChild(nodeLayer)
 

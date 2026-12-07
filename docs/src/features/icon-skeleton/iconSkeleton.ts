@@ -7,7 +7,7 @@ import { ICON_CATEGORY_CHANGE } from '@shared/events/iconCategoryChange'
 import { ICON_SETTINGS_CHANGE } from '@shared/events/iconSettingsChange'
 import { cloneSvg } from '@shared/svg/svg'
 import { extractSvgAnatomy } from './skeletonGeometry'
-import { highlightSkeletonSegment, renderSkeletonSvg, SKELETON_CONFIG } from './skeletonRenderer'
+import { buildTraceStrokes, highlightSkeletonSegment, renderSkeletonSvg, SKELETON_CONFIG } from './skeletonRenderer'
 
 interface SkeletonIconSource {
   name: string
@@ -58,7 +58,11 @@ export class SvgSkeleton extends HTMLElement {
   private segments: SegmentGeometry[] = []
   private renderedSvg: SVGSVGElement | null = null
   private activeSegmentId: string | null = null
-  private traceTimer: ReturnType<typeof setInterval> | null = null
+  private isPlaying = false
+  private traceRunId = 0
+  private activeAnimation: Animation | null = null
+  private traceTimeout: ReturnType<typeof setTimeout> | null = null
+  private cleanupTimeout: ReturnType<typeof setTimeout> | null = null
   private traceIndex = -1
 
   connectedCallback(): void {
@@ -337,13 +341,52 @@ export class SvgSkeleton extends HTMLElement {
   }
 
   public isPlayingTrace(): boolean {
-    return this.traceTimer !== null
+    return this.isPlaying
+  }
+
+  private clearTimers(): void {
+    if (this.traceTimeout !== null) {
+      clearTimeout(this.traceTimeout)
+      this.traceTimeout = null
+    }
+    if (this.cleanupTimeout !== null) {
+      clearTimeout(this.cleanupTimeout)
+      this.cleanupTimeout = null
+    }
+  }
+
+  private finishPlayback(
+    runId: number,
+    onStep?: (segmentId: string | null, index: number, finished: boolean) => void,
+  ): void {
+    if (runId !== this.traceRunId)
+      return
+
+    const svg = this.renderedSvg
+    const traceLayer = svg?.querySelector<SVGGElement>(SKELETON_CONFIG.selectors.traceLayer)
+    const strokeLayer = svg?.querySelector<SVGGElement>(SKELETON_CONFIG.selectors.strokeLayer)
+
+    traceLayer?.classList.remove('opacity-100')
+    traceLayer?.classList.add('opacity-0')
+    strokeLayer?.classList.remove(SKELETON_CONFIG.classes.dimmed)
+
+    this.isPlaying = false
+    this.activeAnimation = null
+    this.setPlayingState(false)
+    onStep?.(null, -1, true)
+
+    this.cleanupTimeout = setTimeout(() => {
+      this.cleanupTimeout = null
+      if (runId === this.traceRunId) {
+        traceLayer?.replaceChildren()
+      }
+    }, 220)
   }
 
   public playStepTrace(onStep?: (segmentId: string | null, index: number, finished: boolean) => void): void {
     this.stopStepTrace()
 
-    if (this.segments.length === 0) {
+    if (!this.renderedSvg || this.segments.length === 0) {
       onStep?.(null, -1, true)
       return
     }
@@ -361,33 +404,101 @@ export class SvgSkeleton extends HTMLElement {
       return
     }
 
+    const items = buildTraceStrokes(this.renderedSvg, this.segments)
+    if (items.length === 0) {
+      onStep?.(null, -1, true)
+      return
+    }
+
+    const totalLength = items.reduce((sum, item) => sum + item.length, 0)
+    const totalDuration = Math.min(1650, Math.max(650, Math.round(totalLength * 22)))
+    const easing = items.length === 1
+      ? 'ease-in-out'
+      : 'linear'
+
+    const runId = ++this.traceRunId
+    this.isPlaying = true
     this.clearHighlight()
     this.setPlayingState(true)
 
-    let step = 0
-    const advance = (): void => {
-      if (step >= this.segments.length) {
-        this.stopStepTrace()
-        this.clearHighlight()
-        onStep?.(null, -1, true)
+    const traceLayer = this.renderedSvg.querySelector<SVGGElement>(SKELETON_CONFIG.selectors.traceLayer)
+    const strokeLayer = this.renderedSvg.querySelector<SVGGElement>(SKELETON_CONFIG.selectors.strokeLayer)
+    strokeLayer?.classList.add(SKELETON_CONFIG.classes.dimmed)
+    traceLayer?.classList.remove('opacity-0')
+    traceLayer?.classList.add('opacity-100')
+
+    const runNext = (index: number): void => {
+      if (runId !== this.traceRunId)
+        return
+
+      if (index >= items.length) {
+        this.traceTimeout = setTimeout(() => {
+          this.traceTimeout = null
+          this.finishPlayback(runId, onStep)
+        }, 220)
         return
       }
-      const seg = this.segments[step]
-      this.traceIndex = step
-      this.applyHighlight(seg.id)
-      onStep?.(seg.id, step, false)
-      step++
+
+      const item = items[index]
+      const segDuration = Math.max(70, Math.round((item.length / totalLength) * totalDuration))
+      item.element.style.opacity = '1'
+      onStep?.(item.segmentId, index, false)
+
+      const completeSegment = (): void => {
+        if (runId !== this.traceRunId)
+          return
+        item.element.style.strokeDashoffset = '0'
+        this.activeAnimation = null
+        runNext(index + 1)
+      }
+
+      if (typeof item.element.animate === 'function') {
+        const animation = item.element.animate(
+          [
+            { strokeDashoffset: item.length },
+            { strokeDashoffset: 0 },
+          ],
+          {
+            duration: segDuration,
+            easing,
+            fill: 'forwards',
+          },
+        )
+        this.activeAnimation = animation
+        animation.finished?.catch(() => {})
+        animation.addEventListener('finish', completeSegment, { once: true })
+        return
+      }
+
+      this.traceTimeout = setTimeout(() => {
+        this.traceTimeout = null
+        completeSegment()
+      }, segDuration)
     }
 
-    advance()
-    this.traceTimer = setInterval(advance, 550)
+    runNext(0)
   }
 
   public stopStepTrace(): void {
-    if (this.traceTimer !== null) {
-      clearInterval(this.traceTimer)
-      this.traceTimer = null
+    this.traceRunId++
+    this.clearTimers()
+
+    if (this.activeAnimation) {
+      this.activeAnimation.cancel()
+      this.activeAnimation = null
     }
+
+    this.isPlaying = false
+
+    const svg = this.renderedSvg
+    const traceLayer = svg?.querySelector<SVGGElement>(SKELETON_CONFIG.selectors.traceLayer)
+    const strokeLayer = svg?.querySelector<SVGGElement>(SKELETON_CONFIG.selectors.strokeLayer)
+
+    traceLayer?.classList.remove('opacity-100')
+    traceLayer?.classList.add('opacity-0')
+    traceLayer?.replaceChildren()
+    strokeLayer?.classList.remove(SKELETON_CONFIG.classes.dimmed)
+
     this.setPlayingState(false)
   }
 
@@ -395,7 +506,7 @@ export class SvgSkeleton extends HTMLElement {
     this.activeSegmentId = segmentId
     if (!this.renderedSvg)
       return
-    highlightSkeletonSegment(this.renderedSvg, segmentId, this.segments)
+    highlightSkeletonSegment(this.renderedSvg, segmentId)
   }
 
   private syncDetailLink(): void {
