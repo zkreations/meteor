@@ -1,6 +1,7 @@
 /// <reference types="@figma/plugin-typings" />
 
 import { CATALOG, CATEGORIES } from './generated/icons-catalog.js'
+import { applyMatchedStyle, extractSelectionStyle, resolveContainerContrastColor } from './style-matcher.js'
 import { buildIconSvg } from './svg-builder.js'
 
 interface InsertMessage {
@@ -8,15 +9,18 @@ interface InsertMessage {
   name: string
   size: number
   strokeWidth: number
-  color: string
+  matchSelection?: boolean
+  flatten?: boolean
+  lockLayers?: boolean
 }
 
-interface CopyNotifyMessage {
-  type: 'notify'
-  message: string
+interface ResizeMessage {
+  type: 'resize'
+  width: number
+  height: number
 }
 
-type PluginMessage = InsertMessage | CopyNotifyMessage
+type PluginMessage = InsertMessage | ResizeMessage
 
 function getInsertPosition(): { x: number, y: number } {
   const selection = figma.currentPage.selection
@@ -37,15 +41,33 @@ function insertEditableIcon(msg: InsertMessage): void {
     return
   }
 
+  const selectedNode = figma.currentPage.selection[0]
+  const autoColor = resolveContainerContrastColor(selectedNode)
+
   const svg = buildIconSvg(entry.nodes, {
     size: msg.size,
     strokeWidth: msg.strokeWidth,
-    color: msg.color,
+    color: autoColor,
   })
 
   const frame = figma.createNodeFromSvg(svg)
   frame.name = `meteor-icons/${entry.name}`
   frame.fills = []
+
+  if (msg.flatten && frame.children.length > 0) {
+    figma.flatten([...frame.children], frame)
+  }
+
+  if (msg.matchSelection && selectedNode) {
+    const style = extractSelectionStyle(selectedNode)
+    applyMatchedStyle(frame, style)
+  }
+
+  if (msg.lockLayers) {
+    for (const child of frame.children) {
+      child.locked = true
+    }
+  }
 
   const pos = getInsertPosition()
   frame.x = Math.round(pos.x - frame.width / 2)
@@ -162,7 +184,7 @@ if (figma.command === 'build-library') {
 else {
   figma.showUI(__html__, {
     width: 360,
-    height: 520,
+    height: 500,
     themeColors: true,
   })
 
@@ -172,8 +194,10 @@ else {
       return
     }
 
-    if (msg.type === 'notify') {
-      figma.notify(msg.message)
+    if (msg.type === 'resize') {
+      const width = Math.min(960, Math.max(280, Math.round(msg.width)))
+      const height = Math.min(960, Math.max(320, Math.round(msg.height)))
+      figma.ui.resize(width, height)
     }
   }
 }

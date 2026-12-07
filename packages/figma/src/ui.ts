@@ -1,132 +1,230 @@
 import { CATALOG, CATEGORIES } from './generated/icons-catalog.js'
-import { buildIconSvg, filterIcons, sanitizeHexColor } from './svg-builder.js'
+import { buildIconSvg, filterIcons } from './svg-builder.js'
+
+const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="tab"]'))
+const panels = Array.from(document.querySelectorAll<HTMLElement>('[role="tabpanel"]'))
 
 const searchInput = document.getElementById('search') as HTMLInputElement
 const categoryTrigger = document.getElementById('category-trigger') as HTMLButtonElement
 const categoryLabel = document.getElementById('category-label') as HTMLElement
-const categoryDropdown = document.getElementById('category-dropdown') as HTMLElement
-const categoryList = document.getElementById('category-list') as HTMLElement
-
-const settingsTrigger = document.getElementById('settings-trigger') as HTMLButtonElement
-const settingsDropdown = document.getElementById('settings-dropdown') as HTMLElement
-const resetBtn = document.getElementById('reset-settings') as HTMLButtonElement
+const categoryMenu = document.getElementById('category-menu') as HTMLElement
 
 const sizeInput = document.getElementById('size') as HTMLInputElement
 const strokeInput = document.getElementById('stroke-width') as HTMLInputElement
-const colorInput = document.getElementById('color') as HTMLInputElement
-const colorValue = document.getElementById('color-value') as HTMLElement
-const sizeValue = document.getElementById('size-value') as HTMLElement
-const strokeValue = document.getElementById('stroke-value') as HTMLElement
-const specPill = document.getElementById('spec-pill') as HTMLElement
+const matchSelectionInput = document.getElementById('opt-match-selection') as HTMLInputElement
+const flattenInput = document.getElementById('opt-flatten') as HTMLInputElement
+const lockInput = document.getElementById('opt-lock') as HTMLInputElement
+const infoButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-info-toggle]'))
+const resetBtn = document.getElementById('reset-settings') as HTMLButtonElement
+
+const countLabel = document.getElementById('result-count') as HTMLElement
+const resizeHandle = document.getElementById('resize-handle') as HTMLElement
 const grid = document.getElementById('icon-grid') as HTMLElement
 
+const SVG_NS = 'http://www.w3.org/2000/svg'
 const svgParser = new DOMParser()
+
 let activeCategory = 'all'
 
 function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1)
 }
 
-function buildCategoryCounts(): Map<string, number> {
+function createCheckSvg(): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, 'svg')
+  svg.setAttribute('class', 'menu-check')
+  svg.setAttribute('viewBox', '0 0 12 12')
+  svg.setAttribute('fill', 'none')
+  svg.setAttribute('stroke', 'currentColor')
+  svg.setAttribute('stroke-width', '1.5')
+  svg.setAttribute('stroke-linecap', 'round')
+  svg.setAttribute('stroke-linejoin', 'round')
+  svg.setAttribute('aria-hidden', 'true')
+
+  const path = document.createElementNS(SVG_NS, 'path')
+  path.setAttribute('d', 'M2.5 6.2 5 8.5 9.5 3.5')
+  svg.appendChild(path)
+  return svg
+}
+
+function renderCategoryMenu(): void {
   const counts = new Map<string, number>()
   for (const entry of CATALOG) {
     for (const category of entry.categories) {
       counts.set(category, (counts.get(category) ?? 0) + 1)
     }
   }
-  return counts
-}
 
-function renderCategories(): void {
-  const counts = buildCategoryCounts()
-  categoryList.replaceChildren()
+  categoryMenu.replaceChildren()
 
   const addOption = (value: string, label: string, count: number) => {
+    const selected = value === activeCategory
     const btn = document.createElement('button')
     btn.type = 'button'
-    btn.className = value === activeCategory
-      ? 'dropdown-item dropdown-item-active'
-      : 'dropdown-item'
-    btn.setAttribute('aria-current', String(value === activeCategory))
+    btn.className = 'menu-item'
+    btn.setAttribute('role', 'option')
+    btn.setAttribute('aria-selected', String(selected))
+    btn.dataset.value = value
 
     const nameSpan = document.createElement('span')
+    nameSpan.className = 'menu-name'
     nameSpan.textContent = label
+
     const countSpan = document.createElement('span')
-    countSpan.className = 'dropdown-count'
+    countSpan.className = 'menu-count'
     countSpan.textContent = String(count)
 
+    btn.appendChild(createCheckSvg())
     btn.appendChild(nameSpan)
     btn.appendChild(countSpan)
+
     btn.addEventListener('click', () => {
       activeCategory = value
       categoryLabel.textContent = label
-      closeDropdowns()
-      renderCategories()
+      closeCategoryMenu(true)
+      renderCategoryMenu()
       render()
     })
-    categoryList.appendChild(btn)
+
+    categoryMenu.appendChild(btn)
   }
 
-  addOption('all', 'All', CATALOG.length)
+  addOption('all', 'All categories', CATALOG.length)
   for (const category of CATEGORIES) {
     addOption(category, capitalize(category), counts.get(category) ?? 0)
   }
 }
 
-function closeDropdowns(): void {
-  categoryDropdown.hidden = true
-  settingsDropdown.hidden = true
+function openCategoryMenu(): void {
+  categoryMenu.hidden = false
+  categoryTrigger.setAttribute('aria-expanded', 'true')
+  const selected = categoryMenu.querySelector<HTMLButtonElement>('[aria-selected="true"]')
+  selected?.focus()
+}
+
+function closeCategoryMenu(restoreFocus = false): void {
+  if (categoryMenu.hidden)
+    return
+  categoryMenu.hidden = true
   categoryTrigger.setAttribute('aria-expanded', 'false')
-  settingsTrigger.setAttribute('aria-expanded', 'false')
+  if (restoreFocus) {
+    categoryTrigger.focus()
+  }
 }
 
 categoryTrigger.addEventListener('click', (event) => {
   event.stopPropagation()
-  const willOpen = categoryDropdown.hidden
-  closeDropdowns()
-  categoryDropdown.hidden = !willOpen
-  categoryTrigger.setAttribute('aria-expanded', String(willOpen))
-})
-
-settingsTrigger.addEventListener('click', (event) => {
-  event.stopPropagation()
-  const willOpen = settingsDropdown.hidden
-  closeDropdowns()
-  settingsDropdown.hidden = !willOpen
-  settingsTrigger.setAttribute('aria-expanded', String(willOpen))
-})
-
-settingsDropdown.addEventListener('click', (event) => {
-  event.stopPropagation()
-})
-
-document.addEventListener('click', closeDropdowns)
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') {
-    closeDropdowns()
+  if (categoryMenu.hidden) {
+    openCategoryMenu()
+  }
+  else {
+    closeCategoryMenu()
   }
 })
 
-resetBtn.addEventListener('click', () => {
-  sizeInput.value = '24'
-  strokeInput.value = '2'
-  colorInput.value = '#000000'
-  render()
+categoryMenu.addEventListener('keydown', (event) => {
+  const options = Array.from(categoryMenu.querySelectorAll<HTMLButtonElement>('[role="option"]'))
+  if (options.length === 0)
+    return
+
+  const currentIndex = options.indexOf(document.activeElement as HTMLButtonElement)
+
+  if (event.key === 'ArrowDown') {
+    event.preventDefault()
+    options[(currentIndex + 1) % options.length].focus()
+  }
+  else if (event.key === 'ArrowUp') {
+    event.preventDefault()
+    options[(currentIndex - 1 + options.length) % options.length].focus()
+  }
+  else if (event.key === 'Escape') {
+    event.preventDefault()
+    closeCategoryMenu(true)
+  }
 })
 
+document.addEventListener('click', (event) => {
+  if (!categoryMenu.hidden && !categoryMenu.contains(event.target as Node)) {
+    closeCategoryMenu()
+  }
+})
+
+function closeOptionHints(): void {
+  for (const btn of infoButtons) {
+    const tipId = btn.dataset.infoToggle
+    const tip = tipId
+      ? document.getElementById(tipId)
+      : null
+    btn.setAttribute('aria-expanded', 'false')
+    if (tip) {
+      tip.hidden = true
+    }
+  }
+}
+
+for (const btn of infoButtons) {
+  btn.addEventListener('click', () => {
+    const tipId = btn.dataset.infoToggle
+    const tip = tipId
+      ? document.getElementById(tipId)
+      : null
+    if (!tip)
+      return
+
+    const willOpen = tip.hidden
+    closeOptionHints()
+    tip.hidden = !willOpen
+    btn.setAttribute('aria-expanded', String(willOpen))
+  })
+}
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    if (!categoryMenu.hidden) {
+      closeCategoryMenu(true)
+    }
+    closeOptionHints()
+  }
+})
+
+function activateTab(selectedTab: HTMLButtonElement): void {
+  closeCategoryMenu()
+  closeOptionHints()
+  const targetId = selectedTab.getAttribute('aria-controls')
+  for (const tab of tabs) {
+    tab.setAttribute('aria-selected', String(tab === selectedTab))
+  }
+  for (const panel of panels) {
+    panel.hidden = panel.id !== targetId
+  }
+}
+
+for (const tab of tabs) {
+  tab.addEventListener('click', () => activateTab(tab))
+}
+
 function getState() {
+  const size = Number(sizeInput.value)
+  const strokeWidth = Number(strokeInput.value)
+
   return {
     query: searchInput.value,
     category: activeCategory,
-    size: Number(sizeInput.value) || 24,
-    strokeWidth: Number(strokeInput.value) || 2,
-    color: sanitizeHexColor(colorInput.value),
+    size: Number.isFinite(size) && size >= 8
+      ? size
+      : 24,
+    strokeWidth: Number.isFinite(strokeWidth) && strokeWidth >= 0.5
+      ? strokeWidth
+      : 2,
+    matchSelection: matchSelectionInput.checked,
+    flatten: flattenInput.checked,
+    lockLayers: lockInput.checked,
   }
 }
 
 function createPreviewSvg(nodes: typeof CATALOG[number]['nodes'], strokeWidth: number): Element {
   const markup = buildIconSvg(nodes, {
-    size: 22,
+    size: 24,
     strokeWidth,
     color: '#000000',
   }).replace('stroke="#000000"', 'stroke="currentColor"')
@@ -137,16 +235,16 @@ function createPreviewSvg(nodes: typeof CATALOG[number]['nodes'], strokeWidth: n
 
 function render(): void {
   const state = getState()
-  sizeValue.textContent = `${state.size}px`
-  strokeValue.textContent = `${state.strokeWidth}px`
-  colorValue.textContent = state.color
 
   const matches = filterIcons(CATALOG, {
     query: state.query,
     category: state.category,
   })
 
-  specPill.textContent = `${matches.length} · ${state.size}px`
+  countLabel.textContent = matches.length === CATALOG.length
+    ? `${CATALOG.length} icons`
+    : `${matches.length} / ${CATALOG.length}`
+
   grid.replaceChildren()
 
   if (matches.length === 0) {
@@ -160,22 +258,14 @@ function render(): void {
   const fragment = document.createDocumentFragment()
 
   for (const entry of matches) {
-    const card = document.createElement('div')
-    card.className = 'icon-card'
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.className = 'icon-btn'
+    btn.title = entry.name
+    btn.setAttribute('aria-label', `Insert ${entry.name}`)
+    btn.appendChild(createPreviewSvg(entry.nodes, state.strokeWidth))
 
-    const tile = document.createElement('button')
-    tile.type = 'button'
-    tile.className = 'icon-tile'
-    tile.title = `Insert ${entry.name}`
-    tile.setAttribute('aria-label', `Insert ${entry.name}`)
-    tile.appendChild(createPreviewSvg(entry.nodes, state.strokeWidth))
-
-    const label = document.createElement('span')
-    label.className = 'icon-label'
-    label.textContent = entry.name
-    tile.appendChild(label)
-
-    tile.addEventListener('click', () => {
+    btn.addEventListener('click', () => {
       const current = getState()
       parent.postMessage(
         {
@@ -184,52 +274,64 @@ function render(): void {
             name: entry.name,
             size: current.size,
             strokeWidth: current.strokeWidth,
-            color: current.color,
+            matchSelection: current.matchSelection,
+            flatten: current.flatten,
+            lockLayers: current.lockLayers,
           },
         },
         '*',
       )
     })
 
-    const copyBtn = document.createElement('button')
-    copyBtn.type = 'button'
-    copyBtn.className = 'copy-btn'
-    copyBtn.textContent = 'SVG'
-    copyBtn.title = `Copy ${entry.name} SVG`
-    copyBtn.setAttribute('aria-label', `Copy ${entry.name} SVG`)
-    copyBtn.addEventListener('click', async (event) => {
-      event.stopPropagation()
-      const current = getState()
-      const svg = buildIconSvg(entry.nodes, {
-        size: current.size,
-        strokeWidth: current.strokeWidth,
-        color: current.color,
-      })
-      try {
-        await navigator.clipboard.writeText(svg)
-        parent.postMessage({
-          pluginMessage: { type: 'notify', message: `Copied ${entry.name} SVG` },
-        }, '*')
-      }
-      catch {
-        parent.postMessage({
-          pluginMessage: { type: 'notify', message: 'Clipboard unavailable' },
-        }, '*')
-      }
-    })
-
-    card.appendChild(tile)
-    card.appendChild(copyBtn)
-    fragment.appendChild(card)
+    fragment.appendChild(btn)
   }
 
   grid.appendChild(fragment)
 }
 
+resetBtn.addEventListener('click', () => {
+  sizeInput.value = '24'
+  strokeInput.value = '2'
+  matchSelectionInput.checked = false
+  flattenInput.checked = false
+  lockInput.checked = false
+  closeOptionHints()
+  render()
+})
+
 searchInput.addEventListener('input', render)
 sizeInput.addEventListener('input', render)
 strokeInput.addEventListener('input', render)
-colorInput.addEventListener('input', render)
 
-renderCategories()
+let isResizing = false
+
+resizeHandle.addEventListener('pointerdown', (event) => {
+  isResizing = true
+  resizeHandle.setPointerCapture(event.pointerId)
+})
+
+resizeHandle.addEventListener('pointermove', (event) => {
+  if (!isResizing)
+    return
+
+  parent.postMessage(
+    {
+      pluginMessage: {
+        type: 'resize',
+        width: event.clientX + 6,
+        height: event.clientY + 6,
+      },
+    },
+    '*',
+  )
+})
+
+resizeHandle.addEventListener('pointerup', (event) => {
+  if (!isResizing)
+    return
+  isResizing = false
+  resizeHandle.releasePointerCapture(event.pointerId)
+})
+
+renderCategoryMenu()
 render()

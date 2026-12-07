@@ -2,6 +2,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build as esbuild } from 'esbuild'
+import rootPkg from '../../package.json' with { type: 'json' }
 import config, { getPackageDirUrl, getPackageSrcDirUrl } from '../config/icons.config.js'
 import { compareAscii, logInfo, mapConcurrent } from '../pipeline/fs-utils.js'
 import { resolveIconIr } from '../pipeline/icons-ir.js'
@@ -43,7 +44,27 @@ export const CATALOG = ${JSON.stringify(catalog)}
 `
 }
 
+function buildOptionRow({ id, label, tipId, hint }) {
+  return `<div class="option-item">
+            <div class="switch-row">
+              <div class="option-label-group">
+                <label class="option-label" for="${id}">${label}</label>
+                <button type="button" class="info-btn" data-info-toggle="${tipId}" aria-expanded="false" aria-controls="${tipId}" aria-label="About ${label}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 8h.01M12 12v4"/>
+                  </svg>
+                </button>
+              </div>
+              <input id="${id}" class="switch" type="checkbox" role="switch" />
+            </div>
+            <p id="${tipId}" class="option-hint" hidden>${hint}</p>
+          </div>`
+}
+
 function buildUiHtml({ js, css }) {
+  const version = rootPkg.version
+
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -54,88 +75,105 @@ function buildUiHtml({ js, css }) {
   </head>
   <body>
     <div class="app">
-      <header class="header">
-        <div class="brand">
-          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M13 3L4 14h7l-1 7 9-11h-7l1-7z"/>
+      <nav class="tabs" role="tablist" aria-label="Plugin sections">
+        <button type="button" class="tab" role="tab" aria-selected="true" aria-controls="panel-icons">Icons</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="panel-settings">Settings</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="panel-info">Info</button>
+      </nav>
+
+      <section id="panel-icons" class="panel panel-icons" role="tabpanel">
+        <div class="search-bar">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.3-4.3"/>
           </svg>
-          <span>Meteor Icons</span>
-        </div>
-        <span id="spec-pill" class="meta-pill"></span>
-      </header>
-
-      <div class="toolbar">
-        <div class="icon-filters">
-          <button id="category-trigger" class="filter-btn" type="button" aria-expanded="false" aria-controls="category-dropdown" aria-label="Filter by category">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="3" width="7" height="7" rx="1"/>
-              <rect x="14" y="3" width="7" height="7" rx="1"/>
-              <rect x="3" y="14" width="7" height="7" rx="1"/>
-              <rect x="14" y="14" width="7" height="7" rx="1"/>
-            </svg>
-            <span id="category-label" class="category-label">All</span>
-          </button>
-
           <input id="search" class="search-input" type="search" placeholder="Search 500 icons" aria-label="Search icons" autocomplete="off" spellcheck="false" autofocus />
-
-          <span class="search-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"/>
-              <path d="m21 21-4.3-4.3"/>
-            </svg>
-          </span>
-
-          <button id="settings-trigger" class="filter-btn" type="button" aria-expanded="false" aria-controls="settings-dropdown" aria-label="Icon settings">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="4" y1="7" x2="20" y2="7"/>
-              <line x1="4" y1="17" x2="20" y2="17"/>
-              <circle cx="9" cy="7" r="2"/>
-              <circle cx="15" cy="17" r="2"/>
+          <button id="category-trigger" class="select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="category-menu">
+            <span id="category-label" class="select-label">All categories</span>
+            <svg class="select-chevron" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 3.5 5 6.5 8 3.5"/>
             </svg>
           </button>
+          <div id="category-menu" class="menu" role="listbox" aria-label="Filter by category" hidden></div>
         </div>
+        <div id="icon-grid" class="icon-grid" role="list"></div>
+      </section>
 
-        <div id="category-dropdown" class="dropdown" role="menu" hidden>
-          <div id="category-list" class="dropdown-body"></div>
-        </div>
-
-        <div id="settings-dropdown" class="dropdown" role="dialog" aria-label="Icon settings" hidden>
-          <div class="dropdown-header">
-            <span class="dropdown-title">Settings</span>
-            <button id="reset-settings" class="filter-btn" type="button" aria-label="Reset settings" title="Reset settings">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
-                <path d="M3 3v5h5"/>
+      <section id="panel-settings" class="panel panel-settings" role="tabpanel" hidden>
+        <div class="inspector-section">
+          <h2 class="section-title">Appearance</h2>
+          <div class="prop-grid">
+            <label class="prop-box" title="Icon size">
+              <svg class="prop-icon" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="2" width="8" height="8" rx="1"/>
               </svg>
-            </button>
-          </div>
-          <div class="settings-body">
-            <div class="setting-row">
-              <label class="setting-label" for="color">Color</label>
-              <label class="color-chip">
-                <input id="color" class="color-input" type="color" value="#000000" aria-label="Stroke color" />
-                <span id="color-value" class="setting-value">#000000</span>
-              </label>
-            </div>
-            <div>
-              <div class="setting-row">
-                <label class="setting-label" for="stroke-width">Stroke width</label>
-                <span id="stroke-value" class="setting-value">2px</span>
-              </div>
-              <input id="stroke-width" class="range-input" type="range" min="1" max="3" step="0.25" value="2" />
-            </div>
-            <div>
-              <div class="setting-row">
-                <label class="setting-label" for="size">Size</label>
-                <span id="size-value" class="setting-value">24px</span>
-              </div>
-              <input id="size" class="range-input" type="range" min="16" max="64" step="4" value="24" />
-            </div>
+              <input id="size" class="prop-input" type="number" min="8" max="256" step="2" value="24" aria-label="Icon size" />
+              <span class="prop-unit">px</span>
+            </label>
+            <label class="prop-box" title="Stroke width">
+              <svg class="prop-icon" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+                <path d="M2 3h8" stroke-width="1"/>
+                <path d="M2 6h8" stroke-width="1.5"/>
+                <path d="M2 9.2h8" stroke-width="2.2"/>
+              </svg>
+              <input id="stroke-width" class="prop-input" type="number" min="0.5" max="4" step="0.25" value="2" aria-label="Stroke width" />
+              <span class="prop-unit">px</span>
+            </label>
           </div>
         </div>
-      </div>
 
-      <div id="icon-grid" class="grid" role="list"></div>
+        <div class="inspector-section">
+          <h2 class="section-title">Insertion</h2>
+          ${buildOptionRow({
+            id: 'opt-match-selection',
+            label: 'Match style of selection',
+            tipId: 'tip-match',
+            hint: 'Copies fill, stroke color, stroke width, and effects from the selected layer onto the inserted icon.',
+          })}
+          ${buildOptionRow({
+            id: 'opt-flatten',
+            label: 'Flatten paths',
+            tipId: 'tip-flatten',
+            hint: 'Merges all icon shapes into a single editable vector layer inside the frame.',
+          })}
+          ${buildOptionRow({
+            id: 'opt-lock',
+            label: 'Lock layers',
+            tipId: 'tip-lock',
+            hint: 'Locks vector layers inside the frame to prevent accidentally dragging individual paths.',
+          })}
+        </div>
+
+        <div class="inspector-section inspector-footer">
+          <button id="reset-settings" class="reset-btn" type="button">Reset settings</button>
+        </div>
+      </section>
+
+      <section id="panel-info" class="panel panel-info" role="tabpanel" hidden>
+        <svg class="info-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="10" cy="14" r="3.5"/>
+          <path d="m17 10 5-5m-6-1 2-2m-5 5h.01M7.88 4.81 4.34 8.34M22 13.31l-6.34 6.35M4.34 8.34a1 1 0 0011.32 11.32"/>
+        </svg>
+        <h1 class="info-title">Meteor Icons</h1>
+        <p class="info-version">v${version}</p>
+        <p class="info-tagline">Hand-crafted 24×24 stroke icons with editable vectors.</p>
+        <nav class="info-links" aria-label="Resources">
+          <a href="https://meteoricons.com/" target="_blank" rel="noopener noreferrer">Website</a>
+          <a href="https://github.com/zkreations/meteor" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+          <a href="https://github.com/zkreations/meteor/issues" target="_blank" rel="noopener noreferrer">Report a bug</a>
+          <a href="https://github.com/zkreations/meteor/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License (MIT)</a>
+        </nav>
+      </section>
+
+      <footer class="footer">
+        <span>Meteor Icons v${version}</span>
+        <span id="result-count" class="footer-count"></span>
+        <span id="resize-handle" class="resize-handle" title="Resize" aria-hidden="true">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round">
+            <path d="M9 4 4 9M9 7.5 7.5 9"/>
+          </svg>
+        </span>
+      </footer>
     </div>
     <script>${js}</script>
   </body>

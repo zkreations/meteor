@@ -2,6 +2,11 @@ import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
+  applyMatchedStyle,
+  extractSelectionStyle,
+  resolveContainerContrastColor,
+} from '../../packages/figma/src/style-matcher.ts'
+import {
   buildIconSvg,
   filterIcons,
   sanitizeHexColor,
@@ -103,6 +108,172 @@ describe('figma plugin', () => {
     expect(codeJs.length).toBeGreaterThan(1000)
     expect(uiHtml).toContain('<!doctype html>')
     expect(uiHtml).toContain('alarm-clock')
-    expect(uiHtml).toContain('--meteor-brand')
+    expect(uiHtml).toContain('role="tablist"')
+    expect(uiHtml).toContain('id="category-trigger"')
+    expect(uiHtml).toContain('id="category-menu"')
+    expect(uiHtml).toContain('role="listbox"')
+    expect(uiHtml).not.toContain('id="color-hex"')
+    expect(uiHtml).not.toContain('id="color"')
+    expect(uiHtml).toContain('role="switch"')
+    expect(uiHtml).toContain('id="opt-match-selection"')
+    expect(uiHtml).toContain('data-info-toggle="tip-match"')
+    expect(uiHtml).toContain('data-info-toggle="tip-flatten"')
+    expect(uiHtml).toContain('data-info-toggle="tip-lock"')
+    expect(uiHtml).toContain('id="opt-flatten"')
+    expect(uiHtml).toContain('id="opt-lock"')
+    expect(uiHtml).toContain('id="resize-handle"')
+    expect(uiHtml).toContain('auto-fill')
+    expect(uiHtml).toContain('https://meteoricons.com/')
+    expect(uiHtml).toContain('--brand')
+    expect(uiHtml).not.toContain('--meteor-surface-hover')
+
+    const css = readFileSync(resolve(FIGMA_DIR, 'src/ui.css'), 'utf8')
+    const cssWithoutTokenBlocks = css
+      .replace(/:root\s*\{[^}]*\}/g, '')
+      .replace(/:root\.figma-dark\s*\{[^}]*\}/g, '')
+    expect(cssWithoutTokenBlocks).not.toMatch(/#[0-9a-f]{3,8}\b/i)
+    expect(cssWithoutTokenBlocks).not.toMatch(/\b(?:rgb|hsl|oklch)a?\(/i)
+  })
+
+  it('extracts and applies selection fill, stroke, strokeWeight, and effects safely', () => {
+    const blueStroke = {
+      type: 'SOLID',
+      color: { r: 0, g: 0.4, b: 1 },
+    }
+    const shadow = { type: 'DROP_SHADOW', visible: true }
+    const selectedFrame = {
+      fills: [],
+      strokes: [],
+      effects: [shadow],
+      children: [
+        {
+          fills: [],
+          strokes: [blueStroke],
+          strokeWeight: 2,
+        },
+      ],
+    }
+
+    const style = extractSelectionStyle(selectedFrame)
+    expect(style).toEqual({
+      strokes: [blueStroke],
+      strokeWeight: 2,
+      fills: null,
+      effects: [shadow],
+    })
+
+    const targetFrame = {
+      fills: [],
+      effects: [],
+      children: [
+        {
+          fills: [],
+          strokes: [
+            {
+              type: 'SOLID',
+              color: { r: 0, g: 0, b: 0 },
+            },
+          ],
+          strokeWeight: 1.5,
+        },
+      ],
+    }
+
+    applyMatchedStyle(targetFrame, style)
+    expect(targetFrame.effects).toEqual([shadow])
+    expect(targetFrame.children[0].strokes).toEqual([blueStroke])
+    expect(targetFrame.children[0].strokeWeight).toBe(2)
+
+    const solidSelection = {
+      fills: [
+        {
+          type: 'SOLID',
+          color: { r: 1, g: 0, b: 0 },
+        },
+      ],
+      strokes: Symbol('mixed'),
+      strokeWeight: Symbol('mixed'),
+      effects: [],
+    }
+    const solidStyle = extractSelectionStyle(solidSelection)
+    expect(solidStyle.strokes).toBeNull()
+    expect(solidStyle.strokeWeight).toBeNull()
+    expect(solidStyle.fills).toEqual([
+      {
+        type: 'SOLID',
+        color: { r: 1, g: 0, b: 0 },
+      },
+    ])
+
+    const strokeTarget = {
+      fills: [],
+      effects: [],
+      children: [
+        {
+          fills: [],
+          strokes: [
+            {
+              type: 'SOLID',
+              color: { r: 0, g: 0, b: 0 },
+            },
+          ],
+          strokeWeight: 2,
+        },
+      ],
+    }
+    applyMatchedStyle(strokeTarget, solidStyle)
+    expect(strokeTarget.children[0].strokes).toEqual([
+      {
+        type: 'SOLID',
+        color: { r: 1, g: 0, b: 0 },
+      },
+    ])
+  })
+
+  it('resolves high-contrast icon color from container fill without reading PAGE canvas', () => {
+    const darkCard = {
+      type: 'FRAME',
+      fills: [
+        {
+          type: 'SOLID',
+          color: { r: 0.08, g: 0.1, b: 0.14 },
+        },
+      ],
+    }
+    const lightCard = {
+      type: 'FRAME',
+      fills: [
+        {
+          type: 'SOLID',
+          color: { r: 0.96, g: 0.96, b: 0.97 },
+        },
+      ],
+    }
+    const nestedChild = {
+      type: 'VECTOR',
+      fills: [],
+      parent: darkCard,
+    }
+    const pageOnlyParent = {
+      type: 'VECTOR',
+      fills: [],
+      parent: {
+        type: 'PAGE',
+        fills: [
+          {
+            type: 'SOLID',
+            color: { r: 0.1, g: 0.1, b: 0.1 },
+          },
+        ],
+      },
+    }
+
+    expect(resolveContainerContrastColor(darkCard)).toBe('#ffffff')
+    expect(resolveContainerContrastColor(lightCard)).toBe('#000000')
+    expect(resolveContainerContrastColor(nestedChild)).toBe('#ffffff')
+    expect(resolveContainerContrastColor(pageOnlyParent)).toBe('#000000')
+    expect(resolveContainerContrastColor(null)).toBe('#000000')
+
+    expect(extractSelectionStyle(darkCard).fills).toBeNull()
   })
 })
