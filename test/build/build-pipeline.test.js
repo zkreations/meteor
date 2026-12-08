@@ -24,6 +24,12 @@ import {
 } from '../../build/pipeline/svg-utils.js'
 import { buildIncludableContent } from '../../build/targets/core/includable.js'
 import { buildSpriteContent } from '../../build/targets/core/sprite.js'
+import {
+  buildFigmaPackageManifest,
+  buildPluginConfigSource,
+  buildPluginLinks,
+  buildUiHtml,
+} from '../../build/targets/figma.js'
 import { generatePackageManifests } from '../../build/targets/packages.js'
 import { PACKAGE_README_CONFIGS } from '../../build/targets/readme-data.js'
 import { buildReadme, generateReadmes } from '../../build/targets/readme.js'
@@ -411,5 +417,55 @@ describe('build pipeline utilities', () => {
     expect(existsSync(join(iconsDir, 'removed.astro'))).toBe(false)
     expect(existsSync(join(iconsDir, 'removed.d.ts'))).toBe(false)
     expect(readFileSync(join(srcDir, 'index.js'), 'utf8')).toContain('./icons/star.astro')
+  })
+
+  it('generates figma metadata, links, package manifest, and dynamic UI HTML from config', () => {
+    const manifest = buildFigmaPackageManifest({
+      name: '@meteor-icons/figma',
+      version: '0.0.1',
+      private: true,
+      description: 'Figma plugin',
+      scripts: { build: 'node ../../build/index.js --only=figma' },
+      devDependencies: { '@figma/plugin-typings': '1.143.0' },
+    })
+
+    expect(manifest.version).toBe(config.packages.defaults.version)
+    expect(manifest.author).toBe(config.packages.defaults.author)
+    expect(manifest.license).toBe(config.packages.defaults.license)
+    expect(manifest.homepage).toBe(config.packages.defaults.homepage)
+    expect(manifest.repository).toEqual(config.packages.defaults.repository)
+    expect(manifest.engines).toEqual(config.packages.defaults.engines)
+    expect(manifest.devDependencies).toEqual({ '@figma/plugin-typings': '1.143.0' })
+
+    const links = buildPluginLinks()
+    expect(links).toEqual({
+      websiteUrl: 'https://meteoricons.com/',
+      repoUrl: 'https://github.com/zkreations/meteor',
+      issuesUrl: 'https://github.com/zkreations/meteor/issues',
+      licenseUrl: 'https://github.com/zkreations/meteor/blob/main/LICENSE',
+      license: 'MIT',
+    })
+
+    const pluginConfigSource = buildPluginConfigSource({ pluginName: 'Meteor Icons' })
+    expect(pluginConfigSource).toContain('"iconPrefix":"meteor-icons"')
+    expect(pluginConfigSource).toContain(`"size":${config.runtimeDefaults.size}`)
+    expect(pluginConfigSource).toContain(`"strokeWidth":${config.runtimeDefaults.strokeWidth}`)
+
+    const html = buildUiHtml({
+      js: 'console.log(1)',
+      css: 'body{}',
+      iconCount: 512,
+      pluginName: 'Meteor Icons',
+      version: '9.9.9',
+      links,
+      icons: {
+        search: '<svg class="search-icon"></svg>',
+        info: '<svg></svg>',
+        logo: '<svg class="info-logo"></svg>',
+      },
+    })
+    expect(html).toContain('placeholder="Search 512 icons"')
+    expect(html).toContain('v9.9.9')
+    expect(html).toContain('https://github.com/zkreations/meteor/blob/main/LICENSE')
   })
 })

@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { CATALOG } from '../../packages/figma/src/generated/icons-catalog.js'
+import { PLUGIN_META, SVG_DEFAULTS } from '../../packages/figma/src/generated/plugin-config.js'
 import {
   applyMatchedStyle,
   extractSelectionStyle,
@@ -106,7 +108,12 @@ describe('figma plugin', () => {
     const codeJs = readFileSync(codeJsPath, 'utf8')
     const uiHtml = readFileSync(uiHtmlPath, 'utf8')
     expect(codeJs.length).toBeGreaterThan(1000)
+    expect(codeJs).toContain(PLUGIN_META.iconPrefix)
     expect(uiHtml).toContain('<!doctype html>')
+    expect(uiHtml).toContain(`placeholder="Search ${CATALOG.length} icons"`)
+    expect(uiHtml).toContain(PLUGIN_META.name)
+    expect(uiHtml).toContain(`value="${SVG_DEFAULTS.size}"`)
+    expect(uiHtml).toContain(`value="${SVG_DEFAULTS.strokeWidth}"`)
     expect(uiHtml).toContain('alarm-clock')
     expect(uiHtml).toContain('role="tablist"')
     expect(uiHtml).toContain('id="category-trigger"')
