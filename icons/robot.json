@@ -2,7 +2,8 @@
   "name": "robot",
   "title": "Robot",
   "categories": [
-    "devices"
+    "devices",
+    "ai"
   ],
   "tags": [
     "ai",

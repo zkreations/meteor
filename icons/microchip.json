@@ -2,7 +2,8 @@
   "name": "microchip",
   "title": "Microchip",
   "categories": [
-    "devices"
+    "devices",
+    "ai"
   ],
   "tags": [
     "hardware",
