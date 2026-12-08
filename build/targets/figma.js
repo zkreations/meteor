@@ -2,10 +2,10 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build as esbuild } from 'esbuild'
-import rootPkg from '../../package.json' with { type: 'json' }
 import config, { getPackageDirUrl, getPackageSrcDirUrl } from '../config/icons.config.js'
-import { compareAscii, logInfo, mapConcurrent, writeIfChanged } from '../pipeline/fs-utils.js'
+import { checkGeneratedFile, compareAscii, logInfo, mapConcurrent, writeIfChanged } from '../pipeline/fs-utils.js'
 import { resolveIconIr } from '../pipeline/icons-ir.js'
+import { escapeXmlAttr, nodeToMarkup } from '../pipeline/svg-utils.js'
 
 async function readMetadataMap(iconsDir, iconNames) {
   const entries = await mapConcurrent(iconNames, config.concurrency.read, async (iconName) => {
@@ -44,16 +44,13 @@ export const CATALOG = ${JSON.stringify(catalog)}
 `
 }
 
-function buildOptionRow({ id, label, tipId, hint }) {
+function buildOptionRow({ id, label, tipId, hint, infoIconSvg }) {
   return `<div class="option-item">
             <div class="switch-row">
               <div class="option-label-group">
                 <label class="option-label" for="${id}">${label}</label>
                 <button type="button" class="info-btn" data-info-toggle="${tipId}" aria-expanded="false" aria-controls="${tipId}" aria-label="About ${label}">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10"/>
-                    <path d="M12 8h.01M12 12v4"/>
-                  </svg>
+                  ${infoIconSvg}
                 </button>
               </div>
               <input id="${id}" class="switch" type="checkbox" role="switch" />
@@ -62,15 +59,103 @@ function buildOptionRow({ id, label, tipId, hint }) {
           </div>`
 }
 
-function buildUiHtml({ js, css }) {
-  const version = rootPkg.version
+function renderUiIconSvg(processedByName, iconName, extraAttrs = {}) {
+  const entry = processedByName.get(iconName)
+  if (!entry) {
+    throw new Error(`Missing UI icon "${iconName}" in icons/ catalog`)
+  }
+
+  const { class: _defaultClass, xmlns: _xmlns, ...svgDefaults } = config.defaultSvgAttributes
+  const attrs = {
+    ...svgDefaults,
+    ...extraAttrs,
+    'aria-hidden': 'true',
+  }
+
+  const attrString = Object.entries(attrs)
+    .filter(([, value]) => value !== undefined && value !== null && value !== '')
+    .map(([key, value]) => `${key}="${escapeXmlAttr(value)}"`)
+    .join(' ')
+
+  const inner = entry.nodes.map(node => nodeToMarkup(node, { selfClosing: true })).join('')
+  return `<svg ${attrString}>${inner}</svg>`
+}
+
+export function buildPluginLinks(pkgDefaults = config.packages.defaults) {
+  const websiteUrl = new URL('/', pkgDefaults.homepage).href
+  const repoUrl = pkgDefaults.repository.url
+    .replace(/^git\+/, '')
+    .replace(/\.git$/, '')
+  const issuesUrl = pkgDefaults.bugs.url
+  const licenseUrl = `${repoUrl}/blob/main/LICENSE`
+
+  return {
+    websiteUrl,
+    repoUrl,
+    issuesUrl,
+    licenseUrl,
+    license: pkgDefaults.license,
+  }
+}
+
+export function buildFigmaPackageManifest(currentPkg, pkgDefaults = config.packages.defaults) {
+  return {
+    name: currentPkg.name,
+    type: pkgDefaults.type,
+    version: pkgDefaults.version,
+    private: currentPkg.private ?? true,
+    description: currentPkg.description,
+    author: pkgDefaults.author,
+    license: pkgDefaults.license,
+    homepage: pkgDefaults.homepage,
+    repository: pkgDefaults.repository,
+    engines: pkgDefaults.engines,
+    scripts: currentPkg.scripts,
+    devDependencies: currentPkg.devDependencies,
+  }
+}
+
+export function buildPluginConfigSource({
+  pluginName,
+  iconPrefix = config.packages.entries.core.name,
+  svgDefaults = config.defaultSvgAttributes,
+  defaults = config.runtimeDefaults,
+}) {
+  const pluginMeta = {
+    name: pluginName,
+    iconPrefix,
+  }
+  const resolvedSvgDefaults = {
+    size: defaults.size,
+    strokeWidth: defaults.strokeWidth,
+    viewBox: defaults.viewBox,
+    xmlns: svgDefaults.xmlns,
+    fill: defaults.fill,
+    strokeLinecap: defaults.strokeLinecap,
+    strokeLinejoin: defaults.strokeLinejoin,
+  }
+
+  return `export const PLUGIN_META = ${JSON.stringify(pluginMeta)}\nexport const SVG_DEFAULTS = ${JSON.stringify(resolvedSvgDefaults)}\n`
+}
+
+export function buildUiHtml({
+  js,
+  css,
+  iconCount,
+  pluginName,
+  version = config.packages.defaults.version,
+  defaults = config.runtimeDefaults,
+  links = buildPluginLinks(),
+  icons,
+}) {
+  const escapedPluginName = escapeXmlAttr(pluginName)
 
   return `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Meteor Icons</title>
+    <title>${escapedPluginName}</title>
     <style>${css}</style>
   </head>
   <body>
@@ -83,11 +168,8 @@ function buildUiHtml({ js, css }) {
 
       <section id="panel-icons" class="panel panel-icons" role="tabpanel">
         <div class="search-bar">
-          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8"/>
-            <path d="m21 21-4.3-4.3"/>
-          </svg>
-          <input id="search" class="search-input" type="search" placeholder="Search 500 icons" aria-label="Search icons" autocomplete="off" spellcheck="false" autofocus />
+          ${icons.search}
+          <input id="search" class="search-input" type="search" placeholder="Search ${iconCount} icons" aria-label="Search icons" autocomplete="off" spellcheck="false" autofocus />
           <button id="category-trigger" class="select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="category-menu">
             <span id="category-label" class="select-label">All categories</span>
             <svg class="select-chevron" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -107,7 +189,7 @@ function buildUiHtml({ js, css }) {
               <svg class="prop-icon" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="2" y="2" width="8" height="8" rx="1"/>
               </svg>
-              <input id="size" class="prop-input" type="number" min="8" max="256" step="2" value="24" aria-label="Icon size" />
+              <input id="size" class="prop-input" type="number" min="8" max="256" step="2" value="${defaults.size}" aria-label="Icon size" />
               <span class="prop-unit">px</span>
             </label>
             <label class="prop-box" title="Stroke width">
@@ -116,7 +198,7 @@ function buildUiHtml({ js, css }) {
                 <path d="M2 6h8" stroke-width="1.5"/>
                 <path d="M2 9.2h8" stroke-width="2.2"/>
               </svg>
-              <input id="stroke-width" class="prop-input" type="number" min="0.5" max="4" step="0.25" value="2" aria-label="Stroke width" />
+              <input id="stroke-width" class="prop-input" type="number" min="0.5" max="4" step="0.25" value="${defaults.strokeWidth}" aria-label="Stroke width" />
               <span class="prop-unit">px</span>
             </label>
           </div>
@@ -129,18 +211,21 @@ function buildUiHtml({ js, css }) {
             label: 'Match style of selection',
             tipId: 'tip-match',
             hint: 'Copies fill, stroke color, stroke width, and effects from the selected layer onto the inserted icon.',
+            infoIconSvg: icons.info,
           })}
           ${buildOptionRow({
             id: 'opt-flatten',
             label: 'Flatten paths',
             tipId: 'tip-flatten',
             hint: 'Merges all icon shapes into a single editable vector layer inside the frame.',
+            infoIconSvg: icons.info,
           })}
           ${buildOptionRow({
             id: 'opt-lock',
             label: 'Lock layers',
             tipId: 'tip-lock',
             hint: 'Locks vector layers inside the frame to prevent accidentally dragging individual paths.',
+            infoIconSvg: icons.info,
           })}
         </div>
 
@@ -150,23 +235,20 @@ function buildUiHtml({ js, css }) {
       </section>
 
       <section id="panel-info" class="panel panel-info" role="tabpanel" hidden>
-        <svg class="info-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="10" cy="14" r="3.5"/>
-          <path d="m17 10 5-5m-6-1 2-2m-5 5h.01M7.88 4.81 4.34 8.34M22 13.31l-6.34 6.35M4.34 8.34a1 1 0 0011.32 11.32"/>
-        </svg>
-        <h1 class="info-title">Meteor Icons</h1>
-        <p class="info-version">v${version}</p>
-        <p class="info-tagline">Hand-crafted 24×24 stroke icons with editable vectors.</p>
+        ${icons.logo}
+        <h1 class="info-title">${escapedPluginName}</h1>
+        <p class="info-version">v${escapeXmlAttr(version)}</p>
+        <p class="info-tagline">Hand-crafted ${defaults.size}×${defaults.size} stroke icons with editable vectors.</p>
         <nav class="info-links" aria-label="Resources">
-          <a href="https://meteoricons.com/" target="_blank" rel="noopener noreferrer">Website</a>
-          <a href="https://github.com/zkreations/meteor" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
-          <a href="https://github.com/zkreations/meteor/issues" target="_blank" rel="noopener noreferrer">Report a bug</a>
-          <a href="https://github.com/zkreations/meteor/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License (MIT)</a>
+          <a href="${escapeXmlAttr(links.websiteUrl)}" target="_blank" rel="noopener noreferrer">Website</a>
+          <a href="${escapeXmlAttr(links.repoUrl)}" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+          <a href="${escapeXmlAttr(links.issuesUrl)}" target="_blank" rel="noopener noreferrer">Report a bug</a>
+          <a href="${escapeXmlAttr(links.licenseUrl)}" target="_blank" rel="noopener noreferrer">License (${escapeXmlAttr(links.license)})</a>
         </nav>
       </section>
 
       <footer class="footer">
-        <span>Meteor Icons v${version}</span>
+        <span>${escapedPluginName} v${escapeXmlAttr(version)}</span>
         <span id="result-count" class="footer-count"></span>
         <span id="resize-handle" class="resize-handle" title="Resize" aria-hidden="true">
           <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round">
@@ -181,11 +263,33 @@ function buildUiHtml({ js, css }) {
 `
 }
 
-export async function generateFigmaPlugin(iconIr, { iconsDir = config.iconsDir } = {}) {
+export async function generateFigmaPlugin(iconIr, { iconsDir = config.iconsDir, checkOnly = false } = {}) {
+  const pkgDirPath = fileURLToPath(getPackageDirUrl('figma'))
+  const pkgJsonPath = path.join(pkgDirPath, 'package.json')
+  const manifestPath = path.join(pkgDirPath, 'manifest.json')
+
+  const [currentPkgRaw, manifestRaw] = await Promise.all([
+    fs.readFile(pkgJsonPath, 'utf8'),
+    fs.readFile(manifestPath, 'utf8'),
+  ])
+  const currentPkg = JSON.parse(currentPkgRaw)
+  const pluginManifest = JSON.parse(manifestRaw)
+
+  const expectedPkgJson = `${JSON.stringify(buildFigmaPackageManifest(currentPkg), null, 2)}\n`
+
+  if (checkOnly) {
+    const issue = await checkGeneratedFile(pkgJsonPath, expectedPkgJson)
+    if (issue) {
+      throw new Error(`Figma package manifest out of sync:\n- packages/figma/package.json (${issue})\nRun \`pnpm build\` first.`)
+    }
+    logInfo('Verified packages/figma/package.json.')
+    return
+  }
+
   const resolvedIr = await resolveIconIr(iconIr)
   const metadataByIcon = await readMetadataMap(iconsDir, resolvedIr.iconNames)
+  const processedByName = new Map(resolvedIr.processed.map(item => [item.iconName, item]))
 
-  const pkgDirPath = fileURLToPath(getPackageDirUrl('figma'))
   const srcDirPath = fileURLToPath(getPackageSrcDirUrl('figma'))
   const generatedDirPath = path.join(srcDirPath, 'generated')
   const distDirPath = path.join(pkgDirPath, 'dist')
@@ -193,10 +297,17 @@ export async function generateFigmaPlugin(iconIr, { iconsDir = config.iconsDir }
   await fs.mkdir(generatedDirPath, { recursive: true })
   await fs.mkdir(distDirPath, { recursive: true })
 
-  await writeIfChanged(
-    path.join(generatedDirPath, 'icons-catalog.js'),
-    buildCatalogSource(resolvedIr.processed, metadataByIcon),
-  )
+  await Promise.all([
+    writeIfChanged(pkgJsonPath, expectedPkgJson),
+    writeIfChanged(
+      path.join(generatedDirPath, 'icons-catalog.js'),
+      buildCatalogSource(resolvedIr.processed, metadataByIcon),
+    ),
+    writeIfChanged(
+      path.join(generatedDirPath, 'plugin-config.js'),
+      buildPluginConfigSource({ pluginName: pluginManifest.name }),
+    ),
+  ])
 
   await esbuild({
     entryPoints: [
@@ -224,7 +335,17 @@ export async function generateFigmaPlugin(iconIr, { iconsDir = config.iconsDir }
   const uiJs = uiResult.outputFiles[0].text
   await writeIfChanged(
     path.join(distDirPath, 'ui.html'),
-    buildUiHtml({ js: uiJs, css: uiCss }),
+    buildUiHtml({
+      js: uiJs,
+      css: uiCss,
+      iconCount: resolvedIr.iconNames.length,
+      pluginName: pluginManifest.name,
+      icons: {
+        search: renderUiIconSvg(processedByName, 'search', { class: 'search-icon' }),
+        info: renderUiIconSvg(processedByName, 'circle-info'),
+        logo: renderUiIconSvg(processedByName, 'meteor', { class: 'info-logo' }),
+      },
+    }),
   )
 
   logInfo(`Figma plugin built (${resolvedIr.iconNames.length} icons): ${path.relative(config.rootDir, distDirPath)}`)

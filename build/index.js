@@ -67,7 +67,7 @@ async function runBuild() {
   }
 
   if (needsFigma) {
-    tasks.push(generateFigmaPlugin(iconIr))
+    tasks.push(generateFigmaPlugin(iconIr, { checkOnly }))
   }
 
   if (needsIconify) {
