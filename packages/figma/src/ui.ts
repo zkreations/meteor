@@ -1,4 +1,5 @@
 import { CATALOG, CATEGORIES } from './generated/icons-catalog.js'
+import { SVG_DEFAULTS } from './generated/plugin-config.js'
 import { buildIconSvg, filterIcons } from './svg-builder.js'
 
 const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="tab"]'))
@@ -21,7 +22,7 @@ const countLabel = document.getElementById('result-count') as HTMLElement
 const resizeHandle = document.getElementById('resize-handle') as HTMLElement
 const grid = document.getElementById('icon-grid') as HTMLElement
 
-const SVG_NS = 'http://www.w3.org/2000/svg'
+const SVG_NS = SVG_DEFAULTS.xmlns
 const svgParser = new DOMParser()
 
 let activeCategory = 'all'
@@ -34,11 +35,11 @@ function createCheckSvg(): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg')
   svg.setAttribute('class', 'menu-check')
   svg.setAttribute('viewBox', '0 0 12 12')
-  svg.setAttribute('fill', 'none')
+  svg.setAttribute('fill', SVG_DEFAULTS.fill)
   svg.setAttribute('stroke', 'currentColor')
   svg.setAttribute('stroke-width', '1.5')
-  svg.setAttribute('stroke-linecap', 'round')
-  svg.setAttribute('stroke-linejoin', 'round')
+  svg.setAttribute('stroke-linecap', SVG_DEFAULTS.strokeLinecap)
+  svg.setAttribute('stroke-linejoin', SVG_DEFAULTS.strokeLinejoin)
   svg.setAttribute('aria-hidden', 'true')
 
   const path = document.createElementNS(SVG_NS, 'path')
@@ -212,10 +213,10 @@ function getState() {
     category: activeCategory,
     size: Number.isFinite(size) && size >= 8
       ? size
-      : 24,
+      : SVG_DEFAULTS.size,
     strokeWidth: Number.isFinite(strokeWidth) && strokeWidth >= 0.5
       ? strokeWidth
-      : 2,
+      : SVG_DEFAULTS.strokeWidth,
     matchSelection: matchSelectionInput.checked,
     flatten: flattenInput.checked,
     lockLayers: lockInput.checked,
@@ -224,7 +225,7 @@ function getState() {
 
 function createPreviewSvg(nodes: typeof CATALOG[number]['nodes'], strokeWidth: number): Element {
   const markup = buildIconSvg(nodes, {
-    size: 24,
+    size: SVG_DEFAULTS.size,
     strokeWidth,
     color: '#000000',
   }).replace('stroke="#000000"', 'stroke="currentColor"')
@@ -290,8 +291,8 @@ function render(): void {
 }
 
 resetBtn.addEventListener('click', () => {
-  sizeInput.value = '24'
-  strokeInput.value = '2'
+  sizeInput.value = String(SVG_DEFAULTS.size)
+  strokeInput.value = String(SVG_DEFAULTS.strokeWidth)
   matchSelectionInput.checked = false
   flattenInput.checked = false
   lockInput.checked = false

@@ -1,6 +1,7 @@
 /// <reference types="@figma/plugin-typings" />
 
 import { CATALOG, CATEGORIES } from './generated/icons-catalog.js'
+import { PLUGIN_META, SVG_DEFAULTS } from './generated/plugin-config.js'
 import { applyMatchedStyle, extractSelectionStyle, resolveContainerContrastColor } from './style-matcher.js'
 import { buildIconSvg } from './svg-builder.js'
 
@@ -51,7 +52,7 @@ function insertEditableIcon(msg: InsertMessage): void {
   })
 
   const frame = figma.createNodeFromSvg(svg)
-  frame.name = `meteor-icons/${entry.name}`
+  frame.name = `${PLUGIN_META.iconPrefix}/${entry.name}`
   frame.fills = []
 
   if (msg.flatten && frame.children.length > 0) {
@@ -80,7 +81,7 @@ function insertEditableIcon(msg: InsertMessage): void {
 }
 
 async function buildCommunityLibrary(): Promise<void> {
-  const PAGE_NAME = 'Meteor Icons'
+  const PAGE_NAME = PLUGIN_META.name
   let libraryPage = figma.root.children.find(
     page => page.type === 'PAGE' && page.name === PAGE_NAME,
   ) as PageNode | undefined
@@ -97,7 +98,7 @@ async function buildCommunityLibrary(): Promise<void> {
   }
 
   const COLUMNS = 12
-  const CELL = 24
+  const CELL = SVG_DEFAULTS.size
   const GAP = 24
   const PADDING = 32
   let sectionY = 0
@@ -141,13 +142,13 @@ async function buildCommunityLibrary(): Promise<void> {
 
       const svg = buildIconSvg(entry.nodes, {
         size: CELL,
-        strokeWidth: 2,
+        strokeWidth: SVG_DEFAULTS.strokeWidth,
         color: '#000000',
       })
       const svgFrame = figma.createNodeFromSvg(svg)
 
       const component = figma.createComponent()
-      component.name = `meteor-icons/${entry.name}`
+      component.name = `${PLUGIN_META.iconPrefix}/${entry.name}`
       component.description = [
         entry.title,
         entry.categories.length

@@ -1,3 +1,5 @@
+import { SVG_DEFAULTS } from './generated/plugin-config.js'
+
 export interface FigmaIconNode {
   tag: string
   attrs?: Record<string, string | number | boolean>
@@ -61,18 +63,18 @@ export function sanitizeHexColor(color?: string): string {
 
 export function buildIconSvg(
   nodes: FigmaIconNode[],
-  { size = 24, strokeWidth = 2, color = '#000000' }: SvgBuildOptions = {},
+  { size = SVG_DEFAULTS.size, strokeWidth = SVG_DEFAULTS.strokeWidth, color = '#000000' }: SvgBuildOptions = {},
 ): string {
   const resolvedSize = Number.isFinite(size) && size > 0
     ? size
-    : 24
+    : SVG_DEFAULTS.size
   const resolvedStroke = Number.isFinite(strokeWidth) && strokeWidth > 0
     ? strokeWidth
-    : 2
+    : SVG_DEFAULTS.strokeWidth
   const resolvedColor = sanitizeHexColor(color)
   const inner = nodes.map(serializeNode).join('')
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${resolvedSize}" height="${resolvedSize}" viewBox="0 0 24 24" fill="none" stroke="${resolvedColor}" stroke-width="${resolvedStroke}" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`
+  return `<svg xmlns="${SVG_DEFAULTS.xmlns}" width="${resolvedSize}" height="${resolvedSize}" viewBox="${SVG_DEFAULTS.viewBox}" fill="${SVG_DEFAULTS.fill}" stroke="${resolvedColor}" stroke-width="${resolvedStroke}" stroke-linecap="${SVG_DEFAULTS.strokeLinecap}" stroke-linejoin="${SVG_DEFAULTS.strokeLinejoin}">${inner}</svg>`
 }
 
 function scoreMatch(entry: FigmaIconEntry, query: string): number {
