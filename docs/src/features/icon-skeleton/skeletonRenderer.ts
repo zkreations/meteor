@@ -20,7 +20,7 @@ export const SKELETON_CONFIG = {
     preserveAspectRatio: 'xMidYMid meet',
   },
   classes: {
-    parent: 'opacity-0 transition-opacity duration-1000',
+    parent: 'opacity-0 transition-opacity duration-200 ease-out',
     parentVisible: 'opacity-100',
     path: 'stroke-on-surface/40',
     nonPath: 'stroke-brand-active/90',
@@ -452,7 +452,7 @@ export function renderSkeletonSvg(
   const strokeLayer = createSvgEl('g', {
     'data-skeleton-stroke-layer': '',
     'fill': 'none',
-    'class': `${SKELETON_CONFIG.classes.path} transition-opacity duration-150`,
+    'class': `${SKELETON_CONFIG.classes.path} transition-opacity duration-150 ease-out`,
     'stroke-width': metrics.pathStrokeWidth,
     'stroke-linecap': 'round',
     'stroke-linejoin': 'round',

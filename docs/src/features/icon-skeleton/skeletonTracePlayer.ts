@@ -26,12 +26,8 @@ function easeTimeAtFraction(u: number): number {
 }
 
 function getSegmentEasing(index: number, total: number): string {
-  if (total === 1)
-    return 'cubic-bezier(0.45, 0, 0.15, 1)'
-  if (index === 0)
-    return 'cubic-bezier(0.4, 0, 1, 1)'
-  if (index === total - 1)
-    return 'cubic-bezier(0, 0, 0.2, 1)'
+  if (total === 1 || index === 0 || index === total - 1)
+    return 'cubic-bezier(0.23, 1, 0.32, 1)'
   return 'linear'
 }
 

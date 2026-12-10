@@ -17,10 +17,10 @@ const twitterUrl = 'https://x.com/intent/tweet?text=Meteor%20Icons%20-%20Open%20
       <span class="badge">{version}</span>
     </a>
     <nav class="flex items-center gap-4 text-sm">
-      <a href={githubUrl} target="_blank" rel="noreferrer" class="transition hover:text-brand-active" aria-label="GitHub repository">
+      <a href={githubUrl} target="_blank" rel="noreferrer" class="transition-colors hover:text-brand-active" aria-label="GitHub repository">
         <Github class="w-5 h-5"/>
       </a>
-      <a href={twitterUrl} target="_blank" rel="noreferrer" class="transition hover:text-brand-active" aria-label="Twitter share">
+      <a href={twitterUrl} target="_blank" rel="noreferrer" class="transition-colors hover:text-brand-active" aria-label="Twitter share">
         <X class="w-5 h-5"/>
       </a>
       <button
@@ -28,7 +28,7 @@ const twitterUrl = 'https://x.com/intent/tweet?text=Meteor%20Icons%20-%20Open%20
         type="button"
         aria-label="Switch to dark mode"
         data-theme="light"
-        class="transition rounded-full p-2 bg-surface-container hover:bg-surface-container-high cursor-pointer"
+        class="transition-[background-color,scale] duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100 rounded-full p-2 bg-surface-container hover:bg-surface-container-high cursor-pointer"
       >
         <Moon class="w-5 h-5 hidden dark:block"/>
         <Sun class="w-5 h-5 block dark:hidden"/>

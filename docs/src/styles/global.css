@@ -19,10 +19,14 @@
   --color-outline: var(--color-zinc-200);
   --color-scrim: rgb(9 9 11 / 0.5);
 
-  --animate-shake: shake 1s ease-in-out infinite;
-  --animate-float: float 2s ease-in-out infinite;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
-  --default-transition-duration: 300ms;
+  --animate-shake: shake 1s var(--ease-in-out) infinite;
+  --animate-float: float 2s var(--ease-in-out) infinite;
+
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: ease;
 }
 
 .dark {
@@ -73,8 +77,8 @@ body {
   @apply bg-surface text-on-surface-variant overflow-x-hidden antialiased;
 }
 
-body, html {
-  @apply scroll-smooth;
+html {
+  @apply motion-safe:scroll-smooth;
 }
 
 @layer components {
@@ -100,7 +104,11 @@ body, html {
   }
 
   .dropdown {
-    @apply absolute top-full mt-2 z-50 flex flex-col max-w-[calc(100vw-1.5rem)] max-h-[calc(100dvh-6rem)] overflow-hidden bg-surface border border-outline shadow-xl rounded-lg opacity-0 invisible pointer-events-none scale-95 -translate-y-1 transform-gpu transition-[opacity,transform,scale,translate,visibility] duration-150 motion-reduce:transition-none;
+    @apply absolute top-full mt-2 z-50 flex flex-col max-w-[calc(100vw-1.5rem)] max-h-[calc(100dvh-6rem)] overflow-hidden bg-surface border border-outline shadow-xl rounded-lg opacity-0 invisible pointer-events-none scale-95 -translate-y-1 transition-[opacity,scale,translate,visibility] duration-150 ease-out motion-reduce:scale-100 motion-reduce:translate-y-0;
+  }
+
+  .dropdown[data-flip-up="true"]:not(.dropdown-visible) {
+    @apply translate-y-1 motion-reduce:translate-y-0;
   }
 
   .dropdown-visible {
@@ -136,7 +144,7 @@ body, html {
   }
 
   .modal {
-    @apply pointer-events-none opacity-0 transition-opacity fixed inset-0 z-50 items-center justify-center bg-scrim p-4 flex;
+    @apply pointer-events-none opacity-0 transition-opacity duration-200 ease-out fixed inset-0 z-50 items-center justify-center bg-scrim p-4 flex;
   }
 
   .modal-open {
@@ -144,15 +152,15 @@ body, html {
   }
 
   .modal-dialog {
-    @apply -translate-y-4 transition-transform w-full max-w-xl rounded-lg bg-surface md:p-7 p-5 shadow-xl flex flex-col gap-5;
+    @apply scale-[0.96] opacity-0 transition-[opacity,scale] duration-200 ease-out motion-reduce:scale-100 w-full max-w-xl rounded-lg bg-surface md:p-7 p-5 shadow-xl flex flex-col gap-5;
   }
 
   .modal-dialog-open {
-    @apply translate-y-0;
+    @apply scale-100 opacity-100;
   }
 
   .btn {
-    @apply inline-flex items-center gap-2 h-12 px-3 rounded-md whitespace-nowrap bg-surface-container cursor-pointer transition-colors hover:bg-surface-container-high focus:outline-none focus-visible:outline-2 focus-visible:outline-brand-active;
+    @apply inline-flex items-center gap-2 h-12 px-3 rounded-md whitespace-nowrap bg-surface-container cursor-pointer transition-[background-color,scale] duration-150 ease-out hover:bg-surface-container-high active:scale-[0.97] motion-reduce:active:scale-100 focus:outline-none focus-visible:outline-2 focus-visible:outline-brand-active;
   }
 
   .icon-slider {
@@ -177,7 +185,7 @@ body, html {
   }
 
   .icon-filters {
-    @apply z-10 flex gap-4 items-center p-3 bg-surface border border-outline shadow-lg transition focus-within:border-brand-active focus-within:ring-4 ring-brand-active/10 rounded-lg sticky top-2;
+    @apply z-10 flex gap-4 items-center p-3 bg-surface border border-outline shadow-lg transition-colors focus-within:border-brand-active focus-within:ring-4 ring-brand-active/10 rounded-lg sticky top-2;
   }
 
   .badge {
@@ -213,7 +221,7 @@ body, html {
 
   .icon-card {
     contain: layout style paint;
-    @apply flex flex-col items-center justify-center gap-2 rounded-lg border border-outline text-center aspect-square transition hover:border-brand-active focus-within:border-brand-active relative;
+    @apply flex flex-col items-center justify-center gap-2 rounded-lg border border-outline text-center aspect-square transition-colors duration-100 hover:border-brand-active focus-within:border-brand-active relative;
   }
 
   .icon-card-trigger {
@@ -221,11 +229,11 @@ body, html {
   }
 
   .icon-preview {
-    @apply flex flex-col gap-2 items-center justify-center transition text-on-surface;
+    @apply flex flex-col gap-2 items-center justify-center text-on-surface;
   }
 
   .icon-action {
-    @apply items-center justify-center py-3 transition h-auto w-full;
+    @apply items-center justify-center py-3 h-auto w-full;
   }
 
   .text-hidden {
@@ -244,11 +252,17 @@ body, html {
   }
 
   .toast-item {
-    @apply transition flex items-center gap-2.5 bg-inverse-surface text-on-inverse-surface px-4 py-3 rounded-full shadow-lg whitespace-nowrap;
+    @apply transition-[opacity,translate] duration-400 ease-[ease] motion-reduce:duration-200 flex items-center gap-2.5 bg-inverse-surface text-on-inverse-surface px-4 py-3 rounded-full shadow-lg whitespace-nowrap;
   }
 
   .toast-item:not(.is-visible) {
-    @apply opacity-0 translate-y-4;
+    @apply opacity-0 translate-y-full motion-reduce:translate-y-0;
+  }
+
+  .toast-item.is-visible {
+    @starting-style {
+      @apply opacity-0 translate-y-full motion-reduce:translate-y-0;
+    }
   }
 
   .scrollbar::-webkit-scrollbar {

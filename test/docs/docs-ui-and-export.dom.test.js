@@ -45,6 +45,15 @@ describe('docs toast, themeToggle, lazyLoadIcons, and IconClipboard', () => {
     const secondToast = document.querySelector('#toast-container .toast-item')
     expect(secondToast.classList.contains('is-visible')).toBe(false)
 
+    // Re-triggering while exiting cancels pending exit listener and restores visibility
+    showToast('Interrupted exit', 1000)
+    expect(secondToast.classList.contains('is-visible')).toBe(true)
+    expect(secondToast.textContent).toBe('Interrupted exit')
+    secondToast.dispatchEvent(new Event('transitionend'))
+    expect(document.querySelector('#toast-container .toast-item')).toBe(secondToast)
+
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(secondToast.classList.contains('is-visible')).toBe(false)
     secondToast.dispatchEvent(new Event('transitionend'))
     expect(document.getElementById('toast-container')).toBeNull()
 

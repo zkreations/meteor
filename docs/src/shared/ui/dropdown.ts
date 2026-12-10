@@ -111,6 +111,8 @@ function resetPanelPosition(targetEl: HTMLElement): void {
   targetEl.style.marginTop = ''
   targetEl.style.marginBottom = ''
   targetEl.style.maxHeight = ''
+  targetEl.style.transformOrigin = ''
+  delete targetEl.dataset.flipUp
 }
 
 function applyPanelPlacement(targetEl: HTMLElement, buttonEl: HTMLElement, preferRight: boolean): void {
@@ -129,21 +131,29 @@ function applyPanelPlacement(targetEl: HTMLElement, buttonEl: HTMLElement, prefe
   if (panelWidth === 0)
     return
 
+  const triggerRect = buttonEl.getBoundingClientRect()
+  const wrapperRect = wrapper.getBoundingClientRect()
   const { left, flipUp, maxHeight } = computeDropdownPlacement({
     viewportWidth,
     viewportHeight,
-    triggerRect: buttonEl.getBoundingClientRect(),
-    wrapperRect: wrapper.getBoundingClientRect(),
+    triggerRect,
+    wrapperRect,
     panelWidth,
     panelHeight,
     preferRight,
   })
 
+  const triggerCenterX = (triggerRect.left + triggerRect.right) / 2
+  const panelLeft = wrapperRect.left + left
+  const originX = Math.max(0, Math.min(panelWidth, triggerCenterX - panelLeft))
+
   targetEl.style.left = `${left}px`
   targetEl.style.right = 'auto'
   targetEl.style.maxHeight = `${maxHeight}px`
+  targetEl.style.transformOrigin = `${Math.round(originX)}px ${flipUp ? 'bottom' : 'top'}`
 
   if (flipUp) {
+    targetEl.dataset.flipUp = 'true'
     targetEl.style.top = 'auto'
     targetEl.style.bottom = '100%'
     targetEl.style.marginTop = '0px'
@@ -292,10 +302,10 @@ export function initDropdown(
     isOpen = true
     targetEl.inert = false
     targetEl.removeAttribute('aria-hidden')
+    positionPanel()
     buttonEl.classList.add(activeClass)
     targetEl.classList.add(activeClass)
     buttonEl.setAttribute('aria-expanded', 'true')
-    positionPanel()
 
     document.addEventListener('click', handleClickOutside)
     document.addEventListener('focusin', handleFocusOutside)
