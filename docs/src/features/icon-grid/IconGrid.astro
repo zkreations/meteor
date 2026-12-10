@@ -28,11 +28,16 @@ icons.forEach((icon) => {
 const sortedGroups = Array.from(groupedIcons.entries()).sort(([a], [b]) =>
   a.localeCompare(b)
 )
+
+const categories = sortedGroups.map(([name, items]) => ({
+  name,
+  count: items.length,
+}))
 ---
 
 <main id="icons" class="py-10 wrapper">
   <div class="flex flex-col gap-8" data-icon-grid>
-    <IconFilters total={icons.length} />
+    <IconFilters total={icons.length} categories={categories} />
 
     <div data-search-view hidden class="flex flex-col gap-8">
       <section data-search-primary>

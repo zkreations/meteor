@@ -1,5 +1,4 @@
 ---
-import { getCollection } from 'astro:content'
 import Grid from '@meteor-icons/astro/icons/grid'
 import Rotate from '@meteor-icons/astro/icons/rotate'
 import Search from '@meteor-icons/astro/icons/search'
@@ -8,29 +7,18 @@ import Dropdown from '@components/Dropdown.astro'
 import { capitalize } from '@shared/stringCase'
 import IconSettings from '../icon-settings/IconSettings.astro'
 
+interface CategorySummary {
+  name: string
+  count: number
+}
+
 interface Props {
-  total: number,
+  total: number
+  categories: readonly CategorySummary[]
   class?: string
 }
 
-const { total, class: className = '' } = Astro.props
-const entries = await getCollection('icons')
-
-const categoriesMap = new Map<string, { name: string; count: number }>()
-
-entries.forEach(entry => {
-  if (entry.data.categories) {
-    entry.data.categories.forEach((category: string) => {
-      if (!categoriesMap.has(category)) {
-        categoriesMap.set(category, { name: category, count: 1 })
-      } else {
-        categoriesMap.get(category)!.count += 1
-      }
-    })
-  }
-})
-
-const categories = Array.from(categoriesMap.values()).sort((a, b) => a.name.localeCompare(b.name))
+const { total, categories, class: className = '' } = Astro.props
 ---
 
 <div

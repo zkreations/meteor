@@ -1,11 +1,15 @@
-import type { IconPayload, SearchAPIResponse } from '../../pages/api/icons-search.json'
-import type { SearchableIcon } from './iconSearchMatch'
+import type { IconPayload, SearchableIcon, SearchAPIResponse } from './iconSearchMatch'
 import { debounce } from '@shared/debounce'
 import { getIconSvgByName } from '@shared/dom/iconRegistry'
 import { ICON_CATEGORY_CHANGE } from '@shared/events/iconCategoryChange'
 import { capitalize, normalize } from '@shared/stringCase'
 import { cloneSvg } from '@shared/svg/svg'
 import { partitionRankedResults, rankIcons } from './iconSearchMatch'
+
+interface SectionCacheEntry {
+  cards: HTMLElement[]
+  countEl: Element | null
+}
 
 async function fetchSearchIndex(): Promise<SearchAPIResponse | null> {
   try {
@@ -20,32 +24,13 @@ async function fetchSearchIndex(): Promise<SearchAPIResponse | null> {
   }
 }
 
-export function initIconSearch(root: HTMLElement) {
-  const searchInput = root.querySelector<HTMLInputElement>('[data-icon-search]')
-  const emptyState = root.querySelector<HTMLElement>('[data-icon-empty]')
-  const categoryLabel = root.querySelector('[data-category-label]')
-  const categoryIconSlot = root.querySelector<HTMLElement>('[data-category-icon]')
-  const searchView = root.querySelector<HTMLElement>('[data-search-view]')
-  const searchPrimaryTitle = root.querySelector('[data-search-primary-title]')
-  const searchPrimaryCount = root.querySelector('[data-search-primary-count]')
-  const searchPrimaryEmpty = root.querySelector<HTMLElement>('[data-search-primary-empty]')
-  const searchPrimaryGrid = root.querySelector<HTMLElement>('[data-search-primary-grid]')
-  const searchSecondary = root.querySelector<HTMLElement>('[data-search-secondary]')
-  const searchSecondaryCount = root.querySelector('[data-search-secondary-count]')
-  const searchSecondaryGrid = root.querySelector<HTMLElement>('[data-search-secondary-grid]')
-
+function buildCatalogIndex(root: HTMLElement) {
   const sections = [
     ...root.querySelectorAll<HTMLElement>('section[data-section]'),
   ]
-  const categoryButtons = [
-    ...root.querySelectorAll<HTMLElement>('[data-category]'),
-  ]
-
-  const defaultCategoryIcon = categoryIconSlot?.querySelector('svg')?.cloneNode(true) as SVGElement | undefined
-  const categoryIconMap = new Map<string, string>()
   const cardTemplateByName = new Map<string, HTMLElement>()
   const fallbackIconsByName = new Map<string, IconPayload>()
-  const sectionCache = new Map<HTMLElement, { cards: HTMLElement[], countEl: Element | null }>()
+  const sectionCache = new Map<HTMLElement, SectionCacheEntry>()
 
   sections.forEach((section) => {
     const sectionCategory = section.dataset.section ?? ''
@@ -86,19 +71,92 @@ export function initIconSearch(root: HTMLElement) {
     }
   })
 
+  return {
+    sections,
+    sectionCache,
+    cardTemplateByName,
+    fallbackIconsByName,
+  }
+}
+
+function createSearchCard(template: HTMLElement | undefined): HTMLElement | null {
+  if (!template)
+    return null
+
+  const clone = template.cloneNode(true) as HTMLElement
+  clone.querySelector('.icon-preview svg')?.classList.remove('hidden!')
+  return clone
+}
+
+function syncUrlParams(activeCategory: string, queryValue: string): void {
+  const url = new URL(window.location.href)
+
+  if (activeCategory === 'all') {
+    url.searchParams.delete('category')
+  }
+  else {
+    url.searchParams.set('category', activeCategory)
+  }
+
+  if (queryValue) {
+    url.searchParams.set('q', queryValue)
+  }
+  else {
+    url.searchParams.delete('q')
+  }
+
+  if (url.href !== window.location.href) {
+    window.history.replaceState(null, '', url)
+  }
+}
+
+function dispatchCategoryChange(svg: SVGElement | null, name: string | null): void {
+  document.dispatchEvent(new CustomEvent(ICON_CATEGORY_CHANGE, {
+    detail: { svg, name },
+  }))
+}
+
+export function initIconSearch(root: HTMLElement): () => void {
+  const searchInput = root.querySelector<HTMLInputElement>('[data-icon-search]')
+  const emptyState = root.querySelector<HTMLElement>('[data-icon-empty]')
+  const categoryLabel = root.querySelector('[data-category-label]')
+  const categoryIconSlot = root.querySelector<HTMLElement>('[data-category-icon]')
+  const searchView = root.querySelector<HTMLElement>('[data-search-view]')
+  const searchPrimaryTitle = root.querySelector('[data-search-primary-title]')
+  const searchPrimaryCount = root.querySelector('[data-search-primary-count]')
+  const searchPrimaryEmpty = root.querySelector<HTMLElement>('[data-search-primary-empty]')
+  const searchPrimaryGrid = root.querySelector<HTMLElement>('[data-search-primary-grid]')
+  const searchSecondary = root.querySelector<HTMLElement>('[data-search-secondary]')
+  const searchSecondaryCount = root.querySelector('[data-search-secondary-count]')
+  const searchSecondaryGrid = root.querySelector<HTMLElement>('[data-search-secondary-grid]')
+
+  const categoryButtons = [
+    ...root.querySelectorAll<HTMLElement>('[data-category]'),
+  ]
+  const defaultCategoryIcon = categoryIconSlot?.querySelector('svg')?.cloneNode(true) as SVGElement | undefined
+  const categoryIconMap = new Map<string, string>()
+
+  const {
+    sections,
+    sectionCache,
+    cardTemplateByName,
+    fallbackIconsByName,
+  } = buildCatalogIndex(root)
+
   let loadedIcons: SearchableIcon[] | null = null
   let activeCategory = 'all'
+  let destroyed = false
 
   const getSearchableIcons = (): readonly SearchableIcon[] => {
     return loadedIcons ?? Array.from(fallbackIconsByName.values())
   }
 
-  const getCategorySvg = (name?: string) =>
-    name
-      ? getIconSvgByName(name, root)
+  const getActiveIconSvg = () => {
+    const iconName = categoryIconMap.get(activeCategory)
+    return iconName
+      ? getIconSvgByName(iconName, root)
       : null
-
-  const getActiveIconSvg = () => getCategorySvg(categoryIconMap.get(activeCategory))
+  }
 
   const updateCategoryIcon = () => {
     if (!categoryIconSlot)
@@ -114,7 +172,6 @@ export function initIconSearch(root: HTMLElement) {
       const isSelected = btn === selectedButton
       btn.classList.toggle('dropdown-item-active', isSelected)
       btn.setAttribute('aria-current', String(isSelected))
-      btn.querySelector('[aria-hidden="true"]')?.classList.toggle('opacity-0', !isSelected)
     })
 
     if (categoryLabel && selectedButton) {
@@ -122,15 +179,10 @@ export function initIconSearch(root: HTMLElement) {
     }
   }
 
-  const createSearchCard = (name: string): HTMLElement | null => {
-    const template = cardTemplateByName.get(name)
-    if (!template)
-      return null
-
-    const clone = template.cloneNode(true) as HTMLElement
-    clone.classList.remove('hidden!')
-    clone.querySelector('.icon-preview svg')?.classList.remove('!hidden')
-    return clone
+  const mapNamesToCards = (items: readonly SearchableIcon[]): HTMLElement[] => {
+    return items
+      .map(item => createSearchCard(cardTemplateByName.get(item.name)))
+      .filter((card): card is HTMLElement => card !== null)
   }
 
   const renderCategorySections = () => {
@@ -152,10 +204,6 @@ export function initIconSearch(root: HTMLElement) {
         continue
       }
 
-      for (const card of cards) {
-        card.classList.remove('hidden!')
-      }
-
       if (countEl) {
         countEl.textContent = `${cards.length}`
       }
@@ -166,6 +214,51 @@ export function initIconSearch(root: HTMLElement) {
     }
 
     emptyState?.classList.toggle('hidden', visibleSections > 0)
+  }
+
+  const renderPrimarySearchGroup = (inCategory: readonly SearchableIcon[]) => {
+    if (!searchPrimaryGrid)
+      return
+
+    if (searchPrimaryTitle) {
+      searchPrimaryTitle.textContent = activeCategory === 'all'
+        ? 'Results'
+        : capitalize(activeCategory)
+    }
+    if (searchPrimaryCount) {
+      searchPrimaryCount.textContent = `${inCategory.length}`
+    }
+
+    if (inCategory.length > 0) {
+      searchPrimaryGrid.replaceChildren(...mapNamesToCards(inCategory))
+      searchPrimaryGrid.hidden = false
+      if (searchPrimaryEmpty)
+        searchPrimaryEmpty.hidden = true
+      return
+    }
+
+    searchPrimaryGrid.replaceChildren()
+    searchPrimaryGrid.hidden = true
+    if (searchPrimaryEmpty) {
+      searchPrimaryEmpty.textContent = `No matches in ${capitalize(activeCategory)}.`
+      searchPrimaryEmpty.hidden = false
+    }
+  }
+
+  const renderSecondarySearchGroup = (otherCategories: readonly SearchableIcon[]) => {
+    if (!searchSecondary || !searchSecondaryGrid)
+      return
+
+    if (activeCategory !== 'all' && otherCategories.length > 0) {
+      searchSecondaryGrid.replaceChildren(...mapNamesToCards(otherCategories))
+      if (searchSecondaryCount)
+        searchSecondaryCount.textContent = `${otherCategories.length}`
+      searchSecondary.hidden = false
+      return
+    }
+
+    searchSecondaryGrid.replaceChildren()
+    searchSecondary.hidden = true
   }
 
   const renderSearchResults = (query: string) => {
@@ -191,53 +284,8 @@ export function initIconSearch(root: HTMLElement) {
 
     emptyState?.classList.add('hidden')
     searchView.hidden = false
-
-    if (searchPrimaryTitle) {
-      searchPrimaryTitle.textContent = activeCategory === 'all'
-        ? 'Results'
-        : capitalize(activeCategory)
-    }
-    if (searchPrimaryCount) {
-      searchPrimaryCount.textContent = `${inCategory.length}`
-    }
-
-    if (inCategory.length > 0) {
-      const primaryCards = inCategory
-        .map(item => createSearchCard(item.name))
-        .filter((card): card is HTMLElement => card !== null)
-
-      searchPrimaryGrid.replaceChildren(...primaryCards)
-      searchPrimaryGrid.hidden = false
-      if (searchPrimaryEmpty) {
-        searchPrimaryEmpty.hidden = true
-      }
-    }
-    else {
-      searchPrimaryGrid.replaceChildren()
-      searchPrimaryGrid.hidden = true
-      if (searchPrimaryEmpty) {
-        searchPrimaryEmpty.textContent = `No matches in ${capitalize(activeCategory)}.`
-        searchPrimaryEmpty.hidden = false
-      }
-    }
-
-    if (searchSecondary && searchSecondaryGrid) {
-      if (activeCategory !== 'all' && otherCategories.length > 0) {
-        const secondaryCards = otherCategories
-          .map(item => createSearchCard(item.name))
-          .filter((card): card is HTMLElement => card !== null)
-
-        searchSecondaryGrid.replaceChildren(...secondaryCards)
-        if (searchSecondaryCount) {
-          searchSecondaryCount.textContent = `${otherCategories.length}`
-        }
-        searchSecondary.hidden = false
-      }
-      else {
-        searchSecondaryGrid.replaceChildren()
-        searchSecondary.hidden = true
-      }
-    }
+    renderPrimarySearchGroup(inCategory)
+    renderSecondarySearchGroup(otherCategories)
   }
 
   const updateVisibleIcons = () => {
@@ -250,30 +298,11 @@ export function initIconSearch(root: HTMLElement) {
     renderSearchResults(query)
   }
 
-  const syncUrlParams = () => {
-    const url = new URL(window.location.href)
-
-    if (activeCategory === 'all') {
-      url.searchParams.delete('category')
-    }
-    else {
-      url.searchParams.set('category', activeCategory)
-    }
-
-    const queryValue = searchInput?.value.trim() ?? ''
-    if (queryValue) {
-      url.searchParams.set('q', queryValue)
-    }
-    else {
-      url.searchParams.delete('q')
-    }
-
-    if (url.href !== window.location.href) {
-      window.history.replaceState(null, '', url)
-    }
+  const syncUrl = () => {
+    syncUrlParams(activeCategory, searchInput?.value.trim() ?? '')
   }
 
-  const selectCategory = (categoryName: string, { syncUrl = true, emitEvent = true } = {}) => {
+  const selectCategory = (categoryName: string, { syncUrl: shouldSyncUrl = true, emitEvent = true } = {}) => {
     const targetButton = categoryButtons.find(btn => btn.dataset.category === categoryName)
       ?? categoryButtons.find(btn => btn.dataset.category === 'all')
 
@@ -283,17 +312,12 @@ export function initIconSearch(root: HTMLElement) {
     updateCategoryIcon()
     updateVisibleIcons()
 
-    if (syncUrl) {
-      syncUrlParams()
+    if (shouldSyncUrl) {
+      syncUrl()
     }
 
     if (emitEvent) {
-      document.dispatchEvent(new CustomEvent(ICON_CATEGORY_CHANGE, {
-        detail: {
-          svg: getActiveIconSvg(),
-          name: categoryIconMap.get(activeCategory) ?? null,
-        },
-      }))
+      dispatchCategoryChange(getActiveIconSvg(), categoryIconMap.get(activeCategory) ?? null)
     }
   }
 
@@ -309,7 +333,7 @@ export function initIconSearch(root: HTMLElement) {
     selectCategory(initialCategory, { syncUrl: false, emitEvent: false })
   }
 
-  root.addEventListener('click', (e) => {
+  const handleRootClick = (e: MouseEvent) => {
     const target = e.target as HTMLElement
 
     if (target.closest('[data-clear-category-inline]')) {
@@ -321,17 +345,20 @@ export function initIconSearch(root: HTMLElement) {
     if (button) {
       selectCategory(button.dataset.category ?? 'all')
     }
-  })
+  }
 
-  searchInput?.addEventListener('input', debounce(() => {
+  const handleSearchInput = debounce(() => {
     updateVisibleIcons()
-    syncUrlParams()
-  }, 300))
+    syncUrl()
+  }, 300)
+
+  root.addEventListener('click', handleRootClick)
+  searchInput?.addEventListener('input', handleSearchInput)
 
   applyInitialUrlState()
 
   void fetchSearchIndex().then((payload) => {
-    if (!payload)
+    if (!payload || destroyed)
       return
 
     loadedIcons = payload.icons
@@ -341,12 +368,13 @@ export function initIconSearch(root: HTMLElement) {
     updateVisibleIcons()
 
     if (activeCategory !== 'all') {
-      document.dispatchEvent(new CustomEvent(ICON_CATEGORY_CHANGE, {
-        detail: {
-          svg: getActiveIconSvg(),
-          name: categoryIconMap.get(activeCategory) ?? null,
-        },
-      }))
+      dispatchCategoryChange(getActiveIconSvg(), categoryIconMap.get(activeCategory) ?? null)
     }
   })
+
+  return () => {
+    destroyed = true
+    root.removeEventListener('click', handleRootClick)
+    searchInput?.removeEventListener('input', handleSearchInput)
+  }
 }

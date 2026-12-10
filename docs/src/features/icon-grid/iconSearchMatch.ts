@@ -1,5 +1,23 @@
 import { normalize } from '@shared/stringCase'
 
+export interface IconPayload {
+  name: string
+  title?: string
+  categories: string[]
+  tags: string[]
+  keywords: string[]
+}
+
+export interface CategoryPayload {
+  name: string
+  icon: string
+}
+
+export interface SearchAPIResponse {
+  icons: IconPayload[]
+  categories: CategoryPayload[]
+}
+
 export interface SearchableIcon {
   name: string
   title?: string

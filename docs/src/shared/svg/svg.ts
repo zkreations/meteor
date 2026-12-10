@@ -1,7 +1,7 @@
 export function cloneSvg(svg: SVGElement, size?: number): SVGElement {
   const clone = svg.cloneNode(true) as SVGElement
   clone.removeAttribute('style')
-  clone.classList.remove('!hidden')
+  clone.classList.remove('hidden!')
   clone.querySelectorAll('*').forEach(el => el.removeAttribute('style'))
   if (size !== undefined) {
     clone.setAttribute('width', String(size))

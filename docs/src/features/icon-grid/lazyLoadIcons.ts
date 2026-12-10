@@ -15,10 +15,10 @@ export function initLazyLoadIcons(root: HTMLElement) {
           return
 
         if (entry.isIntersecting) {
-          preview.classList.remove('!hidden')
+          preview.classList.remove('hidden!')
         }
         else {
-          preview.classList.add('!hidden')
+          preview.classList.add('hidden!')
         }
       })
     },

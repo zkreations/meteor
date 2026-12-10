@@ -34,7 +34,7 @@ const SEARCH_PAYLOAD = {
 }
 
 function createSearchDom({ hideOriginalSvg = false } = {}) {
-  const hiddenSvgClass = hideOriginalSvg ? ' class="!hidden"' : ''
+  const hiddenSvgClass = hideOriginalSvg ? ' class="hidden!"' : ''
 
   document.body.innerHTML = `
     <div data-icon-grid>
@@ -83,28 +83,28 @@ function createSearchDom({ hideOriginalSvg = false } = {}) {
       <section data-section="arrows">
         <h2>Arrows <span data-section-count>1</span></h2>
         <article data-name="arrow-home" class="icon-card">
-          <span class="icon-preview"><svg${hiddenSvgClass} viewBox="0 0 24 24"><path d="M5 12h14" /></svg></span>
+          <span class="icon-preview" data-icon-svg-host><svg${hiddenSvgClass} viewBox="0 0 24 24"><path d="M5 12h14" /></svg></span>
         </article>
       </section>
 
       <section data-section="devices">
         <h2>Devices <span data-section-count>1</span></h2>
         <article data-name="alarm-clock" class="icon-card">
-          <span class="icon-preview"><svg${hiddenSvgClass} viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /></svg></span>
+          <span class="icon-preview" data-icon-svg-host><svg${hiddenSvgClass} viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /></svg></span>
         </article>
       </section>
 
       <section data-section="general">
         <h2>General <span data-section-count>1</span></h2>
         <article data-name="home" class="icon-card">
-          <span class="icon-preview"><svg${hiddenSvgClass} viewBox="0 0 24 24"><path d="M3 10l9-7 9 7" /></svg></span>
+          <span class="icon-preview" data-icon-svg-host><svg${hiddenSvgClass} viewBox="0 0 24 24"><path d="M3 10l9-7 9 7" /></svg></span>
         </article>
       </section>
 
       <section data-section="navigation">
         <h2>Navigation <span data-section-count>1</span></h2>
         <article data-name="home" class="icon-card">
-          <span class="icon-preview"><svg${hiddenSvgClass} viewBox="0 0 24 24"><path d="M3 10l9-7 9 7" /></svg></span>
+          <span class="icon-preview" data-icon-svg-host><svg${hiddenSvgClass} viewBox="0 0 24 24"><path d="M3 10l9-7 9 7" /></svg></span>
         </article>
       </section>
 
@@ -136,7 +136,7 @@ describe('docs iconSearch relevance, Enfoque A, and URL sync', () => {
     vi.restoreAllMocks()
   })
 
-  it('ranks exact matches first in a deduplicated flat view and strips !hidden from cloned SVGs', async () => {
+  it('ranks exact matches first in a deduplicated flat view and strips hidden! from cloned SVGs', async () => {
     vi.useFakeTimers()
     const root = createSearchDom({ hideOriginalSvg: true })
     initIconSearch(root)
@@ -151,7 +151,7 @@ describe('docs iconSearch relevance, Enfoque A, and URL sync', () => {
       ...root.querySelectorAll('[data-search-primary-grid] [data-name]'),
     ]
     expect(primaryCards.map(el => el.dataset.name)).toEqual(['home', 'arrow-home'])
-    expect(primaryCards[0].querySelector('.icon-preview svg').classList.contains('!hidden')).toBe(false)
+    expect(primaryCards[0].querySelector('.icon-preview svg').classList.contains('hidden!')).toBe(false)
     expect(root.querySelector('[data-search-view]').hidden).toBe(false)
     expect(root.querySelector('[data-search-secondary]').hidden).toBe(true)
 
