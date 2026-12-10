@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { extractSvgAnatomy } from '../../docs/src/features/icon-skeleton/skeletonGeometry.ts'
 import { ICON_CATEGORY_CHANGE } from '../../docs/src/shared/events/iconCategoryChange.ts'
+import { initDropdowns } from '../../docs/src/shared/ui/dropdown.ts'
 import '../../docs/src/features/icon-skeleton/iconSkeleton.ts'
 
 async function mountSkeletonDom({
@@ -25,7 +26,7 @@ async function mountSkeletonDom({
     <svg-skeleton ${attrs} tabindex="-1">
       <div>
         <div class="render-zone"></div>
-        <div class="source-slot">${initialSvg}</div>
+        <div class="source-slot" data-icon-svg-host="source">${initialSvg}</div>
       </div>
       ${hasActions
         ? `<div data-skeleton-actions>
@@ -39,17 +40,17 @@ async function mountSkeletonDom({
 
     <div data-icon-grid>
       <article data-name="astro">
-        <span class="icon-preview">
+        <span class="icon-preview" data-icon-svg-host>
           <svg viewBox="0 0 24 24"><path d="M4 12h16" /></svg>
         </span>
       </article>
       <article data-name="broom">
-        <span class="icon-preview">
+        <span class="icon-preview" data-icon-svg-host>
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M6 6l12 12" /></svg>
         </span>
       </article>
       <article data-name="arrow-right">
-        <span class="icon-preview">
+        <span class="icon-preview" data-icon-svg-host>
           <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
         </span>
       </article>
@@ -356,5 +357,46 @@ describe('docs iconSkeleton', () => {
     }))
     expect(staticDetailLink.hidden).toBe(true)
     expect(staticDetailLink.getAttribute('href')).toBe('/')
+  })
+
+  it('ignores Escape already consumed by an open dropdown', async () => {
+    const skeleton = await mountSkeletonDom({
+      random: false,
+      reactive: false,
+      interactive: true,
+      showShuffle: false,
+      showDetail: false,
+      initialSvg: '<svg viewBox="0 0 24 24"><path d="M4 12h16" /></svg>',
+    })
+
+    const dropdownHost = document.createElement('div')
+    dropdownHost.innerHTML = `
+      <button type="button" data-dropdown-trigger="categories">Categories</button>
+      <div data-dropdown="categories" role="menu">
+        <button type="button" data-category="all">All</button>
+      </div>
+    `
+    document.body.appendChild(dropdownHost)
+    const cleanupDropdowns = initDropdowns(dropdownHost)
+
+    const hitTarget = skeleton.querySelector('[data-skeleton-hit-layer] [data-segment-id]')
+    const highlightLayer = skeleton.querySelector('[data-skeleton-highlight-layer]')
+    hitTarget.dispatchEvent(new Event('pointermove', { bubbles: true }))
+    expect(highlightLayer.querySelectorAll('[data-highlight-segment].opacity-100').length).toBe(1)
+
+    dropdownHost.querySelector('[data-dropdown-trigger="categories"]').click()
+    const panel = dropdownHost.querySelector('[data-dropdown="categories"]')
+    expect(panel.classList.contains('dropdown-visible')).toBe(true)
+
+    // First Escape closes the dropdown and leaves the skeleton highlight untouched
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    expect(panel.classList.contains('dropdown-visible')).toBe(false)
+    expect(highlightLayer.querySelectorAll('[data-highlight-segment].opacity-100').length).toBe(1)
+
+    // Second Escape clears the skeleton highlight when no overlay consumed it
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    expect(highlightLayer.querySelectorAll('[data-highlight-segment].opacity-100').length).toBe(0)
+
+    cleanupDropdowns()
   })
 })

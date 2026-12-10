@@ -16,7 +16,7 @@ const { name } = Astro.props
     title={name}
     aria-label={`Open modal for ${name} icon`}
   >
-    <span class="icon-preview icon-customize">
+    <span class="icon-preview icon-customize" data-icon-svg-host>
       <CatalogIcon name={name} />
     </span>
   </button>

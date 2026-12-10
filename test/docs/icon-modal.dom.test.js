@@ -17,7 +17,7 @@ function createCatalogDom() {
 
       <article data-name="star" class="icon-card">
         <button type="button" data-open-icon-modal>
-          <span class="icon-preview">
+          <span class="icon-preview" data-icon-svg-host>
             <svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z" /></svg>
           </span>
         </button>
@@ -25,7 +25,7 @@ function createCatalogDom() {
 
       <article data-name="broken-card" class="icon-card">
         <button type="button" data-open-icon-modal>
-          <span class="icon-preview"></span>
+          <span class="icon-preview" data-icon-svg-host></span>
         </button>
       </article>
 
@@ -50,6 +50,8 @@ function createCatalogDom() {
 }
 
 describe('docs iconModal, dropdown focus, scrollLock, and skeletonRenderer', () => {
+  const cleanups = []
+
   beforeEach(() => {
     document.body.innerHTML = ''
     document.body.style.overflow = ''
@@ -59,6 +61,9 @@ describe('docs iconModal, dropdown focus, scrollLock, and skeletonRenderer', () 
   })
 
   afterEach(() => {
+    while (cleanups.length > 0) {
+      cleanups.pop()()
+    }
     vi.useRealTimers()
     vi.restoreAllMocks()
   })
@@ -68,7 +73,7 @@ describe('docs iconModal, dropdown focus, scrollLock, and skeletonRenderer', () 
     const modal = root.querySelector('[data-icon-modal]')
     modal.style.transitionDuration = '0.3s'
 
-    initIconModal(root)
+    cleanups.push(initIconModal(root))
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
 
@@ -90,7 +95,7 @@ describe('docs iconModal, dropdown focus, scrollLock, and skeletonRenderer', () 
 
   it('restores focus to dropdown trigger on Escape when iconModal is closed', () => {
     const root = createCatalogDom()
-    initIconModal(root)
+    cleanups.push(initIconModal(root))
     const cleanupDropdowns = initDropdowns(root)
 
     const trigger = root.querySelector('[data-dropdown-trigger="categories"]')
@@ -158,7 +163,7 @@ describe('docs iconModal, dropdown focus, scrollLock, and skeletonRenderer', () 
   it('does not wedge modal state when clicking a card missing an SVG', () => {
     const root = createCatalogDom()
     const modal = root.querySelector('[data-icon-modal]')
-    initIconModal(root)
+    cleanups.push(initIconModal(root))
 
     root.querySelector('[data-name="broken-card"] [data-open-icon-modal]').click()
     expect(modal.classList.contains('modal-open')).toBe(false)
@@ -175,7 +180,7 @@ describe('docs iconModal, dropdown focus, scrollLock, and skeletonRenderer', () 
     const dialog = root.querySelector('.modal-dialog')
     modal.style.transitionDuration = '200ms'
 
-    initIconModal(root)
+    cleanups.push(initIconModal(root))
 
     root.querySelector('[data-name="star"] [data-open-icon-modal]').click()
     expect(document.body.style.overflow).toBe('hidden')
@@ -246,6 +251,7 @@ describe('docs iconModal, dropdown focus, scrollLock, and skeletonRenderer', () 
     const container = document.querySelector('[data-framework-tabs-container]')
     const cleanupDropdowns = initDropdowns(container)
     const controller = initTabsFramework(container, 'star')
+    cleanups.push(() => controller.destroy())
     const tablist = container.querySelector('[role="tablist"]')
     const reactTab = container.querySelector('[role="tab"][data-impl-toggle="react"]')
     const vueTab = container.querySelector('[role="tab"][data-impl-toggle="vue"]')
@@ -282,6 +288,7 @@ describe('docs iconModal, dropdown focus, scrollLock, and skeletonRenderer', () 
     expect(localStorage.getItem('meteor-framework')).toBe('solid')
 
     const restored = initTabsFramework(container, 'star')
+    cleanups.push(() => restored.destroy())
     expect(restored.getCurrentFramework()).toBe('solid')
 
     reactTab.click()
@@ -385,7 +392,8 @@ describe('docs iconModal, dropdown focus, scrollLock, and skeletonRenderer', () 
         : 62,
     }))
 
-    initTabsFramework(container, 'star')
+    const tabsController = initTabsFramework(container, 'star')
+    cleanups.push(() => tabsController.destroy())
 
     // With headerWidth=345 and Astro=62, all 4 default tabs (44+12+30+12+48+12+62=220 <= 345-20-62-24=239) fit, capped at 4
     expect(tabEls.filter(tab => !tab.hidden).map(tab => tab.dataset.implToggle)).toEqual(['react', 'vue', 'svelte', 'angular'])
@@ -464,7 +472,7 @@ describe('docs iconModal, dropdown focus, scrollLock, and skeletonRenderer', () 
       <div data-icon-grid>
         <article data-name="star" class="icon-card">
           <button type="button" data-open-icon-modal>
-            <span class="icon-preview">
+            <span class="icon-preview" data-icon-svg-host>
               <svg viewBox="0 0 24 24"><path d="M12 2l3 7h7" /></svg>
             </span>
           </button>
@@ -487,7 +495,7 @@ describe('docs iconModal, dropdown focus, scrollLock, and skeletonRenderer', () 
 
     const root = document.querySelector('[data-icon-grid]')
     const modal = root.querySelector('[data-icon-modal]')
-    initIconModal(root)
+    cleanups.push(initIconModal(root))
     const cleanupDropdowns = initDropdowns(root)
 
     root.querySelector('[data-open-icon-modal]').click()
