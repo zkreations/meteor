@@ -39,6 +39,7 @@ describe('docs /llms.txt and /api/icons-catalog.json', () => {
       'vue',
       'solid',
       'svelte',
+      'mcp',
     ]) {
       expect(text).toContain(`@meteor-icons/${fw}`)
     }

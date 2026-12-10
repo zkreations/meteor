@@ -1,10 +1,11 @@
-import { execFile } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative, resolve } from 'node:path'
 import process from 'node:process'
 import { promisify } from 'node:util'
 import { afterAll, describe, expect, it } from 'vitest'
+import config from '../../build/config/icons.config.js'
 
 const execFileAsync = promisify(execFile)
 
@@ -12,9 +13,8 @@ const WORKSPACE_ROOT = resolve(import.meta.dirname, '../..')
 const PACKAGES_DIR = resolve(WORKSPACE_ROOT, 'packages')
 const SAMPLE_ICONS = ['alarm-clock', 'hamlet']
 
-const PACKAGE_SPECS = [
-  {
-    key: 'core',
+const CUSTOM_SPECS = {
+  core: {
     requiredFiles: [
       'src/esm/index.js',
       'src/esm/index.d.ts',
@@ -27,15 +27,13 @@ const PACKAGE_SPECS = [
       'icons/alarm-clock.svg',
       'icons/hamlet.svg',
       'exports/icons.json',
+      'exports/iconify.json',
       'exports/icons.svg',
       'exports/icons.xml',
       'exports/icons.js',
     ],
   },
-  { key: 'react', indexExt: 'js', ext: 'js' },
-  { key: 'react-native', indexExt: 'js', ext: 'js' },
-  {
-    key: 'angular',
+  angular: {
     requiredFiles: [
       'dist/fesm2022/meteor-icons-angular.mjs',
       'dist/types/meteor-icons-angular.d.ts',
@@ -44,13 +42,29 @@ const PACKAGE_SPECS = [
       'dist/icons/hamlet.mjs',
       'dist/icons/hamlet.d.ts',
     ],
+    forbiddenFiles: [
+      'dist/package.json',
+      'dist/README.md',
+    ],
   },
-  { key: 'preact', indexExt: 'js', ext: 'js' },
-  { key: 'vue', indexExt: 'js', ext: 'js' },
-  { key: 'solid', indexExt: 'jsx', ext: 'jsx' },
-  { key: 'svelte', indexExt: 'js', ext: 'svelte' },
-  { key: 'astro', indexExt: 'js', ext: 'astro' },
-]
+  mcp: {
+    requiredFiles: [
+      'dist/index.js',
+    ],
+  },
+  astro: { indexExt: 'js', ext: 'astro' },
+  solid: { indexExt: 'jsx', ext: 'jsx' },
+  svelte: { indexExt: 'js', ext: 'svelte' },
+}
+
+const PACKAGE_SPECS = Object.entries(config.packages.entries)
+  .filter(([, entry]) => !entry.private)
+  .map(([key]) => ({
+    key,
+    indexExt: 'js',
+    ext: 'js',
+    ...CUSTOM_SPECS[key],
+  }))
 
 function runPnpm(args, cwd) {
   if (process.platform === 'win32') {
@@ -63,6 +77,43 @@ function runPnpm(args, cwd) {
   return execFileAsync('pnpm', args, {
     cwd,
     encoding: 'utf8',
+  })
+}
+
+function sendMcpStdio(entryPath, cwd, requests) {
+  return new Promise((resolvePromise, rejectPromise) => {
+    const child = spawn(process.execPath, [entryPath], {
+      cwd,
+      stdio: ['pipe', 'pipe', 'pipe'],
+    })
+
+    let stdout = ''
+    let stderr = ''
+    child.stdout.on('data', (chunk) => {
+      stdout += chunk.toString('utf8')
+    })
+    child.stderr.on('data', (chunk) => {
+      stderr += chunk.toString('utf8')
+    })
+    child.on('error', rejectPromise)
+    child.on('close', (code) => {
+      if (code !== 0) {
+        rejectPromise(new Error(`MCP exited with ${code}: ${stderr}`))
+        return
+      }
+      resolvePromise(
+        stdout
+          .trim()
+          .split(/\r?\n/)
+          .filter(Boolean)
+          .map(line => JSON.parse(line)),
+      )
+    })
+
+    for (const req of requests) {
+      child.stdin.write(`${JSON.stringify(req)}\n`)
+    }
+    child.stdin.end()
   })
 }
 
@@ -90,6 +141,7 @@ function expandTargetPattern(target) {
   if (clean === 'exports/*') {
     return [
       'exports/icons.json',
+      'exports/iconify.json',
       'exports/icons.svg',
       'exports/icons.xml',
       'exports/icons.js',
@@ -100,7 +152,7 @@ function expandTargetPattern(target) {
 }
 
 function getExpectedFiles(spec, manifest) {
-  const expected = new Set(['package.json', 'README.md'])
+  const expected = new Set(['package.json', 'README.md', 'LICENSE'])
 
   if (spec.requiredFiles) {
     for (const file of spec.requiredFiles) {
@@ -126,6 +178,10 @@ function getExpectedFiles(spec, manifest) {
     for (const resolved of expandTargetPattern(target)) {
       expected.add(resolved)
     }
+  }
+
+  for (const binTarget of collectExportTargets(manifest.bin)) {
+    expected.add(binTarget.replace(/^\.\//, ''))
   }
 
   return [...expected]
@@ -175,6 +231,10 @@ describe('tarball packaging contract', () => {
       expect(existsSync(resolve(unpackedPackageDir, expectedFile)), `missing on disk: ${expectedFile}`).toBe(true)
     }
 
+    for (const forbiddenFile of spec.forbiddenFiles ?? []) {
+      expect(entrySet.has(forbiddenFile), `unexpected file in tarball: ${forbiddenFile}`).toBe(false)
+    }
+
     if (spec.key === 'core') {
       const consumerDir = resolve(tempRoot, 'core-consumer')
       const installedPkgDir = resolve(consumerDir, 'node_modules/meteor-icons')
@@ -195,12 +255,15 @@ describe('tarball packaging contract', () => {
           'import { icons } from \'meteor-icons/icons\'',
           'import AlarmClockNode from \'meteor-icons/icons/alarm-clock\'',
           'import iconsMap from \'meteor-icons/exports/icons.json\' with { type: \'json\' }',
+          'import iconifyMap from \'meteor-icons/exports/iconify.json\' with { type: \'json\' }',
           'assert.equal(typeof createIcons, \'function\')',
           'assert.ok(Array.isArray(AlarmClock) && AlarmClock.length > 0)',
           'assert.deepEqual(AlarmClock, AlarmClockNode)',
           'assert.ok(Array.isArray(Hamlet) && Hamlet.length > 0)',
           'assert.deepEqual(icons.hamlet, Hamlet)',
           'assert.ok(Array.isArray(iconsMap.hamlet.nodes) && iconsMap.hamlet.nodes.length > 0)',
+          'assert.equal(iconifyMap.prefix, \'meteor-icons\')',
+          'assert.ok(iconifyMap.icons.hamlet?.body.includes(\'<g\'))',
           'const svgUrl = import.meta.resolve(\'meteor-icons/icons/alarm-clock.svg\')',
           'const svgPath = fileURLToPath(svgUrl)',
           'assert.ok(fs.existsSync(svgPath))',
@@ -213,6 +276,46 @@ describe('tarball packaging contract', () => {
         cwd: consumerDir,
         encoding: 'utf8',
       })
+    }
+
+    if (spec.key === 'mcp') {
+      const isolatedCwd = resolve(tempRoot, 'mcp-consumer')
+      mkdirSync(isolatedCwd, { recursive: true })
+      const binPath = resolve(unpackedPackageDir, 'dist/index.js')
+
+      const responses = await sendMcpStdio(binPath, isolatedCwd, [
+        {
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'initialize',
+          params: { protocolVersion: '2024-11-05' },
+        },
+        {
+          jsonrpc: '2.0',
+          id: 2,
+          method: 'tools/call',
+          params: {
+            name: 'get_icon',
+            arguments: { name: 'alarm-clock', format: 'angular' },
+          },
+        },
+        {
+          jsonrpc: '2.0',
+          id: 3,
+          method: 'tools/call',
+          params: {
+            name: 'search_icons',
+            arguments: { query: 'home', limit: 3 },
+          },
+        },
+      ])
+
+      expect(responses).toHaveLength(3)
+      expect(responses[0].result.serverInfo.version).toBe(manifest.version)
+      const iconPayload = JSON.parse(responses[1].result.content[0].text)
+      expect(iconPayload.output).toContain('@meteor-icons/angular')
+      const searchPayload = JSON.parse(responses[2].result.content[0].text)
+      expect(searchPayload.totalMatches).toBeGreaterThan(0)
     }
   })
 })

@@ -25,12 +25,13 @@ import {
 import { buildIncludableContent } from '../../build/targets/core/includable.js'
 import { buildSpriteContent } from '../../build/targets/core/sprite.js'
 import {
-  buildFigmaPackageManifest,
+  buildFigmaManifest,
   buildPluginConfigSource,
   buildPluginLinks,
   buildUiHtml,
 } from '../../build/targets/figma.js'
-import { generatePackageManifests } from '../../build/targets/packages.js'
+import { buildMcpCatalogDataSource, buildMcpConfigSource } from '../../build/targets/mcp.js'
+import { generatePackageManifests, syncPackageLicenses } from '../../build/targets/packages.js'
 import { PACKAGE_README_CONFIGS } from '../../build/targets/readme-data.js'
 import { buildReadme, generateReadmes } from '../../build/targets/readme.js'
 import {
@@ -419,23 +420,18 @@ describe('build pipeline utilities', () => {
     expect(readFileSync(join(srcDir, 'index.js'), 'utf8')).toContain('./icons/star.astro')
   })
 
-  it('generates figma metadata, links, package manifest, and dynamic UI HTML from config', () => {
-    const manifest = buildFigmaPackageManifest({
-      name: '@meteor-icons/figma',
-      version: '0.0.1',
-      private: true,
-      description: 'Figma plugin',
-      scripts: { build: 'node ../../build/index.js --only=figma' },
-      devDependencies: { '@figma/plugin-typings': '1.143.0' },
-    })
+  it('generates figma manifest, links, package manifest, and dynamic UI HTML from config', () => {
+    const figmaPkg = buildPackageManifest('figma', config.packages)
+    expect(figmaPkg.name).toBe('@meteor-icons/figma')
+    expect(figmaPkg.version).toBe(config.packages.defaults.version)
+    expect(figmaPkg.private).toBe(true)
+    expect(figmaPkg.main).toBeUndefined()
+    expect(figmaPkg.exports).toBeUndefined()
+    expect(figmaPkg.devDependencies).toEqual({ '@figma/plugin-typings': '1.143.0' })
 
-    expect(manifest.version).toBe(config.packages.defaults.version)
-    expect(manifest.author).toBe(config.packages.defaults.author)
-    expect(manifest.license).toBe(config.packages.defaults.license)
-    expect(manifest.homepage).toBe(config.packages.defaults.homepage)
-    expect(manifest.repository).toEqual(config.packages.defaults.repository)
-    expect(manifest.engines).toEqual(config.packages.defaults.engines)
-    expect(manifest.devDependencies).toEqual({ '@figma/plugin-typings': '1.143.0' })
+    const figmaManifest = buildFigmaManifest()
+    expect(figmaManifest.main).toBe('dist/code.js')
+    expect(figmaManifest.ui).toBe('dist/ui.html')
 
     const links = buildPluginLinks()
     expect(links).toEqual({
@@ -467,5 +463,51 @@ describe('build pipeline utilities', () => {
     expect(html).toContain('placeholder="Search 512 icons"')
     expect(html).toContain('v9.9.9')
     expect(html).toContain('https://github.com/zkreations/meteor/blob/main/LICENSE')
+  })
+
+  it('builds MCP catalog/config sources, preserves directories, and syncs LICENSE for public packages only', async () => {
+    const catalogSrc = buildMcpCatalogDataSource(
+      [
+        { iconName: 'star', finalSvg: '<svg/>', innerContent: '<path/>' },
+      ],
+      {
+        star: {
+          title: 'Star',
+          categories: ['ui'],
+          tags: ['fav'],
+          keywords: ['rate'],
+        },
+      },
+    )
+    expect(catalogSrc).toContain('"name":"star"')
+    expect(catalogSrc).toContain('"svg":"<svg/>"')
+
+    const mcpConfigSrc = buildMcpConfigSource()
+    expect(mcpConfigSrc).toContain(`"version":"${config.packages.defaults.version}"`)
+    expect(mcpConfigSrc).toContain('"angular"')
+    expect(mcpConfigSrc).toContain('"react-native"')
+
+    const root = makeTempDir()
+    const targetDir = join(root, 'src')
+    mkdirSync(join(targetDir, 'icons'), { recursive: true })
+    writeFileSync(join(targetDir, 'icons', 'keep.js'), 'ok', 'utf8')
+    writeFileSync(join(targetDir, 'obsolete.js'), 'old', 'utf8')
+
+    await syncDirectoryFiles(targetDir, [
+      ['index.js', 'export {}\n'],
+    ], {
+      preserve: ['icons'],
+    })
+    expect(existsSync(join(targetDir, 'obsolete.js'))).toBe(false)
+    expect(existsSync(join(targetDir, 'icons', 'keep.js'))).toBe(true)
+
+    const pkgRoot = makeTempDir()
+    const getDirUrl = key => pathToFileURL(`${join(pkgRoot, 'packages', key)}/`)
+    await generatePackageManifests({ checkOnly: false, getDirUrl })
+    await syncPackageLicenses({ getDirUrl })
+
+    expect(existsSync(join(pkgRoot, 'packages/core/LICENSE'))).toBe(true)
+    expect(existsSync(join(pkgRoot, 'packages/mcp/LICENSE'))).toBe(true)
+    expect(existsSync(join(pkgRoot, 'packages/figma/LICENSE'))).toBe(false)
   })
 })

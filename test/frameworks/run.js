@@ -2,17 +2,9 @@ import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import process from 'node:process'
+import { FRAMEWORK_KEYS } from '../../shared/packages-registry.js'
 
-const ALL_FRAMEWORKS = [
-  'react',
-  'react-native',
-  'angular',
-  'preact',
-  'vue',
-  'solid',
-  'svelte',
-  'astro',
-]
+const ALL_FRAMEWORKS = [...FRAMEWORK_KEYS]
 const WORKSPACE_ROOT = resolve(import.meta.dirname, '../..')
 const FRAMEWORKS_DIR = resolve(WORKSPACE_ROOT, 'test/frameworks')
 const PNPM_CMD = process.platform === 'win32'

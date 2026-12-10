@@ -81,6 +81,8 @@ describe('meteor-icons MCP server', () => {
       ['minimal', '<svg viewBox="0 0 24 24" class="i i-alarm-clock">'],
       ['css-mask', 'mask: url("data:image/svg+xml,'],
       ['react', 'import { AlarmClock } from \'@meteor-icons/react\''],
+      ['react-native', 'import { AlarmClock } from \'@meteor-icons/react-native\''],
+      ['angular', 'import { MeteorIcon, AlarmClock } from \'@meteor-icons/angular\''],
       ['vue', '<AlarmClock size="24" />'],
       ['astro', 'import { AlarmClock } from \'@meteor-icons/astro\''],
     ]) {
