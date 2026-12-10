@@ -22,12 +22,12 @@ describe('generation & repository sync contracts', () => {
     expect(readmeKeys).toEqual(packageDirs)
   })
 
-  it('keeps FRAMEWORK_KEYS aligned with FRAMEWORK_GENERATORS and ci.yml framework matrix', () => {
+  it('keeps FRAMEWORK_KEYS aligned with FRAMEWORK_GENERATORS and _verify.yml framework matrix', () => {
     const generatorKeys = Object.keys(FRAMEWORK_GENERATORS).sort()
     expect([...FRAMEWORK_KEYS].sort()).toEqual(generatorKeys)
 
-    const ciYml = readFileSync(resolve(WORKSPACE_ROOT, '.github/workflows/ci.yml'), 'utf8')
-    const matrixMatch = /fw:\s*\[([^\]]+)\]/.exec(ciYml)
+    const verifyYml = readFileSync(resolve(WORKSPACE_ROOT, '.github/workflows/_verify.yml'), 'utf8')
+    const matrixMatch = /fw:\s*\[([^\]]+)\]/.exec(verifyYml)
     expect(matrixMatch).not.toBeNull()
 
     const ciFrameworks = matrixMatch[1]
@@ -82,5 +82,25 @@ describe('generation & repository sync contracts', () => {
     }
 
     expect(readme).not.toMatch(/\ball \d+ icons\b/i)
+  })
+
+  it('keeps release-please-config.json and .release-please-manifest.json aligned with packages', () => {
+    const rootPkg = JSON.parse(readFileSync(resolve(WORKSPACE_ROOT, 'package.json'), 'utf8'))
+    const manifest = JSON.parse(readFileSync(resolve(WORKSPACE_ROOT, '.release-please-manifest.json'), 'utf8'))
+    const rpConfig = JSON.parse(readFileSync(resolve(WORKSPACE_ROOT, 'release-please-config.json'), 'utf8'))
+
+    expect(manifest['.']).toBe(rootPkg.version)
+
+    const extraFiles = rpConfig.packages?.['.']?.['extra-files'] ?? []
+    const configuredPkgPaths = extraFiles
+      .filter(entry => entry.type === 'json' && entry.jsonpath === '$.version')
+      .map(entry => entry.path)
+      .sort()
+
+    const expectedPkgPaths = Object.keys(config.packages.entries)
+      .map(key => `packages/${key}/package.json`)
+      .sort()
+
+    expect(configuredPkgPaths).toEqual(expectedPkgPaths)
   })
 })
