@@ -2,21 +2,10 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build as esbuild } from 'esbuild'
-import config, { getPackageDirUrl, getPackageSrcDirUrl } from '../config/icons.config.js'
-import { checkGeneratedFile, compareAscii, logInfo, mapConcurrent, writeIfChanged } from '../pipeline/fs-utils.js'
-import { resolveIconIr } from '../pipeline/icons-ir.js'
+import config, { getPackageDirUrl, getPackageSrcDirUrl, projectMeta } from '../config/icons.config.js'
+import { checkGeneratedFile, compareAscii, logInfo, syncDirectoryFiles, writeIfChanged } from '../pipeline/fs-utils.js'
+import { readIconMetadataMap, resolveIconIr } from '../pipeline/icons-ir.js'
 import { escapeXmlAttr, nodeToMarkup } from '../pipeline/svg-utils.js'
-
-async function readMetadataMap(iconsDir, iconNames) {
-  const entries = await mapConcurrent(iconNames, config.concurrency.read, async (iconName) => {
-    const raw = await fs.readFile(path.join(iconsDir, `${iconName}.json`), 'utf8')
-    return [
-      iconName,
-      JSON.parse(raw),
-    ]
-  })
-  return Object.fromEntries(entries)
-}
 
 function buildCatalogSource(processedIcons, metadataByIcon) {
   const categorySet = new Set()
@@ -41,6 +30,14 @@ function buildCatalogSource(processedIcons, metadataByIcon) {
 
   return `export const CATEGORIES = ${JSON.stringify(categories)}
 export const CATALOG = ${JSON.stringify(catalog)}
+`
+}
+
+function buildCatalogTypesSource() {
+  return `import type { FigmaIconEntry } from '../svg-builder.js'
+
+export declare const CATEGORIES: string[]
+export declare const CATALOG: FigmaIconEntry[]
 `
 }
 
@@ -81,13 +78,11 @@ function renderUiIconSvg(processedByName, iconName, extraAttrs = {}) {
   return `<svg ${attrString}>${inner}</svg>`
 }
 
-export function buildPluginLinks(pkgDefaults = config.packages.defaults) {
+export function buildPluginLinks(pkgDefaults = config.packages.defaults, meta = projectMeta) {
   const websiteUrl = new URL('/', pkgDefaults.homepage).href
-  const repoUrl = pkgDefaults.repository.url
-    .replace(/^git\+/, '')
-    .replace(/\.git$/, '')
-  const issuesUrl = pkgDefaults.bugs.url
-  const licenseUrl = `${repoUrl}/blob/main/LICENSE`
+  const repoUrl = meta.repositoryUrl
+  const issuesUrl = meta.issuesUrl
+  const licenseUrl = meta.licenseUrl
 
   return {
     websiteUrl,
@@ -98,29 +93,16 @@ export function buildPluginLinks(pkgDefaults = config.packages.defaults) {
   }
 }
 
-export function buildFigmaPackageManifest(currentPkg, pkgDefaults = config.packages.defaults) {
-  return {
-    name: currentPkg.name,
-    type: pkgDefaults.type,
-    version: pkgDefaults.version,
-    private: currentPkg.private ?? true,
-    description: currentPkg.description,
-    author: pkgDefaults.author,
-    license: pkgDefaults.license,
-    homepage: pkgDefaults.homepage,
-    repository: pkgDefaults.repository,
-    engines: pkgDefaults.engines,
-    scripts: currentPkg.scripts,
-    devDependencies: currentPkg.devDependencies,
-  }
+export function buildFigmaManifest(figmaManifest = config.figmaManifest) {
+  return figmaManifest
 }
 
 export function buildPluginConfigSource({
-  pluginName,
+  pluginName = config.figmaManifest.name,
   iconPrefix = config.packages.entries.core.name,
   svgDefaults = config.defaultSvgAttributes,
   defaults = config.runtimeDefaults,
-}) {
+} = {}) {
   const pluginMeta = {
     name: pluginName,
     iconPrefix,
@@ -136,6 +118,27 @@ export function buildPluginConfigSource({
   }
 
   return `export const PLUGIN_META = ${JSON.stringify(pluginMeta)}\nexport const SVG_DEFAULTS = ${JSON.stringify(resolvedSvgDefaults)}\n`
+}
+
+function buildPluginConfigTypesSource() {
+  return `export interface PluginMeta {
+  readonly name: string
+  readonly iconPrefix: string
+}
+
+export interface PluginSvgDefaults {
+  readonly size: number
+  readonly strokeWidth: number
+  readonly viewBox: string
+  readonly xmlns: string
+  readonly fill: string
+  readonly strokeLinecap: string
+  readonly strokeLinejoin: string
+}
+
+export declare const PLUGIN_META: PluginMeta
+export declare const SVG_DEFAULTS: PluginSvgDefaults
+`
 }
 
 export function buildUiHtml({
@@ -265,48 +268,48 @@ export function buildUiHtml({
 
 export async function generateFigmaPlugin(iconIr, { iconsDir = config.iconsDir, checkOnly = false } = {}) {
   const pkgDirPath = fileURLToPath(getPackageDirUrl('figma'))
-  const pkgJsonPath = path.join(pkgDirPath, 'package.json')
   const manifestPath = path.join(pkgDirPath, 'manifest.json')
-
-  const [currentPkgRaw, manifestRaw] = await Promise.all([
-    fs.readFile(pkgJsonPath, 'utf8'),
-    fs.readFile(manifestPath, 'utf8'),
-  ])
-  const currentPkg = JSON.parse(currentPkgRaw)
-  const pluginManifest = JSON.parse(manifestRaw)
-
-  const expectedPkgJson = `${JSON.stringify(buildFigmaPackageManifest(currentPkg), null, 2)}\n`
+  const pluginManifest = buildFigmaManifest()
+  const expectedManifest = `${JSON.stringify(pluginManifest, null, 2)}\n`
 
   if (checkOnly) {
-    const issue = await checkGeneratedFile(pkgJsonPath, expectedPkgJson)
+    const issue = await checkGeneratedFile(manifestPath, expectedManifest)
     if (issue) {
-      throw new Error(`Figma package manifest out of sync:\n- packages/figma/package.json (${issue})\nRun \`pnpm build\` first.`)
+      throw new Error(`Figma manifest out of sync:\n- packages/figma/manifest.json (${issue})\nRun \`pnpm build\` first.`)
     }
-    logInfo('Verified packages/figma/package.json.')
-    return
+    logInfo('Verified packages/figma/manifest.json.')
+  }
+  else {
+    await writeIfChanged(manifestPath, expectedManifest)
   }
 
   const resolvedIr = await resolveIconIr(iconIr)
-  const metadataByIcon = await readMetadataMap(iconsDir, resolvedIr.iconNames)
+  const metadataByIcon = await readIconMetadataMap(resolvedIr.iconNames, iconsDir)
   const processedByName = new Map(resolvedIr.processed.map(item => [item.iconName, item]))
 
   const srcDirPath = fileURLToPath(getPackageSrcDirUrl('figma'))
   const generatedDirPath = path.join(srcDirPath, 'generated')
   const distDirPath = path.join(pkgDirPath, 'dist')
 
-  await fs.mkdir(generatedDirPath, { recursive: true })
   await fs.mkdir(distDirPath, { recursive: true })
 
-  await Promise.all([
-    writeIfChanged(pkgJsonPath, expectedPkgJson),
-    writeIfChanged(
-      path.join(generatedDirPath, 'icons-catalog.js'),
+  await syncDirectoryFiles(generatedDirPath, [
+    [
+      'icons-catalog.js',
       buildCatalogSource(resolvedIr.processed, metadataByIcon),
-    ),
-    writeIfChanged(
-      path.join(generatedDirPath, 'plugin-config.js'),
+    ],
+    [
+      'icons-catalog.d.ts',
+      buildCatalogTypesSource(),
+    ],
+    [
+      'plugin-config.js',
       buildPluginConfigSource({ pluginName: pluginManifest.name }),
-    ),
+    ],
+    [
+      'plugin-config.d.ts',
+      buildPluginConfigTypesSource(),
+    ],
   ])
 
   await esbuild({

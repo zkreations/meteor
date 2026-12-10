@@ -31,7 +31,7 @@ function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1)
 }
 
-function createCheckSvg(): SVGSVGElement {
+function createCheckSvg(): Element {
   const svg = document.createElementNS(SVG_NS, 'svg')
   svg.setAttribute('class', 'menu-check')
   svg.setAttribute('viewBox', '0 0 12 12')
