@@ -16,6 +16,10 @@
 - **`pnpm test` covers only root Vitest projects** (`icons`, `build`, `core-node`, `core-dom`, `docs`, `docs-dom`). Full CI validation also runs `pnpm lint`, `pnpm typecheck`, `pnpm test:pack`, `pnpm --filter @meteor-icons/docs check`, `pnpm docs:build`, and `pnpm test:fw --all`.
 - **Framework harnesses in `test/frameworks/*` live outside `pnpm-workspace.yaml`.** `test/frameworks/run.js` installs each harness independently (`--ignore-workspace --frozen-lockfile`) and runs its Vite/Astro consumer build plus `tsc`/`vue-tsc`/`svelte-check`/`astro check`.
 
+## Releases
+
+- **Release Please (`release-please-config.json`) bumps all packages in lockstep from the root.** Use `docs:` or `chore(docs):` (not `feat(docs):`/`fix(docs):`) for docs-only changes to avoid triggering an npm release, and keep `extra-files` aligned with `packages/*/package.json` (checked by `test/build/sync-contracts.test.js`).
+
 ## References
 
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) when preparing PRs or updating repository setup and contributor guidelines.
