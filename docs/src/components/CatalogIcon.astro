@@ -1,6 +1,6 @@
 ---
 import type { HTMLAttributes } from 'astro/types'
-import rawIconsMap from '../../../packages/core/exports/icons.json'
+import rawIconsMap from 'meteor-icons/exports/icons.json'
 
 interface IconNode {
   tag: string
@@ -8,11 +8,8 @@ interface IconNode {
   children?: IconNode[]
 }
 
-interface Props extends Omit<HTMLAttributes<'svg'>, 'color'> {
+interface Props extends HTMLAttributes<'svg'> {
   name: string
-  size?: string | number
-  strokeWidth?: string | number
-  color?: string
   class?: string
 }
 
@@ -41,9 +38,6 @@ function renderNode(node: IconNode): string {
 
 const {
   name,
-  size = 24,
-  strokeWidth = 2,
-  color = 'currentColor',
   class: className = '',
   ...rest
 } = Astro.props
@@ -54,14 +48,7 @@ const mergedClass = className ? `i i-${name} ${className}` : `i i-${name}`
 ---
 
 <svg
-  width={size}
-  height={size}
   viewBox="0 0 24 24"
-  fill="none"
-  stroke={color}
-  stroke-width={strokeWidth}
-  stroke-linecap="round"
-  stroke-linejoin="round"
   class={mergedClass}
   {...rest}
   set:html={innerMarkup}

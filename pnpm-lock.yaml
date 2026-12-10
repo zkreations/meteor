@@ -66,6 +66,9 @@ importers:
       astro:
         specifier: ^7.4.13
         version: 7.4.13(@types/node@26.6.2)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1)
+      meteor-icons:
+        specifier: workspace:*
+        version: link:../packages/core
       tailwindcss:
         specifier: ^4.3.3
         version: 4.3.3

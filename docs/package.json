@@ -17,6 +17,7 @@
     "@meteor-icons/astro": "workspace:*",
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.4.13",
+    "meteor-icons": "workspace:*",
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
