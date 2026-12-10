@@ -6,6 +6,7 @@ import { generateCorePackage } from './targets/core/index.js'
 import { generateFigmaPlugin } from './targets/figma.js'
 import { FRAMEWORK_GENERATORS } from './targets/frameworks/index.js'
 import { generateIconify } from './targets/iconify.js'
+import { generateMcpPackage } from './targets/mcp.js'
 import { generatePackageManifests } from './targets/packages.js'
 import { generateReadmes } from './targets/readme.js'
 
@@ -13,6 +14,7 @@ const VALID_TARGETS = new Set([
   'svg',
   'core',
   'figma',
+  'mcp',
   'frameworks',
   'iconify',
   'packages',
@@ -48,16 +50,17 @@ async function runBuild() {
   const needsSync = !only || only.has('svg')
   const needsCore = !only || only.has('core')
   const needsFigma = !only || only.has('figma')
+  const needsMcp = !only || only.has('mcp')
   const needsIconify = !only || only.has('iconify')
   const needsFrameworks = !only || only.has('frameworks') || Object.keys(FRAMEWORK_GENERATORS).some(k => only.has(k))
-  const needsIr = needsCore || needsFigma || needsFrameworks || needsIconify
+  const needsIr = needsCore || needsFigma || needsMcp || needsFrameworks || needsIconify
 
   let iconIr = null
   if (needsSync) {
     iconIr = await syncIcons({ checkOnly })
   }
   else if (needsIr) {
-    iconIr = await resolveIconIr(null, { includeSvg: needsCore })
+    iconIr = await resolveIconIr(null, { includeSvg: needsCore || needsMcp })
   }
 
   const tasks = []
@@ -70,7 +73,11 @@ async function runBuild() {
     tasks.push(generateFigmaPlugin(iconIr, { checkOnly }))
   }
 
-  if (needsIconify) {
+  if (needsMcp) {
+    tasks.push(generateMcpPackage(iconIr))
+  }
+
+  if (needsIconify && !needsCore) {
     tasks.push(generateIconify(iconIr))
   }
 

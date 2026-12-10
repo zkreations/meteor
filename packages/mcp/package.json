@@ -22,14 +22,14 @@
     "meteor-icons"
   ],
   "exports": {
-    ".": "./src/index.js"
+    ".": "./dist/index.js"
   },
-  "main": "./src/index.js",
+  "main": "./dist/index.js",
   "bin": {
-    "meteor-icons-mcp": "./src/index.js"
+    "meteor-icons-mcp": "./dist/index.js"
   },
   "files": [
-    "src"
+    "dist"
   ],
   "engines": {
     "node": ">=22.12.0"

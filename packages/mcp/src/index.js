@@ -4,11 +4,7 @@ import process from 'node:process'
 import readline from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import { loadIconCatalog, SUPPORTED_GET_FORMATS } from './catalog.js'
-
-const SERVER_INFO = {
-  name: '@meteor-icons/mcp',
-  version: '5.0.0',
-}
+import { SERVER_INFO } from './generated/mcp-config.js'
 
 const TOOL_DEFINITIONS = [
   {
@@ -60,7 +56,7 @@ const TOOL_DEFINITIONS = [
           type: 'string',
           enum: Array.from(SUPPORTED_GET_FORMATS),
           default: 'svg',
-          description: 'Output format: svg, minimal, css-mask, astro, react, preact, vue, solid, or svelte.',
+          description: `Output format: ${Array.from(SUPPORTED_GET_FORMATS).join(', ')}.`,
         },
       },
       required: ['name'],

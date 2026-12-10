@@ -1,23 +1,14 @@
 import { Buffer } from 'node:buffer'
-import fs from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { ICON_NAME_RE, toPascalCase } from '../../../shared/icon-metadata-schema.js'
-
-const WORKSPACE_ROOT = path.resolve(fileURLToPath(new URL('../../..', import.meta.url)))
-const SOURCE_ICONS_DIR = path.join(WORKSPACE_ROOT, 'icons')
-const CORE_ICONS_DIR = path.join(WORKSPACE_ROOT, 'packages/core/icons')
+import { ICON_NAME_RE } from '../../../shared/icon-metadata-schema.js'
+import { formatFrameworkSnippet } from '../../../shared/packages-registry.js'
+import { CATALOG_DATA } from './generated/catalog-data.js'
+import { FRAMEWORK_FORMATS, SVG_DEFAULTS } from './generated/mcp-config.js'
 
 export const SUPPORTED_GET_FORMATS = new Set([
   'svg',
   'minimal',
   'css-mask',
-  'astro',
-  'react',
-  'preact',
-  'vue',
-  'solid',
-  'svelte',
+  ...FRAMEWORK_FORMATS,
 ])
 
 function normalizeText(value) {
@@ -76,13 +67,6 @@ function scoreIcon(icon, query) {
   return 0
 }
 
-function extractBody(svgMarkup) {
-  const match = /<svg\b[^>]*>([\s\S]*?)<\/svg>/i.exec(svgMarkup)
-  return match
-    ? match[1].replace(/\s*\n\s*/g, '').trim()
-    : ''
-}
-
 function svgToDataUri(svgMarkup) {
   const compact = svgMarkup
     .trim()
@@ -97,55 +81,38 @@ function svgToDataUri(svgMarkup) {
   return `data:image/svg+xml,${compact}`
 }
 
-function formatCssMask(name, svgMarkup) {
-  const body = extractBody(svgMarkup)
-  const maskSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`
+function formatCssMask(name, body) {
+  const maskSvg = `<svg xmlns="${SVG_DEFAULTS.xmlns}" width="${SVG_DEFAULTS.size}" height="${SVG_DEFAULTS.size}" viewBox="${SVG_DEFAULTS.viewBox}" fill="${SVG_DEFAULTS.fill}" stroke="#000" stroke-width="${SVG_DEFAULTS.strokeWidth}" stroke-linecap="${SVG_DEFAULTS.strokeLinecap}" stroke-linejoin="${SVG_DEFAULTS.strokeLinejoin}">${body}</svg>`
   const uri = svgToDataUri(maskSvg)
 
   return [
     `.icon-${name} {`,
     '  display: inline-block;',
-    '  width: 24px;',
-    '  height: 24px;',
+    `  width: ${SVG_DEFAULTS.size}px;`,
+    `  height: ${SVG_DEFAULTS.size}px;`,
     '  background-color: currentColor;',
     `  mask: url("${uri}") no-repeat center / contain;`,
     '}',
   ].join('\n')
 }
 
-function formatFrameworkSnippet(name, format) {
-  const componentName = toPascalCase(name)
-  if (format === 'vue') {
-    return `import { ${componentName} } from '@meteor-icons/vue'\n\n<${componentName} size="24" />`
-  }
-
-  return `import { ${componentName} } from '@meteor-icons/${format}'\n\n<${componentName} size={24} />`
-}
-
-export function loadIconCatalog({
-  iconsDir = SOURCE_ICONS_DIR,
-  coreIconsDir = CORE_ICONS_DIR,
-} = {}) {
-  const files = fs.readdirSync(iconsDir)
-    .filter(file => file.endsWith('.json'))
-    .sort()
-
+export function loadIconCatalog(entries = CATALOG_DATA) {
   const icons = []
   const byName = new Map()
   const categoryCounts = new Map()
 
-  for (const file of files) {
-    const iconName = file.slice(0, -5)
-    if (!ICON_NAME_RE.test(iconName))
+  for (const meta of entries) {
+    if (!ICON_NAME_RE.test(meta.name))
       continue
 
-    const meta = JSON.parse(fs.readFileSync(path.join(iconsDir, file), 'utf8'))
     const entry = {
       name: meta.name,
       title: meta.title,
       categories: meta.categories ?? [],
       tags: meta.tags ?? [],
       keywords: meta.keywords ?? [],
+      svg: String(meta.svg ?? '').trim(),
+      body: String(meta.body ?? '').trim(),
       normalizedTitle: normalizeText(meta.title),
       normalizedCategories: (meta.categories ?? []).map(normalizeText).filter(Boolean),
       normalizedTags: (meta.tags ?? []).map(normalizeText).filter(Boolean),
@@ -158,23 +125,6 @@ export function loadIconCatalog({
     for (const category of entry.categories) {
       categoryCounts.set(category, (categoryCounts.get(category) ?? 0) + 1)
     }
-  }
-
-  const readSvg = (name) => {
-    if (!ICON_NAME_RE.test(name)) {
-      throw new Error(`Invalid icon name "${name}"`)
-    }
-    if (!byName.has(name)) {
-      throw new Error(`Unknown icon "${name}"`)
-    }
-
-    const corePath = path.join(coreIconsDir, `${name}.svg`)
-    const sourcePath = path.join(iconsDir, `${name}.svg`)
-    const svgPath = fs.existsSync(corePath)
-      ? corePath
-      : sourcePath
-
-    return fs.readFileSync(svgPath, 'utf8').trim()
   }
 
   const searchIcons = ({ query = '', category, limit = 10 } = {}) => {
@@ -221,27 +171,26 @@ export function loadIconCatalog({
       throw new Error(`Unsupported format "${String(format)}". Supported: ${Array.from(SUPPORTED_GET_FORMATS).join(', ')}`)
     }
 
-    const meta = byName.get(name)
-    const svg = readSvg(name)
-    const body = extractBody(svg)
+    const entry = byName.get(name)
+    const { svg, body } = entry
 
     let output = svg
     if (format === 'minimal') {
-      output = `<svg viewBox="0 0 24 24" class="i i-${name}">${body}</svg>`
+      output = `<svg viewBox="${SVG_DEFAULTS.viewBox}" class="i i-${name}">${body}</svg>`
     }
     else if (format === 'css-mask') {
-      output = formatCssMask(name, svg)
+      output = formatCssMask(name, body)
     }
     else if (format !== 'svg') {
       output = formatFrameworkSnippet(name, format)
     }
 
     return {
-      name: meta.name,
-      title: meta.title,
-      categories: meta.categories,
-      tags: meta.tags,
-      keywords: meta.keywords,
+      name: entry.name,
+      title: entry.title,
+      categories: entry.categories,
+      tags: entry.tags,
+      keywords: entry.keywords,
       format,
       bytes: Buffer.byteLength(svg, 'utf8'),
       output,
