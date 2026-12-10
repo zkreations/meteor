@@ -177,4 +177,47 @@ describe('docs toast, themeToggle, lazyLoadIcons, and IconClipboard', () => {
     cleanup()
     expect(disconnect).toHaveBeenCalledTimes(1)
   })
+
+  it('pulses toast via WAAPI only when updating an already visible toast and respects reduced motion', async () => {
+    vi.useFakeTimers()
+    const cancel = vi.fn()
+    const animate = vi.fn(() => ({
+      cancel,
+      finished: Promise.resolve(),
+    }))
+    Object.defineProperty(HTMLElement.prototype, 'animate', {
+      value: animate,
+      configurable: true,
+    })
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }))
+
+    showToast('First', 1000)
+    expect(animate).not.toHaveBeenCalled()
+
+    showToast('Updated', 1000)
+    expect(animate).toHaveBeenCalledTimes(1)
+    expect(animate).toHaveBeenLastCalledWith(
+      [
+        { transform: 'scale(0.96)' },
+        { transform: 'scale(1)' },
+      ],
+      { duration: 160, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+    )
+
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: true }))
+    showToast('Updated reduced', 1000)
+    expect(cancel).toHaveBeenCalledTimes(1)
+    expect(animate).toHaveBeenCalledTimes(2)
+    expect(animate).toHaveBeenLastCalledWith(
+      [
+        { opacity: 0.72 },
+        { opacity: 1 },
+      ],
+      { duration: 150, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+    )
+
+    await vi.advanceTimersByTimeAsync(1500)
+    expect(cancel).toHaveBeenCalledTimes(2)
+    delete HTMLElement.prototype.animate
+  })
 })

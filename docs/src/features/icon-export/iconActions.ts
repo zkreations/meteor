@@ -1,3 +1,4 @@
+import { flashCopiedState } from '@shared/dom/clipboard'
 import { getIconSvgFromContainer } from '@shared/dom/iconRegistry'
 import {
   copyIconBase64,
@@ -18,11 +19,16 @@ export type IconActionTargetResolver = (trigger: HTMLElement) => IconActionTarge
 
 const ACTION_HANDLERS: Array<[
   selector: string,
-  handler: (svg: SVGElement, name: string) => void,
+  handler: (svg: SVGElement, name: string, trigger: HTMLElement) => void | Promise<void>,
 ]> = [
   [
     '[data-action-copy-svg]',
-    (svg, name) => copyIconSvg(svg, name),
+    async (svg, name, trigger) => {
+      const button = trigger.closest<HTMLElement>('[data-action-copy-svg]')
+      if (await copyIconSvg(svg, name)) {
+        flashCopiedState(button)
+      }
+    },
   ],
   [
     '[data-action-copy-minimal]',
@@ -64,7 +70,7 @@ export function bindIconActionButtons(
     if (!svg)
       return
 
-    matched[1](svg, name)
+    void matched[1](svg, name, trigger)
   }
 
   root.addEventListener('click', handleClick)

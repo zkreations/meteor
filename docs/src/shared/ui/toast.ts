@@ -1,4 +1,5 @@
 let activeToast: HTMLDivElement | null = null
+let activePulse: Animation | null = null
 let toastTimeoutId: number | null = null
 let removeFallbackTimeoutId: number | null = null
 let cancelExit: (() => void) | null = null
@@ -26,6 +27,7 @@ export function showToast(message: string, duration = 1500) {
 
   container.classList.add('toast-container')
 
+  let isReuse = false
   let toast = activeToast
   if (!toast || !toast.isConnected) {
     const newToast = document.createElement('div')
@@ -41,11 +43,37 @@ export function showToast(message: string, duration = 1500) {
     })
   }
   else {
+    isReuse = true
     toast.classList.add('is-visible')
   }
 
   const currentToast = toast
   currentToast.textContent = message
+
+  if (isReuse) {
+    activePulse?.cancel()
+    activePulse = null
+    if (typeof currentToast.animate === 'function') {
+      const reducedMotion = typeof window.matchMedia === 'function'
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      activePulse = currentToast.animate(
+        reducedMotion
+          ? [
+              { opacity: 0.72 },
+              { opacity: 1 },
+            ]
+          : [
+              { transform: 'scale(0.96)' },
+              { transform: 'scale(1)' },
+            ],
+        {
+          duration: reducedMotion ? 150 : 160,
+          easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+        },
+      )
+      activePulse.finished?.catch(() => {})
+    }
+  }
 
   toastTimeoutId = window.setTimeout(() => {
     toastTimeoutId = null
@@ -62,6 +90,8 @@ export function showToast(message: string, duration = 1500) {
         removeFallbackTimeoutId = null
       }
       currentToast.removeEventListener('transitionend', finalize)
+      activePulse?.cancel()
+      activePulse = null
       currentToast.remove()
       if (activeToast === currentToast) {
         activeToast = null

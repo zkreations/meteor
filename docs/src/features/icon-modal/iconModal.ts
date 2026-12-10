@@ -1,4 +1,4 @@
-import { bindCopyTextOnClick } from '@shared/dom/clipboard'
+import { bindCopyTextOnClick, clearCopiedState } from '@shared/dom/clipboard'
 import { getIconSvgFromContainer } from '@shared/dom/iconRegistry'
 import { lockScroll, unlockScroll } from '@shared/dom/scrollLock'
 import { toPascalCase } from '@shared/stringCase'
@@ -27,6 +27,7 @@ export function initIconModal(root: HTMLElement): () => void {
   const copyNameBtn = modal.querySelector<HTMLButtonElement>('[data-copy-name]')
   const copyComponentBtn = modal.querySelector<HTMLButtonElement>('[data-copy-component-name]')
   const copyHtmlBtn = modal.querySelector<HTMLButtonElement>('[data-copy-html]')
+  const copySvgBtn = modal.querySelector<HTMLElement>('[data-action-copy-svg]')
   const backdrop = modal.querySelector('[data-modal-backdrop]')
 
   let name = ''
@@ -42,6 +43,7 @@ export function initIconModal(root: HTMLElement): () => void {
 
     isOpen = true
     name = cardName
+    clearCopiedState(copySvgBtn)
     if (copyNameBtn)
       copyNameBtn.textContent = name
     if (copyComponentBtn)
@@ -74,6 +76,7 @@ export function initIconModal(root: HTMLElement): () => void {
       return
 
     isOpen = false
+    clearCopiedState(copySvgBtn)
 
     if (document.activeElement instanceof HTMLElement && modal.contains(document.activeElement)) {
       document.activeElement.blur()

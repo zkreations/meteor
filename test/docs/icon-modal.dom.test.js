@@ -562,4 +562,60 @@ describe('docs iconModal, dropdown focus, scrollLock, and skeletonRenderer', () 
     expect(cssCall).toContain('mask: url("data:image/svg+xml,')
     expect(cssCall).toContain('background-color: currentColor;')
   })
+
+  it('toggles data-copied on [data-copy-impl] and [data-action-copy-svg] and clears on expiry or icon switch', async () => {
+    vi.useFakeTimers()
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    })
+
+    document.body.innerHTML = `
+      <div data-framework-tabs-container>
+        <div data-impl-header>
+          <div role="tablist" aria-label="Frameworks">
+            <button type="button" role="tab" data-impl-toggle="react" aria-selected="true">React</button>
+          </div>
+          <button type="button" data-copy-impl>Copy</button>
+        </div>
+        <pre data-impl-display></pre>
+      </div>
+      <div data-actions-root>
+        <button type="button" data-action-copy-svg>Copy SVG</button>
+      </div>
+    `
+
+    const container = document.querySelector('[data-framework-tabs-container]')
+    const controller = initTabsFramework(container, 'star')
+    cleanups.push(() => controller.destroy())
+
+    const copyImplBtn = container.querySelector('[data-copy-impl]')
+    copyImplBtn.click()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(copyImplBtn.dataset.copied).toBe('true')
+
+    // Switching icon clears copied indicator immediately
+    controller.updateIconName('moon')
+    expect(copyImplBtn.dataset.copied).toBeUndefined()
+
+    copyImplBtn.click()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(copyImplBtn.dataset.copied).toBe('true')
+    await vi.advanceTimersByTimeAsync(1500)
+    expect(copyImplBtn.dataset.copied).toBeUndefined()
+
+    const actionsRoot = document.querySelector('[data-actions-root]')
+    const copySvgBtn = actionsRoot.querySelector('[data-action-copy-svg]')
+    const svg = new DOMParser()
+      .parseFromString('<svg viewBox="0 0 24 24"><path d="M5 12h14" /></svg>', 'image/svg+xml')
+      .querySelector('svg')
+
+    cleanups.push(bindIconActionButtons(actionsRoot, () => ({ svg, name: 'star' })))
+    copySvgBtn.click()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(copySvgBtn.dataset.copied).toBe('true')
+    await vi.advanceTimersByTimeAsync(1500)
+    expect(copySvgBtn.dataset.copied).toBeUndefined()
+  })
 })

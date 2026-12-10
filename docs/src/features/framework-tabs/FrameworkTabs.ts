@@ -1,6 +1,6 @@
 import type { FrameworkKey } from '@meteor-shared/packages-registry'
 import { formatFrameworkSnippet } from '@meteor-shared/packages-registry'
-import { copyText } from '@shared/dom/clipboard'
+import { clearCopiedState, copyText, flashCopiedState } from '@shared/dom/clipboard'
 
 export type FwKey = FrameworkKey
 
@@ -345,7 +345,10 @@ export function initTabsFramework(container: HTMLElement, initialName: string = 
     if (!content)
       return
 
-    await copyText(content, 'Implementation copied!', 'Failed to copy implementation.')
+    const copied = await copyText(content, 'Implementation copied!', 'Failed to copy implementation.')
+    if (copied && !destroyed) {
+      flashCopiedState(copyImplBtn)
+    }
   }
 
   implButtons.forEach(b => b.addEventListener('click', handleButtonClick))
@@ -371,12 +374,14 @@ export function initTabsFramework(container: HTMLElement, initialName: string = 
   return {
     updateIconName: (newName: string) => {
       currentName = newName
+      clearCopiedState(copyImplBtn)
       layoutTabs()
       updateDisplay()
     },
     getCurrentFramework: () => currentFw,
     destroy: () => {
       destroyed = true
+      clearCopiedState(copyImplBtn)
       resizeObserver?.disconnect()
       implButtons.forEach(b => b.removeEventListener('click', handleButtonClick))
       tablist?.removeEventListener('keydown', handleTablistKeydown)

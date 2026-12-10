@@ -107,10 +107,10 @@ export async function copyIconMinimalSvg(svg: SVGElement, name: string) {
   await copyText(svgStr, 'Minimal SVG copied!', 'Failed to copy Minimal SVG')
 }
 
-export async function copyIconSvg(svg: SVGElement, name: string) {
+export async function copyIconSvg(svg: SVGElement, name: string): Promise<boolean> {
   const config = getIconSettings()
   const svgStr = getProcessedSvgString(svg, name, config)
-  await copyText(svgStr, 'SVG copied!', 'Failed to copy SVG')
+  return copyText(svgStr, 'SVG copied!', 'Failed to copy SVG')
 }
 
 export async function copyIconDataUri(svg: SVGElement, name: string) {

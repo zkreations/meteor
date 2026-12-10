@@ -1,4 +1,5 @@
 ---
+import Check from '@meteor-icons/astro/icons/check'
 import ChevronDown from '@meteor-icons/astro/icons/chevron-down'
 import Code from '@meteor-icons/astro/icons/code'
 import Copy from '@meteor-icons/astro/icons/copy'
@@ -31,7 +32,10 @@ const { dropdownName = 'copy-formats' } = Astro.props
       class="btn icon-action w-auto flex-1 rounded-r-none min-w-0 text-sm"
       aria-label="Copy Full SVG"
     >
-      <Copy class="w-5 h-5 shrink-0" />
+      <span class="copy-icon-swap" aria-hidden="true">
+        <Copy class="copy-icon-default w-5 h-5" />
+        <Check class="copy-icon-check w-5 h-5" />
+      </span>
       <span class="truncate">Copy SVG</span>
     </button>
 
@@ -45,7 +49,7 @@ const { dropdownName = 'copy-formats' } = Astro.props
       triggerClass="h-auto py-3 px-2.5 rounded-l-none border-l border-outline"
       panelClass="min-w-50"
     >
-      <ChevronDown slot="trigger" class="w-4 h-4" aria-hidden="true" />
+      <ChevronDown slot="trigger" class="dropdown-chevron w-4 h-4" aria-hidden="true" />
 
       <button type="button" data-action-copy-minimal data-dropdown-close class="dropdown-item">
         <FileCode class="w-4 h-4 shrink-0" aria-hidden="true" />
