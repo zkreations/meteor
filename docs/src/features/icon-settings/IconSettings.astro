@@ -4,12 +4,16 @@ import StepSlider from '@components/StepSlider.astro'
 
 <div class="space-y-3">
   <div class="icon-setting-row gap-2">
-    <label class="icon-setting-label" for="icon-color-picker">Color</label>
-    <label class="flex gap-2 items-center rounded-md bg-surface-container p-1 pr-2 cursor-pointer">
+    <span id="icon-color-picker-label" class="icon-setting-label">Color</span>
+    <div
+      class="flex gap-2 items-center rounded-md bg-surface-container p-1 pr-2 cursor-pointer"
+      data-color-trigger
+    >
       <div class="w-6 h-5 rounded-sm overflow-hidden relative shrink-0">
         <input
           type="color"
           data-setting-color
+          aria-labelledby="icon-color-picker-label"
           class="h-10 w-10 cursor-pointer bg-transparent absolute -ml-2 -mt-2"
           id="icon-color-picker"
         />
@@ -17,7 +21,7 @@ import StepSlider from '@components/StepSlider.astro'
       <span data-color-value class="text-sm font-mono">
         currentColor
       </span>
-    </label>
+    </div>
   </div>
 
   <StepSlider

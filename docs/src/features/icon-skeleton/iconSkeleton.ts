@@ -129,6 +129,8 @@ export class SvgSkeleton extends HTMLElement {
 
     if (playing) {
       if (actions && document.activeElement && actions.contains(document.activeElement)) {
+        if (!this.hasAttribute('tabindex'))
+          this.tabIndex = -1
         this.focus({ preventScroll: true })
       }
       this.setAttribute('data-playing', '')

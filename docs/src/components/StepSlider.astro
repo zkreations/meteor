@@ -25,6 +25,7 @@ const {
   unit = 'px',
 } = Astro.props
 
+const labelId = `${id}-label`
 const rangeId = `${id}-range`
 const inputId = `${id}-input`
 const initialIndex = valueToNearestStepIndex(value, steps)
@@ -41,7 +42,7 @@ const initialIndex = valueToNearestStepIndex(value, steps)
   data-unit={unit}
 >
   <div class="icon-setting-row gap-2">
-    <label class="icon-setting-label" for={rangeId}>{label}</label>
+    <span id={labelId} class="icon-setting-label">{label}</span>
     <div class="flex items-center gap-1 rounded-md bg-surface-container px-2 py-0.5 focus-within:ring-1 focus-within:ring-brand-active">
       <input
         type="number"
@@ -62,6 +63,7 @@ const initialIndex = valueToNearestStepIndex(value, steps)
   <input
     type="range"
     id={rangeId}
+    aria-labelledby={labelId}
     data-step-slider-range
     min="0"
     max={steps.length - 1}

@@ -6,6 +6,7 @@ import { DEFAULT_ICON_SETTINGS, setIconSettings } from './settingsStore'
 
 export function initIconSettings(root: HTMLElement) {
   const colorInput = root.querySelector<HTMLInputElement>('[data-setting-color]')
+  const colorTrigger = root.querySelector<HTMLElement>('[data-color-trigger]')
   const colorValue = root.querySelector('[data-color-value]')
   const strokeContainer = root.querySelector<HTMLElement>('[data-step-slider="stroke"]')
   const sizeContainer = root.querySelector<HTMLElement>('[data-step-slider="size"]')
@@ -53,12 +54,16 @@ export function initIconSettings(root: HTMLElement) {
     applySettings()
   }
 
+  colorTrigger?.addEventListener('click', (event) => {
+    if (event.target !== colorInput)
+      colorInput?.click()
+  })
+
   colorInput?.addEventListener('input', () => {
     currentConfig.color = colorInput.value
     applySettings()
   })
 
   btnReset?.addEventListener('click', reset)
-
   applySettings()
 }
