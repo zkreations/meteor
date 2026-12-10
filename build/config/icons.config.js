@@ -7,6 +7,24 @@ const { version } = rootPkg
 const ROOT_DIR = path.resolve(fileURLToPath(new URL('../..', import.meta.url)))
 const ROOT_URL = new URL('../../', import.meta.url)
 
+const REPOSITORY_URL = 'https://github.com/zkreations/meteor'
+const HOMEPAGE_URL = 'https://meteoricons.com'
+
+export const projectMeta = {
+  brandName: 'Meteor Icons',
+  authorName: 'Daniel Abel',
+  authorEmail: 'daniel@zkreations.com',
+  authorUrl: 'https://github.com/zkreations',
+  twitterUrl: 'https://twitter.com/danieI_abel',
+  kofiUrl: 'https://ko-fi.com/zkreations',
+  homepageUrl: HOMEPAGE_URL,
+  repositoryUrl: REPOSITORY_URL,
+  repositorySlug: 'zkreations/meteor',
+  issuesUrl: `${REPOSITORY_URL}/issues`,
+  licenseUrl: `${REPOSITORY_URL}/blob/main/LICENSE`,
+  contributingUrl: `${REPOSITORY_URL}/blob/main/CONTRIBUTING.md`,
+}
+
 const defaultSvgAttributes = {
   'class': '',
   'viewBox': '0 0 24 24',
@@ -59,6 +77,35 @@ export default {
 
   defaultSvgAttributes,
   runtimeDefaults,
+  projectMeta,
+
+  figmaManifest: {
+    name: projectMeta.brandName,
+    id: '1711755320552716375',
+    api: '1.0.0',
+    editorType: [
+      'figma',
+      'figjam',
+    ],
+    main: 'dist/code.js',
+    ui: 'dist/ui.html',
+    documentAccess: 'dynamic-page',
+    networkAccess: {
+      allowedDomains: [
+        'none',
+      ],
+    },
+    menu: [
+      {
+        name: 'Insert Icons',
+        command: 'insert',
+      },
+      {
+        name: 'Build Community Library',
+        command: 'build-library',
+      },
+    ],
+  },
 
   packages: {
     defaults: {
@@ -67,26 +114,20 @@ export default {
       version,
       private: false,
       description: 'Meteor is an open-source icon set with ultra-lightweight, performance-focused code, crafted through human reasoning.',
-      author: 'Abel Moreira <daniel@zkreations.com>',
+      author: `${projectMeta.authorName.replace('Daniel Abel', 'Abel Moreira')} <${projectMeta.authorEmail}>`,
       license: 'MIT',
-      homepage: 'https://meteoricons.com',
+      homepage: HOMEPAGE_URL,
       repository: {
         type: 'git',
-        url: 'git+https://github.com/zkreations/meteor.git',
+        url: `git+${REPOSITORY_URL}.git`,
       },
-      bugs: { url: 'https://github.com/zkreations/meteor/issues' },
+      bugs: { url: projectMeta.issuesUrl },
       keywords: [
         'icons',
         'svg',
         'icon-library',
         'meteor-icons',
       ],
-      sideEffects: false,
-      exports: {},
-      main: '',
-      module: '',
-      types: '',
-      files: ['src'],
       engines: {
         node: '>=22.12.0',
       },
@@ -95,6 +136,7 @@ export default {
     entries: {
       'core': {
         name: 'meteor-icons',
+        sideEffects: false,
         exports: {
           '.': {
             types: './src/esm/index.d.ts',
@@ -135,6 +177,7 @@ export default {
 
       'angular': {
         name: '@meteor-icons/angular',
+        sideEffects: false,
         exports: {
           '.': {
             types: './dist/types/meteor-icons-angular.d.ts',
@@ -204,6 +247,42 @@ export default {
           svelte: 'src/index.js',
         },
       }),
+
+      'mcp': {
+        name: '@meteor-icons/mcp',
+        description: 'Read-only Model Context Protocol (MCP) server for searching and retrieving Meteor Icons over stdio.',
+        keywords: [
+          'mcp',
+          'model-context-protocol',
+          'icons',
+          'svg',
+          'meteor-icons',
+        ],
+        exports: {
+          '.': './dist/index.js',
+        },
+        main: './dist/index.js',
+        bin: {
+          'meteor-icons-mcp': './dist/index.js',
+        },
+        files: [
+          'dist',
+        ],
+      },
+
+      'figma': {
+        name: '@meteor-icons/figma',
+        private: true,
+        description: 'Offline Figma and FigJam plugin for inserting editable Meteor Icons and building the Figma Community Library.',
+        bugs: undefined,
+        keywords: undefined,
+        scripts: {
+          build: 'node ../../build/index.js --only=figma',
+        },
+        devDependencies: {
+          '@figma/plugin-typings': '1.143.0',
+        },
+      },
     },
   },
 }

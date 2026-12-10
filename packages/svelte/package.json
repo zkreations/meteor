@@ -36,6 +36,7 @@
   "main": "src/index.js",
   "module": "src/index.js",
   "types": "src/index.d.ts",
+  "svelte": "src/index.js",
   "files": [
     "src"
   ],
@@ -44,6 +45,5 @@
   },
   "peerDependencies": {
     "svelte": ">=5"
-  },
-  "svelte": "src/index.js"
+  }
 }

@@ -62,15 +62,44 @@ export function makeFrameworkEntry({
 
   const base = {
     name,
+    sideEffects: false,
     exports: makeExports(ext, resolvedIndexExt, { mainCondition, extraCondition }),
     ...(resolvedPeers && { peerDependencies: resolvedPeers }),
     main: `src/index.${resolvedIndexExt}`,
     module: `src/index.${resolvedIndexExt}`,
     types: 'src/index.d.ts',
+    files: ['src'],
   }
 
   return deepMerge(base, overrides)
 }
+
+const MANIFEST_KEY_ORDER = [
+  'name',
+  'type',
+  'version',
+  'private',
+  'description',
+  'author',
+  'license',
+  'homepage',
+  'repository',
+  'bugs',
+  'keywords',
+  'sideEffects',
+  'exports',
+  'main',
+  'module',
+  'types',
+  'bin',
+  'svelte',
+  'files',
+  'engines',
+  'scripts',
+  'dependencies',
+  'devDependencies',
+  'peerDependencies',
+]
 
 export function buildPackageManifest(packageKey, packagesConfig) {
   const defaults = packagesConfig?.defaults || {}
@@ -80,7 +109,22 @@ export function buildPackageManifest(packageKey, packagesConfig) {
     throw new Error(`Missing packages.entries.${packageKey} in icons.config.js`)
   }
 
-  const manifest = deepMerge(defaults, entry)
+  const merged = deepMerge(defaults, entry)
+  const manifest = Object.fromEntries(
+    Object.entries(merged)
+      .filter(([, value]) => value !== undefined)
+      .sort(([a], [b]) => {
+        const idxA = MANIFEST_KEY_ORDER.indexOf(a)
+        const idxB = MANIFEST_KEY_ORDER.indexOf(b)
+        if (idxA !== -1 && idxB !== -1)
+          return idxA - idxB
+        if (idxA !== -1)
+          return -1
+        if (idxB !== -1)
+          return 1
+        return compareAscii(a, b)
+      }),
+  )
 
   if (manifest.peerDependencies) {
     manifest.peerDependencies = Object.fromEntries(

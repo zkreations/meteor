@@ -92,10 +92,11 @@ export async function writeIfChanged(fileTarget, content) {
  * @param {Iterable<[string, string]>} entries
  * @param {{ concurrency?: number }} [options]
  */
-export async function syncDirectoryFiles(dir, entries, { concurrency = 48 } = {}) {
+export async function syncDirectoryFiles(dir, entries, { concurrency = 48, preserve = [] } = {}) {
   const dirPath = toFsPath(dir)
   const entryList = Array.from(entries)
   const expectedNames = new Set(entryList.map(([fileName]) => fileName))
+  const preservedNames = new Set(preserve)
 
   await fs.mkdir(dirPath, { recursive: true })
 
@@ -104,7 +105,9 @@ export async function syncDirectoryFiles(dir, entries, { concurrency = 48 } = {}
   })
 
   const existingEntries = await fs.readdir(dirPath, { withFileTypes: true })
-  const staleEntries = existingEntries.filter(entry => !expectedNames.has(entry.name))
+  const staleEntries = existingEntries.filter(
+    entry => !expectedNames.has(entry.name) && !preservedNames.has(entry.name),
+  )
 
   await mapConcurrent(staleEntries, concurrency, async (entry) => {
     await fs.rm(path.join(dirPath, entry.name), { recursive: true, force: true })

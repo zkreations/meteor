@@ -18,10 +18,14 @@ vendor
 # Ignore generated package outputs.
 packages/*/src/
 !packages/mcp/src/
+packages/mcp/src/generated/
 !packages/figma/src/
 packages/figma/src/generated/
 packages/core/exports/
 packages/core/icons/
+packages/*/LICENSE
+packages/angular/ng-package.json
+packages/angular/tsconfig.lib.json
 
 # Isolated framework test harnesses
 test/frameworks/*/node_modules
