@@ -2,14 +2,14 @@
 import Check from '@meteor-icons/astro/icons/check'
 import ChevronDown from '@meteor-icons/astro/icons/chevron-down'
 import Copy from '@meteor-icons/astro/icons/copy'
-import { FRAMEWORK_LABELS } from '@meteor-shared/packages-registry'
+import { FRAMEWORK_PACKAGES, type FrameworkPackageInfo } from '@meteor-shared/packages-registry'
 import Dropdown from '@components/Dropdown.astro'
 import { snippet, type FwKey } from './FrameworkTabs'
 
 interface Props {
   defaultFw?: FwKey
   iconName?: string
-  frameworks?: string[]
+  frameworks?: readonly FrameworkPackageInfo[]
   maxVisible?: number
   dropdownName?: string
 }
@@ -17,17 +17,16 @@ interface Props {
 const {
   defaultFw = 'react',
   iconName,
-  frameworks = [...FRAMEWORK_LABELS],
+  frameworks = FRAMEWORK_PACKAGES,
   maxVisible = 4,
   dropdownName = iconName ? 'frameworks-detail' : 'frameworks-modal',
 } = Astro.props;
 
-const toFwKey = (label: string): FwKey => label.toLowerCase().replace(/\s+/g, '-') as FwKey;
 const initialVisibleCount = Math.min(frameworks.length, Math.max(1, maxVisible));
 const initialOverflow = frameworks.slice(initialVisibleCount);
-const isSelectedVisible = frameworks.some((fw, index) => index < initialVisibleCount && toFwKey(fw) === defaultFw);
-const defaultMoreLabel = initialOverflow[0] ?? '';
-const activeOverflowLabel = initialOverflow.find(fw => toFwKey(fw) === defaultFw) ?? '';
+const isSelectedVisible = frameworks.some((fw, index) => index < initialVisibleCount && fw.key === defaultFw);
+const defaultMoreLabel = initialOverflow[0]?.label ?? '';
+const activeOverflowLabel = initialOverflow.find(fw => fw.key === defaultFw)?.label ?? '';
 const triggerMoreLabel = isSelectedVisible ? defaultMoreLabel : (activeOverflowLabel || defaultMoreLabel);
 ---
 
@@ -42,8 +41,7 @@ const triggerMoreLabel = isSelectedVisible ? defaultMoreLabel : (activeOverflowL
       aria-label="Frameworks"
       class="flex items-center gap-3 overflow-hidden whitespace-nowrap min-w-0"
     >
-      {frameworks.map((framework, index) => {
-        const fw = toFwKey(framework)
+      {frameworks.map(({ key: fw, label }, index) => {
         const isHidden = index >= initialVisibleCount
         const selected = fw === defaultFw && !isHidden
         return (
@@ -59,7 +57,7 @@ const triggerMoreLabel = isSelectedVisible ? defaultMoreLabel : (activeOverflowL
               isHidden && 'hidden',
             ]}
           >
-            {framework}
+            {label}
           </button>
         )
       })}
@@ -84,8 +82,7 @@ const triggerMoreLabel = isSelectedVisible ? defaultMoreLabel : (activeOverflowL
       </Fragment>
 
       <div role="group" aria-label="More frameworks">
-        {frameworks.map((framework, index) => {
-          const fw = toFwKey(framework)
+        {frameworks.map(({ key: fw, label }, index) => {
           const isHidden = index < initialVisibleCount
           const selected = fw === defaultFw && !isHidden
           return (
@@ -94,13 +91,13 @@ const triggerMoreLabel = isSelectedVisible ? defaultMoreLabel : (activeOverflowL
               role="menuitemradio"
               data-impl-toggle={fw}
               data-impl-overflow="true"
-              data-impl-label={framework}
+              data-impl-label={label}
               data-dropdown-close
               hidden={isHidden}
               aria-checked={selected ? "true" : "false"}
               class:list={['dropdown-item', selected && 'dropdown-item-active', isHidden && 'hidden']}
             >
-              <span class="truncate">{framework}</span>
+              <span class="truncate">{label}</span>
               <Check data-impl-check class:list={['w-4 h-4 ml-auto shrink-0', !selected && 'invisible']} aria-hidden="true" />
             </button>
           )
@@ -120,17 +117,14 @@ const triggerMoreLabel = isSelectedVisible ? defaultMoreLabel : (activeOverflowL
 
   <div class="flex items-center scrollbar overflow-x-auto overflow-y-hidden sm:pb-5 pb-4">
     {iconName ? (
-      frameworks.map((framework) => {
-        const fw = toFwKey(framework)
-        return (
-          <pre
-            role="tabpanel"
-            data-impl-content
-            data-impl-fw={fw}
-            class={`flex-1 font-mono ${fw === defaultFw ? '' : 'hidden'}`}
-          >{snippet(iconName, fw)}</pre>
-        )
-      })
+      frameworks.map(({ key: fw }) => (
+        <pre
+          role="tabpanel"
+          data-impl-content
+          data-impl-fw={fw}
+          class={`flex-1 font-mono ${fw === defaultFw ? '' : 'hidden'}`}
+        >{snippet(iconName, fw)}</pre>
+      ))
     ) : (
       <pre data-impl-display class="flex-1 font-mono"></pre>
     )}

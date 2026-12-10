@@ -1,4 +1,5 @@
 ---
+import type { CollectionEntry } from 'astro:content'
 import CatalogIcon from '@components/CatalogIcon.astro'
 import IconSkeleton from '../icon-skeleton/IconSkeleton.astro'
 import TabsFramework from '../framework-tabs/FrameworkTabs.astro'
@@ -9,13 +10,7 @@ import type { RelatedIcon } from './relatedIcons'
 
 import { toPascalCase } from '@shared/stringCase'
 
-type IconData = {
-  name: string
-  title?: string
-  categories: string[]
-  tags: string[]
-  keywords?: string[]
-}
+type IconData = CollectionEntry<'icons'>['data']
 
 type Props = {
   icon: IconData

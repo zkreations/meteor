@@ -1,16 +1,11 @@
 ---
-import { getCollection } from 'astro:content'
+import { type CollectionEntry, getCollection } from 'astro:content'
 import Layout from '@layout/Layout.astro'
 import IconDetail from '@features/icon-detail/IconDetail.astro'
 import { getRelatedIcons, type RelatedIcon } from '@features/icon-detail/relatedIcons'
+import { toSlug } from '@shared/stringCase'
 
-type IconData = {
-  name: string
-  title?: string
-  categories: string[]
-  tags: string[]
-  keywords?: string[]
-}
+type IconData = CollectionEntry<'icons'>['data']
 
 type Props = {
   icon: IconData
@@ -19,18 +14,20 @@ type Props = {
 }
 
 export async function getStaticPaths() {
-  const createIdFromName = (name: string) => name.toLowerCase().replace(/\s+/g, '-')
   const entries = await getCollection('icons')
   const allIcons = entries.map(entry => ({ ...entry.data }))
 
-  return allIcons.map(icon => ({
-    params: { slug: createIdFromName(icon.name) },
-    props: {
-      icon,
-      slug: createIdFromName(icon.name),
-      relatedIcons: getRelatedIcons(icon, allIcons, 12),
-    },
-  }))
+  return allIcons.map((icon) => {
+    const slug = toSlug(icon.name)
+    return {
+      params: { slug },
+      props: {
+        icon,
+        slug,
+        relatedIcons: getRelatedIcons(icon, allIcons, 12),
+      },
+    }
+  })
 }
 
 const { icon, slug, relatedIcons } = Astro.props as Props

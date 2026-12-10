@@ -6,15 +6,15 @@ import { cloneSvg } from '@shared/svg/svg'
 import { initTabsFramework } from '../framework-tabs/FrameworkTabs'
 import { bindIconActionButtons } from '../icon-export/iconActions'
 
-export function initIconModal(root: HTMLElement) {
+export function initIconModal(root: HTMLElement): () => void {
   let isOpen = false
   const modal = root.querySelector<HTMLElement>('[data-icon-modal]')
   if (!modal)
-    return
+    return () => {}
 
   const modalDialog = modal.querySelector<HTMLElement>('.modal-dialog')
   if (!modalDialog)
-    return
+    return () => {}
 
   const tabsWrapper = modal.querySelector<HTMLElement>('[data-modal-tabs-wrapper]')
   const tabsController = tabsWrapper
@@ -27,6 +27,7 @@ export function initIconModal(root: HTMLElement) {
   const copyNameBtn = modal.querySelector<HTMLButtonElement>('[data-copy-name]')
   const copyComponentBtn = modal.querySelector<HTMLButtonElement>('[data-copy-component-name]')
   const copyHtmlBtn = modal.querySelector<HTMLButtonElement>('[data-copy-html]')
+  const backdrop = modal.querySelector('[data-modal-backdrop]')
 
   let name = ''
 
@@ -88,26 +89,42 @@ export function initIconModal(root: HTMLElement) {
     })
   }
 
-  root.addEventListener('click', (e) => {
+  const handleRootClick = (e: MouseEvent) => {
     const t = e.target as HTMLElement
     const trigger = t.closest<HTMLElement>('[data-open-icon-modal]')
     const card = trigger?.closest<HTMLElement>('[data-name]')
     if (card)
       open(card)
-  })
+  }
 
-  modal.querySelector('[data-modal-backdrop]')?.addEventListener('click', close)
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !modal.querySelector('.dropdown-visible'))
+  const handleDocumentKeydown = (e: KeyboardEvent) => {
+    if (e.key === 'Escape' && !e.defaultPrevented && isOpen) {
+      e.preventDefault()
       close()
-  })
+    }
+  }
 
-  bindCopyTextOnClick(copyNameBtn, 'Name copied!')
-  bindCopyTextOnClick(copyComponentBtn, 'Component name copied!')
-  bindCopyTextOnClick(copyHtmlBtn, 'HTML snippet copied!')
+  root.addEventListener('click', handleRootClick)
+  backdrop?.addEventListener('click', close)
+  document.addEventListener('keydown', handleDocumentKeydown)
 
-  bindIconActionButtons(modal, () => ({
+  const cleanupCopyName = bindCopyTextOnClick(copyNameBtn, 'Name copied!')
+  const cleanupCopyComponent = bindCopyTextOnClick(copyComponentBtn, 'Component name copied!')
+  const cleanupCopyHtml = bindCopyTextOnClick(copyHtmlBtn, 'HTML snippet copied!')
+  const cleanupActions = bindIconActionButtons(modal, () => ({
     svg: source?.querySelector<SVGElement>('svg') ?? null,
     name,
-  }), { pngFallbackSize: 120 })
+  }))
+
+  return () => {
+    close()
+    tabsController?.destroy()
+    root.removeEventListener('click', handleRootClick)
+    backdrop?.removeEventListener('click', close)
+    document.removeEventListener('keydown', handleDocumentKeydown)
+    cleanupCopyName()
+    cleanupCopyComponent()
+    cleanupCopyHtml()
+    cleanupActions()
+  }
 }

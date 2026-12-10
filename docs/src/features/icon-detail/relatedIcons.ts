@@ -1,3 +1,5 @@
+import { toSlug } from '@shared/stringCase'
+
 export interface RelatedIconInput {
   name: string
   categories: readonly string[]
@@ -8,10 +10,6 @@ export interface RelatedIconInput {
 export interface RelatedIcon {
   name: string
   slug: string
-}
-
-function toSlug(name: string): string {
-  return name.toLowerCase().replace(/\s+/g, '-')
 }
 
 function countOverlap(candidateItems: readonly string[], targetSet: Set<string>): number {

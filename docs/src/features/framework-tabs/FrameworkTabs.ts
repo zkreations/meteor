@@ -1,10 +1,16 @@
 import type { FrameworkKey } from '@meteor-shared/packages-registry'
 import { formatFrameworkSnippet } from '@meteor-shared/packages-registry'
-import { showToast } from '@shared/ui/toast'
+import { copyText } from '@shared/dom/clipboard'
 
 export type FwKey = FrameworkKey
 
 const STORAGE_KEY = 'meteor-framework'
+const ARROW_KEYS = new Set([
+  'ArrowLeft',
+  'ArrowRight',
+  'Home',
+  'End',
+])
 
 function readStoredFramework(): FwKey | null {
   try {
@@ -39,7 +45,7 @@ export interface TabOverflowInput {
   maxVisible?: number
 }
 
-/** Calcula cuántas pestañas caben en la barra sin activar scroll horizontal. */
+/** Computes how many tabs fit in the header without triggering horizontal scroll. */
 export function computeVisibleTabCount(input: TabOverflowInput): number {
   const {
     headerWidth,
@@ -83,6 +89,82 @@ export function computeVisibleTabCount(input: TabOverflowInput): number {
   return visible
 }
 
+function setElementHidden(el: HTMLElement, hidden: boolean): void {
+  el.hidden = hidden
+  el.classList.toggle('hidden', hidden)
+}
+
+function measureElementWidth(el: HTMLElement): number {
+  const rectWidth = el.getBoundingClientRect().width
+  return rectWidth > 0
+    ? Math.ceil(rectWidth)
+    : el.offsetWidth
+}
+
+function resolveArrowTabIndex(key: string, currentIndex: number, count: number): number {
+  if (key === 'Home')
+    return 0
+  if (key === 'End')
+    return count - 1
+  if (key === 'ArrowRight') {
+    return currentIndex === -1
+      ? 0
+      : (currentIndex + 1) % count
+  }
+  return currentIndex === -1
+    ? count - 1
+    : (currentIndex - 1 + count) % count
+}
+
+function syncTabsAccessibility(
+  tabs: readonly HTMLButtonElement[],
+  overflowItems: readonly HTMLButtonElement[],
+  moreTrigger: HTMLButtonElement | null,
+  moreLabel: HTMLElement | null,
+  defaultMoreLabel: string,
+  key: FwKey,
+): void {
+  const isVisibleTab = tabs.some(b => !b.hidden && b.dataset.implToggle === key)
+  const firstVisibleTab = tabs.find(b => !b.hidden)
+
+  tabs.forEach((b) => {
+    const selected = !b.hidden && b.dataset.implToggle === key
+    b.setAttribute('aria-selected', String(selected))
+    b.tabIndex = isVisibleTab
+      ? (selected
+          ? 0
+          : -1)
+      : (b === firstVisibleTab
+          ? 0
+          : -1)
+  })
+
+  let activeOverflowLabel = ''
+  overflowItems.forEach((b) => {
+    const selected = !b.hidden && b.dataset.implToggle === key
+    if (selected)
+      activeOverflowLabel = b.dataset.implLabel || b.textContent?.trim() || key
+
+    b.setAttribute('aria-checked', String(selected))
+    b.classList.toggle('dropdown-item-active', selected)
+    b.querySelector('[data-impl-check]')?.classList.toggle('invisible', !selected)
+  })
+
+  if (moreTrigger) {
+    const firstVisibleOverflow = overflowItems.find(item => !item.hidden)
+    const fallbackLabel = firstVisibleOverflow?.dataset.implLabel
+      || firstVisibleOverflow?.textContent?.trim()
+      || defaultMoreLabel
+    const showOverflowActive = !isVisibleTab && Boolean(activeOverflowLabel)
+    moreTrigger.dataset.moreActive = String(showOverflowActive)
+    if (moreLabel) {
+      moreLabel.textContent = showOverflowActive
+        ? activeOverflowLabel
+        : fallbackLabel
+    }
+  }
+}
+
 export function initTabsFramework(container: HTMLElement, initialName: string = '') {
   const implDisplay = container.querySelector<HTMLElement>('[data-impl-display]')
   const staticContents = Array.from(container.querySelectorAll<HTMLElement>('[data-impl-content]'))
@@ -104,18 +186,6 @@ export function initTabsFramework(container: HTMLElement, initialName: string = 
     ? Math.min(maxVisibleAttr, tabs.length)
     : Math.min(4, tabs.length)
 
-  const setHidden = (el: HTMLElement, hidden: boolean) => {
-    el.hidden = hidden
-    el.classList.toggle('hidden', hidden)
-  }
-
-  const measureWidth = (el: HTMLElement): number => {
-    const rectWidth = el.getBoundingClientRect().width
-    return rectWidth > 0
-      ? Math.ceil(rectWidth)
-      : el.offsetWidth
-  }
-
   const availableKeys = new Set(implButtons.map(b => b.dataset.implToggle).filter(Boolean))
   const storedFw = readStoredFramework()
   const domSelected = (
@@ -127,6 +197,7 @@ export function initTabsFramework(container: HTMLElement, initialName: string = 
   let currentFw: FwKey = (storedFw && availableKeys.has(storedFw))
     ? storedFw
     : (domSelected || (implButtons[0]?.dataset.implToggle as FwKey) || 'react')
+  let destroyed = false
 
   const updateDisplay = () => {
     if (implDisplay) {
@@ -147,51 +218,65 @@ export function initTabsFramework(container: HTMLElement, initialName: string = 
     return staticContents.find(el => el.dataset.implFw === currentFw)?.textContent ?? ''
   }
 
-  const syncSelectionState = (key: FwKey) => {
-    const isVisibleTab = tabs.some(b => !b.hidden && b.dataset.implToggle === key)
-    const firstVisibleTab = tabs.find(b => !b.hidden)
+  const syncSelection = () => {
+    syncTabsAccessibility(tabs, overflowItems, moreTrigger, moreLabel, defaultMoreLabel, currentFw)
+  }
 
-    tabs.forEach((b) => {
-      const selected = !b.hidden && b.dataset.implToggle === key
-      b.setAttribute('aria-selected', String(selected))
-      b.tabIndex = isVisibleTab
-        ? (selected
-            ? 0
-            : -1)
-        : (b === firstVisibleTab
-            ? 0
-            : -1)
-    })
+  const resolveVisibleTabCount = (
+    headerWidth: number,
+    headerGap: number,
+    tabGap: number,
+    copyWidth: number,
+    tabWidths: number[],
+  ): number => {
+    const currentIndex = tabs.findIndex(t => t.dataset.implToggle === currentFw)
+    const activeItemLabel = currentIndex >= 0
+      ? (overflowItems[currentIndex]?.dataset.implLabel || tabs[currentIndex]?.textContent?.trim() || '')
+      : ''
 
-    let activeOverflowLabel = ''
-    overflowItems.forEach((b) => {
-      const selected = !b.hidden && b.dataset.implToggle === key
-      if (selected)
-        activeOverflowLabel = b.dataset.implLabel || b.textContent?.trim() || key
+    let visibleCount = Math.min(maxVisible, tabs.length)
+    if (!moreWrapper)
+      return visibleCount
 
-      b.setAttribute('aria-checked', String(selected))
-      b.classList.toggle('dropdown-item-active', selected)
-      b.querySelector('[data-impl-check]')?.classList.toggle('invisible', !selected)
-    })
+    setElementHidden(moreWrapper, false)
 
-    if (moreTrigger) {
-      const firstVisibleOverflow = overflowItems.find(item => !item.hidden)
-      const fallbackLabel = firstVisibleOverflow?.dataset.implLabel
-        || firstVisibleOverflow?.textContent?.trim()
-        || defaultMoreLabel
-      const showOverflowActive = !isVisibleTab && Boolean(activeOverflowLabel)
-      moreTrigger.dataset.moreActive = String(showOverflowActive)
-      if (moreLabel) {
-        moreLabel.textContent = showOverflowActive
-          ? activeOverflowLabel
-          : fallbackLabel
-      }
+    let candidateLabel = currentIndex >= maxVisible && activeItemLabel
+      ? activeItemLabel
+      : (overflowItems[maxVisible]?.dataset.implLabel || defaultMoreLabel)
+
+    for (let pass = 0; pass < 3; pass += 1) {
+      if (moreLabel && candidateLabel)
+        moreLabel.textContent = candidateLabel
+
+      const moreWidth = measureElementWidth(moreWrapper)
+      visibleCount = computeVisibleTabCount({
+        headerWidth,
+        copyWidth,
+        moreWidth,
+        headerGap,
+        tabGap,
+        tabWidths,
+        maxVisible,
+      })
+
+      const isOverflowSelected = currentIndex >= visibleCount || currentIndex === -1
+      const nextLabel = isOverflowSelected && activeItemLabel
+        ? activeItemLabel
+        : (overflowItems[visibleCount]?.dataset.implLabel || overflowItems[visibleCount]?.textContent?.trim() || defaultMoreLabel)
+
+      if (!nextLabel || nextLabel === candidateLabel || visibleCount >= tabs.length)
+        break
+
+      candidateLabel = nextLabel
     }
+
+    setElementHidden(moreWrapper, visibleCount >= tabs.length)
+    return visibleCount
   }
 
   const layoutTabs = () => {
     if (!header || !tablist || tabs.length === 0) {
-      syncSelectionState(currentFw)
+      syncSelection()
       return
     }
 
@@ -202,69 +287,28 @@ export function initTabsFramework(container: HTMLElement, initialName: string = 
 
     if (headerWidth === 0) {
       const fallbackVisible = Math.min(maxVisible, tabs.length)
-      tabs.forEach((tab, index) => setHidden(tab, index >= fallbackVisible))
-      overflowItems.forEach((item, index) => setHidden(item, index < fallbackVisible))
+      tabs.forEach((tab, index) => setElementHidden(tab, index >= fallbackVisible))
+      overflowItems.forEach((item, index) => setElementHidden(item, index < fallbackVisible))
       if (moreWrapper)
-        setHidden(moreWrapper, fallbackVisible >= tabs.length)
-      syncSelectionState(currentFw)
+        setElementHidden(moreWrapper, fallbackVisible >= tabs.length)
+      syncSelection()
       return
     }
 
     const headerGap = Number.parseFloat(getComputedStyle(header).columnGap) || 12
     const tabGap = Number.parseFloat(getComputedStyle(tablist).columnGap) || 12
     const copyWidth = copyImplBtn
-      ? measureWidth(copyImplBtn)
+      ? measureElementWidth(copyImplBtn)
       : 0
 
-    tabs.forEach(tab => setHidden(tab, false))
-    const tabWidths = tabs.map(tab => measureWidth(tab))
+    tabs.forEach(tab => setElementHidden(tab, false))
+    const tabWidths = tabs.map(tab => measureElementWidth(tab))
+    const visibleCount = resolveVisibleTabCount(headerWidth, headerGap, tabGap, copyWidth, tabWidths)
 
-    const currentIndex = tabs.findIndex(t => t.dataset.implToggle === currentFw)
-    const activeItemLabel = currentIndex >= 0
-      ? (overflowItems[currentIndex]?.dataset.implLabel || tabs[currentIndex]?.textContent?.trim() || '')
-      : ''
+    tabs.forEach((tab, index) => setElementHidden(tab, index >= visibleCount))
+    overflowItems.forEach((item, index) => setElementHidden(item, index < visibleCount))
 
-    let visibleCount = Math.min(maxVisible, tabs.length)
-    if (moreWrapper) {
-      setHidden(moreWrapper, false)
-
-      let candidateLabel = currentIndex >= maxVisible && activeItemLabel
-        ? activeItemLabel
-        : (overflowItems[maxVisible]?.dataset.implLabel || defaultMoreLabel)
-
-      for (let pass = 0; pass < 3; pass += 1) {
-        if (moreLabel && candidateLabel)
-          moreLabel.textContent = candidateLabel
-
-        const moreWidth = measureWidth(moreWrapper)
-        visibleCount = computeVisibleTabCount({
-          headerWidth,
-          copyWidth,
-          moreWidth,
-          headerGap,
-          tabGap,
-          tabWidths,
-          maxVisible,
-        })
-
-        const isOverflowSelected = currentIndex >= visibleCount || currentIndex === -1
-        const nextLabel = isOverflowSelected && activeItemLabel
-          ? activeItemLabel
-          : (overflowItems[visibleCount]?.dataset.implLabel || overflowItems[visibleCount]?.textContent?.trim() || defaultMoreLabel)
-
-        if (!nextLabel || nextLabel === candidateLabel || visibleCount >= tabs.length)
-          break
-
-        candidateLabel = nextLabel
-      }
-
-      setHidden(moreWrapper, visibleCount >= tabs.length)
-    }
-
-    tabs.forEach((tab, index) => setHidden(tab, index >= visibleCount))
-    overflowItems.forEach((item, index) => setHidden(item, index < visibleCount))
-
-    syncSelectionState(currentFw)
+    syncSelection()
   }
 
   const setFw = (key: FwKey, persist = true) => {
@@ -275,69 +319,51 @@ export function initTabsFramework(container: HTMLElement, initialName: string = 
       writeStoredFramework(key)
   }
 
-  implButtons.forEach(b =>
-    b.addEventListener('click', () => setFw(b.dataset.implToggle as FwKey)),
-  )
+  const handleButtonClick = (event: MouseEvent) => {
+    const button = event.currentTarget as HTMLButtonElement
+    setFw(button.dataset.implToggle as FwKey)
+  }
 
-  tablist?.addEventListener('keydown', (e) => {
+  const handleTablistKeydown = (e: KeyboardEvent) => {
     const visibleTabs = tabs.filter(tab => !tab.hidden)
-    if (visibleTabs.length === 0)
+    if (visibleTabs.length === 0 || !ARROW_KEYS.has(e.key))
       return
-
-    if (![
-      'ArrowLeft',
-      'ArrowRight',
-      'Home',
-      'End',
-    ].includes(e.key)) {
-      return
-    }
 
     e.preventDefault()
     const currentIndex = visibleTabs.indexOf(document.activeElement as HTMLButtonElement)
-    let nextIndex = 0
-    if (e.key === 'Home') {
-      nextIndex = 0
-    }
-    else if (e.key === 'End') {
-      nextIndex = visibleTabs.length - 1
-    }
-    else if (e.key === 'ArrowRight') {
-      nextIndex = currentIndex === -1
-        ? 0
-        : (currentIndex + 1) % visibleTabs.length
-    }
-    else if (e.key === 'ArrowLeft') {
-      nextIndex = currentIndex === -1
-        ? visibleTabs.length - 1
-        : (currentIndex - 1 + visibleTabs.length) % visibleTabs.length
-    }
-
+    const nextIndex = resolveArrowTabIndex(e.key, currentIndex, visibleTabs.length)
     const targetTab = visibleTabs[nextIndex]
     if (!targetTab)
       return
 
     targetTab.focus()
     setFw(targetTab.dataset.implToggle as FwKey)
-  })
+  }
 
-  copyImplBtn?.addEventListener('click', async () => {
+  const handleCopyClick = async () => {
     const content = getActiveContent()
     if (!content)
       return
 
-    await navigator.clipboard.writeText(content)
-      .then(() => showToast('Implementation copied!'))
-      .catch(() => showToast('Failed to copy implementation.'))
-  })
+    await copyText(content, 'Implementation copied!', 'Failed to copy implementation.')
+  }
 
+  implButtons.forEach(b => b.addEventListener('click', handleButtonClick))
+  tablist?.addEventListener('keydown', handleTablistKeydown)
+  copyImplBtn?.addEventListener('click', handleCopyClick)
+
+  let resizeObserver: ResizeObserver | null = null
   if (header && typeof ResizeObserver !== 'undefined') {
-    const resizeObserver = new ResizeObserver(() => layoutTabs())
+    resizeObserver = new ResizeObserver(() => layoutTabs())
     resizeObserver.observe(header)
   }
 
-  if (typeof document !== 'undefined' && 'fonts' in document)
-    void document.fonts.ready.then(() => layoutTabs())
+  if (typeof document !== 'undefined' && 'fonts' in document) {
+    void document.fonts.ready.then(() => {
+      if (!destroyed)
+        layoutTabs()
+    })
+  }
 
   layoutTabs()
   updateDisplay()
@@ -348,7 +374,13 @@ export function initTabsFramework(container: HTMLElement, initialName: string = 
       layoutTabs()
       updateDisplay()
     },
-    setFramework: setFw,
     getCurrentFramework: () => currentFw,
+    destroy: () => {
+      destroyed = true
+      resizeObserver?.disconnect()
+      implButtons.forEach(b => b.removeEventListener('click', handleButtonClick))
+      tablist?.removeEventListener('keydown', handleTablistKeydown)
+      copyImplBtn?.removeEventListener('click', handleCopyClick)
+    },
   }
 }

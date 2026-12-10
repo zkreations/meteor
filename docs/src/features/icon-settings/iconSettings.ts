@@ -22,8 +22,6 @@ export function initIconSettings(root: HTMLElement) {
   const applySettings = () => {
     if (colorValue)
       colorValue.textContent = currentConfig.color
-    if (colorInput)
-      colorInput.dataset.colorActual = currentConfig.color
 
     setIconSettings(currentConfig)
     applyIconCustomizeVars(root, currentConfig)
@@ -48,7 +46,7 @@ export function initIconSettings(root: HTMLElement) {
     currentConfig = { ...DEFAULT_ICON_SETTINGS }
 
     if (colorInput)
-      colorInput.value = ''
+      colorInput.value = '#000000'
 
     strokeSlider?.reset()
     sizeSlider?.reset()
