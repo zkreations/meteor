@@ -1,15 +1,8 @@
-import { toPascalCase } from '@shared/stringCase'
+import type { FrameworkKey } from '@meteor-shared/packages-registry'
+import { formatFrameworkSnippet } from '@meteor-shared/packages-registry'
 import { showToast } from '@shared/ui/toast'
 
-export type FwKey
-  = | 'astro'
-    | 'react'
-    | 'react-native'
-    | 'angular'
-    | 'preact'
-    | 'vue'
-    | 'solid'
-    | 'svelte'
+export type FwKey = FrameworkKey
 
 const STORAGE_KEY = 'meteor-framework'
 
@@ -33,17 +26,7 @@ function writeStoredFramework(key: FwKey): void {
 }
 
 export function snippet(name: string, fw: FwKey): string {
-  const ComponentName = toPascalCase(name)
-  if (fw === 'vue')
-    return `import { ${ComponentName} } from '@meteor-icons/vue'\n\n<${ComponentName} size="24" />`
-
-  if (fw === 'react-native')
-    return `import { ${ComponentName} } from '@meteor-icons/react-native'\n\n<${ComponentName} size={24} color="#000" />`
-
-  if (fw === 'angular')
-    return `import { MeteorIcon, ${ComponentName} } from '@meteor-icons/angular'\n\n<meteor-icon [icon]="${ComponentName}" [size]="24" />`
-
-  return `import { ${ComponentName} } from '@meteor-icons/${fw}'\n\n<${ComponentName} size={24} />`
+  return formatFrameworkSnippet(name, fw)
 }
 
 export interface TabOverflowInput {

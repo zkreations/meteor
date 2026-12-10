@@ -1,20 +1,50 @@
+import { FRAMEWORK_KEYS } from '../../shared/packages-registry.js'
+import config, { projectMeta } from '../config/icons.config.js'
+
+const { size, strokeWidth, color, fill, strokeLinecap, strokeLinejoin } = config.runtimeDefaults
+const ROOT_COVER_URL = `https://raw.githubusercontent.com/${projectMeta.repositorySlug}/main/assets/cover.png`
+const HOME_URL = new URL('/', projectMeta.homepageUrl).href
+const HOME_HOST = new URL(HOME_URL).host
+
+function formatPeerList(packageKey) {
+  const peers = config.packages.entries[packageKey]?.peerDependencies
+  if (!peers)
+    return ''
+
+  const parts = Object.entries(peers).map(([name, range]) => `\`${name} ${range}\``)
+  if (parts.length === 1)
+    return parts[0]
+
+  return `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`
+}
+
+function buildPeerNote(packageKey, extra = '') {
+  const peerList = formatPeerList(packageKey)
+  if (!peerList)
+    return extra || undefined
+
+  return extra
+    ? `Requires ${peerList} ${extra}`
+    : `Requires ${peerList}.`
+}
+
 const PROP = {
   size: {
     name: '`size`',
     type: '*string \\| number*',
-    default: '24',
+    default: String(size),
     description: 'Sets width and height',
   },
   color: {
     name: '`color`',
     type: '*string*',
-    default: 'currentColor',
+    default: color,
     description: 'Defines the stroke color',
   },
   strokeWidth: {
     name: '`strokeWidth`',
     type: '*string \\| number*',
-    default: '2',
+    default: String(strokeWidth),
     description: 'Controls stroke thickness',
   },
   className: {
@@ -86,6 +116,13 @@ function frameworkProps(classKey, restKey) {
   ]
 }
 
+const MCP_FORMATS = [
+  'svg',
+  'minimal',
+  'css-mask',
+  ...FRAMEWORK_KEYS,
+]
+
 export const PACKAGE_README_CONFIGS = {
   'core': {
     type: 'core',
@@ -95,11 +132,12 @@ export const PACKAGE_README_CONFIGS = {
       'Vanilla JS runtime with no dependencies and full TypeScript declarations',
       'Raw SVG files and canonical icon map included',
       'Browser bundle ready for CDN usage',
-      'SVG sprite and Blogger includable outputs',
+      'SVG sprite, Iconify JSON, and Blogger includable outputs',
     ],
     contents: [
       { path: '`icons/*.svg`', description: 'Raw SVG source files' },
       { path: '`exports/icons.json`', description: 'Canonical icon map' },
+      { path: '`exports/iconify.json`', description: 'Iconify JSON collection' },
       { path: '`exports/icons.svg`', description: 'SVG sprite' },
       { path: '`exports/icons.xml`', description: 'Blogger includable' },
       { path: '`exports/icons.js`', description: 'Browser-ready vanilla runtime' },
@@ -112,6 +150,7 @@ export const PACKAGE_README_CONFIGS = {
         description: 'This package is not a framework wrapper. Instead, it provides base assets and generated files:',
         snippet: `- \`icons/*.svg\`: individual raw icon files
 - \`exports/icons.json\`: canonical icon map
+- \`exports/iconify.json\`: Iconify JSON collection
 - \`exports/icons.svg\`: sprite output
 - \`exports/icons.xml\`: Blogger inclusion output
 - \`exports/icons.js\`: browser-ready vanilla runtime (minified)
@@ -125,7 +164,7 @@ export const PACKAGE_README_CONFIGS = {
 <i data-i="star"></i>
 <i data-i="code"></i>
 
-<script src="https://unpkg.com/meteor-icons@latest/browser"></script>
+<script src="https://unpkg.com/${config.packages.entries.core.name}@latest/browser"></script>
 <script>
   meteorIcons.createIcons()
 </script>
@@ -135,7 +174,7 @@ export const PACKAGE_README_CONFIGS = {
         title: 'Vanilla JS (ESM)',
         description: 'In v5, `createIcons` requires an explicit `icons` map in ESM so unused icons are tree-shaken cleanly:',
         snippet: `\`\`\`js
-import { Code, createIcons, Star } from 'meteor-icons'
+import { Code, createIcons, Star } from '${config.packages.entries.core.name}'
 
 createIcons({
   icons: { Star, Code },
@@ -143,14 +182,14 @@ createIcons({
 \`\`\`
 
 \`\`\`js
-import { createIcons, icons } from 'meteor-icons'
+import { createIcons, icons } from '${config.packages.entries.core.name}'
 
 createIcons({ icons })
 \`\`\``,
       },
       {
         title: 'Inline SVG',
-        description: 'Browse any icon at [meteoricons.com](https://meteoricons.com/) and paste its SVG markup directly into your project.',
+        description: `Browse any icon at [${HOME_HOST}](${HOME_URL}) and paste its SVG markup directly into your project.`,
         snippet: null,
       },
       {
@@ -184,28 +223,28 @@ createIcons({ icons })
         description: 'Use this helper class for consistent rendering when using inline SVG or sprite:',
         snippet: `\`\`\`css
 .i {
-  stroke-width: var(--i-stroke, 2);
-  width: var(--i-size, 24px);
-  height: var(--i-size, 24px);
-  stroke: var(--i-color, currentColor);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  fill: none;
+  stroke-width: var(--i-stroke, ${strokeWidth});
+  width: var(--i-size, ${size}px);
+  height: var(--i-size, ${size}px);
+  stroke: var(--i-color, ${color});
+  stroke-linecap: ${strokeLinecap};
+  stroke-linejoin: ${strokeLinejoin};
+  fill: ${fill};
 }
 \`\`\``,
         table: {
           headers: ['Variable', 'Default'],
           rows: [
-            ['`--i-stroke`', '`2`'],
-            ['`--i-size`', '`24px`'],
-            ['`--i-color`', '`currentColor`'],
+            ['`--i-stroke`', `\`${strokeWidth}\``],
+            ['`--i-size`', `\`${size}px\``],
+            ['`--i-color`', `\`${color}\``],
           ],
         },
       },
     ],
     bestPractices: [
       'Import only the icons you need',
-      'Use currentColor to inherit color from parent elements',
+      `Use ${color} to inherit color from parent elements`,
       'Keep icon names as kebab-case when mapping from file names',
     ],
   },
@@ -241,8 +280,8 @@ export default function App() {
 
   'react-native': {
     peerLabel: 'React Native',
-    coverUrl: 'https://raw.githubusercontent.com/zkreations/meteor/main/assets/cover.png',
-    installNote: 'Requires `react >= 18` and `react-native-svg >= 13`:\n\n```sh\nnpm install react-native-svg\n```',
+    coverUrl: ROOT_COVER_URL,
+    installNote: `${buildPeerNote('react-native')}:\n\n\`\`\`sh\nnpm install react-native-svg\n\`\`\``,
     usageSnippet: `\`\`\`tsx
 import { Code, Star } from '@meteor-icons/react-native'
 
@@ -340,7 +379,7 @@ import { Code } from '@meteor-icons/vue'
 
   'solid': {
     peerLabel: 'SolidJS',
-    installNote: 'Requires `solid-js >= 2` and `@solidjs/web >= 2`.',
+    installNote: buildPeerNote('solid'),
     usageSnippet: `\`\`\`jsx
 import { Code, Star } from '@meteor-icons/solid'
 
@@ -363,7 +402,7 @@ export default function App() {
 
   'svelte': {
     peerLabel: 'Svelte',
-    installNote: 'Requires `svelte >= 5` (uses Svelte 5 `$props()` runes and `...rest` attribute forwarding).',
+    installNote: buildPeerNote('svelte', '(uses Svelte 5 `$props()` runes and `...rest` attribute forwarding).'),
     usageSnippet: `\`\`\`svelte
 <script>
   import { Code, Star } from '@meteor-icons/svelte'
@@ -412,8 +451,7 @@ import { Code } from '@meteor-icons/astro'
 
   'angular': {
     peerLabel: 'Angular',
-    coverUrl: 'https://raw.githubusercontent.com/zkreations/meteor/main/assets/cover.png',
-    installNote: 'Requires `@angular/core >= 19.0.0` (standalone signal-based `<meteor-icon>` component, zoneless-ready).',
+    installNote: buildPeerNote('angular', '(standalone signal-based `<meteor-icon>` component, zoneless-ready).'),
     usageSnippet: `\`\`\`ts
 import { Component } from '@angular/core'
 import { Code, MeteorIcon, Star } from '@meteor-icons/angular'
@@ -469,5 +507,79 @@ export class ExampleComponent {
   protected readonly Code = Code
 }
 \`\`\``,
+  },
+
+  'mcp': {
+    type: 'custom',
+    coverUrl: ROOT_COVER_URL,
+    about: config.packages.entries.mcp.description,
+    features: [
+      'Zero-dependency, offline bundled catalog ready for `npx`',
+      'Read-only JSON-RPC 2.0 server over `stdio`',
+      'Relevance search across names, titles, tags, keywords, and categories',
+      `Supports raw SVG, minimal SVG, CSS mask, and all ${FRAMEWORK_KEYS.length} framework formats`,
+    ],
+    installationBody: `\`\`\`sh
+npx -y ${config.packages.entries.mcp.name}
+\`\`\``,
+    sections: [
+      {
+        title: 'Tools',
+        description: 'Available read-only MCP tools:',
+        snippet: `- \`search_icons({ query, category?, limit? })\`: Relevance search across \`name\`, \`title\`, \`tags\`, \`keywords\`, and \`categories\`.
+- \`get_icon({ name, format? })\`: Returns a validated icon in ${MCP_FORMATS.map(f => `\`${f}\``).join(', ')} format.
+- \`list_categories()\`: Lists all categories with icon counts.`,
+      },
+      {
+        title: 'Client Configuration (`stdio`)',
+        description: 'Register the server in any MCP-compatible client:',
+        snippet: `\`\`\`json
+{
+  "mcpServers": {
+    "meteor-icons": {
+      "command": "npx",
+      "args": ["-y", "${config.packages.entries.mcp.name}"]
+    }
+  }
+}
+\`\`\``,
+      },
+    ],
+  },
+
+  'figma': {
+    type: 'custom',
+    about: config.packages.entries.figma.description,
+    features: [
+      'Fully offline (`networkAccess: none`) — bundled catalog with no external requests',
+      `Inserts editable ${size}×${size} stroke vector icons`,
+      'Auto-contrasts against dark/light containers and optionally matches selection styles',
+      'Supports flattening paths and locking vector layers',
+      'Includes a Community Library generator grouped by icon category',
+    ],
+    installationTitle: 'Development & Usage',
+    installationBody: `Build the plugin bundle (\`dist/code.js\` and \`dist/ui.html\`):
+
+\`\`\`sh
+pnpm build:figma
+\`\`\`
+
+In Figma Desktop, open **Plugins → Development → Import plugin from manifest…** and select \`packages/figma/manifest.json\`.`,
+    sections: [
+      {
+        title: 'Menu Commands',
+        description: 'Commands exposed in `manifest.json`:',
+        table: {
+          headers: ['Command', 'Menu Label', 'Purpose'],
+          rows: config.figmaManifest.menu.map(item => [
+            `\`${item.command}\``,
+            item.name,
+            item.command === 'insert'
+              ? 'Opens the searchable UI to configure size, stroke width, style matching, flatten, and lock options'
+              : `Generates categorized Figma components on a "${config.figmaManifest.name}" page`,
+          ]),
+        },
+      },
+    ],
   },
 }

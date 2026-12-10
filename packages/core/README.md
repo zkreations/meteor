@@ -21,7 +21,7 @@ A lightweight, source-first icon package that contains the base Meteor Icons ass
 - Vanilla JS runtime with no dependencies and full TypeScript declarations
 - Raw SVG files and canonical icon map included
 - Browser bundle ready for CDN usage
-- SVG sprite and Blogger includable outputs
+- SVG sprite, Iconify JSON, and Blogger includable outputs
 
 ## Installation
 
@@ -37,6 +37,7 @@ This package is not a framework wrapper. Instead, it provides base assets and ge
 
 - `icons/*.svg`: individual raw icon files
 - `exports/icons.json`: canonical icon map
+- `exports/iconify.json`: Iconify JSON collection
 - `exports/icons.svg`: sprite output
 - `exports/icons.xml`: Blogger inclusion output
 - `exports/icons.js`: browser-ready vanilla runtime (minified)
@@ -133,6 +134,7 @@ Use this helper class for consistent rendering when using inline SVG or sprite:
 | --- | --- |
 | `icons/*.svg` | Raw SVG source files |
 | `exports/icons.json` | Canonical icon map |
+| `exports/iconify.json` | Iconify JSON collection |
 | `exports/icons.svg` | SVG sprite |
 | `exports/icons.xml` | Blogger includable |
 | `exports/icons.js` | Browser-ready vanilla runtime |

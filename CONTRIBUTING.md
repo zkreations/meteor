@@ -75,10 +75,10 @@ Run `pnpm build` before running tests on a fresh checkout or after changing `ico
 
 ```sh
 pnpm lint          # ESLint across repository
-pnpm typecheck     # TypeScript check for core package
-pnpm test          # Root Vitest projects (icons, build, core-node, core-dom, docs, docs-dom)
+pnpm typecheck     # TypeScript check for core and figma packages
+pnpm test          # Root Vitest projects (icons, build, core-node, core-dom, docs, docs-dom, mcp, figma)
 pnpm test:pack     # Verify packed npm tarballs and exports
-pnpm test:fw --all # Isolated framework harnesses (react, preact, vue, solid, svelte, astro)
+pnpm test:fw --all # Isolated framework harnesses (react, react-native, angular, preact, vue, solid, svelte, astro)
 ```
 
 To run a single framework harness, use `pnpm test:fw <name>` (with `--reinstall` or `--update-lockfile` when needed).
@@ -92,8 +92,11 @@ build/index.js                 Build orchestrator (--check, --only=...)
 build/config/                  Configuration (icons.config.js, svgo.config.js)
 build/pipeline/                SVG normalization/sync, IR loader, and framework emitter
 build/targets/core/            Vanilla JS package, browser bundle, sprite, Blogger includable
-build/targets/frameworks/      Astro, React, Preact, Vue 3, SolidJS, and Svelte 5 targets
-build/targets/packages.js      Generates package.json for each package
+build/targets/frameworks/      React, React Native, Angular, Preact, Vue 3, SolidJS, Svelte 5, and Astro targets
+build/targets/figma.js         Generates offline Figma plugin bundle and manifest
+build/targets/iconify.js       Generates Iconify JSON collection for core exports
+build/targets/mcp.js           Generates bundled catalog and MCP stdio server
+build/targets/packages.js      Generates package.json and LICENSE for each package
 build/targets/readme.js        Generates README.md for each package (from readme-data.js)
 ```
 

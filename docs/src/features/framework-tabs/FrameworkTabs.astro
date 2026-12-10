@@ -2,6 +2,7 @@
 import Check from '@meteor-icons/astro/icons/check'
 import ChevronDown from '@meteor-icons/astro/icons/chevron-down'
 import Copy from '@meteor-icons/astro/icons/copy'
+import { FRAMEWORK_LABELS } from '@meteor-shared/packages-registry'
 import Dropdown from '@components/Dropdown.astro'
 import { snippet, type FwKey } from './FrameworkTabs'
 
@@ -16,7 +17,7 @@ interface Props {
 const {
   defaultFw = 'react',
   iconName,
-  frameworks = ['React', 'Vue', 'Svelte', 'Angular', 'Astro', 'Preact', 'Solid', 'React Native'],
+  frameworks = [...FRAMEWORK_LABELS],
   maxVisible = 4,
   dropdownName = iconName ? 'frameworks-detail' : 'frameworks-modal',
 } = Astro.props;

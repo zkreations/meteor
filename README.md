@@ -33,6 +33,7 @@ The same SVG sources generate packages for vanilla JS, Astro, React, React Nativ
 | [`packages/core`](./packages/core) | [`meteor-icons`](https://www.npmjs.com/package/meteor-icons) | Node.js `>= 22.12.0` (ESM/tooling) |
 | [`packages/astro`](./packages/astro) | [`@meteor-icons/astro`](https://www.npmjs.com/package/@meteor-icons/astro) | `astro >= 4` |
 | [`packages/figma`](./packages/figma) | Offline Figma / FigJam plugin & Community Library builder | `private` |
+| [`packages/mcp`](./packages/mcp) | [`@meteor-icons/mcp`](https://www.npmjs.com/package/@meteor-icons/mcp) | Node.js `>= 22.12.0` (stdio MCP server) |
 | [`packages/react`](./packages/react) | [`@meteor-icons/react`](https://www.npmjs.com/package/@meteor-icons/react) | `react >= 17` |
 | [`packages/react-native`](./packages/react-native) | [`@meteor-icons/react-native`](https://www.npmjs.com/package/@meteor-icons/react-native) | `react >= 18`, `react-native-svg >= 13` |
 | [`packages/angular`](./packages/angular) | [`@meteor-icons/angular`](https://www.npmjs.com/package/@meteor-icons/angular) | `@angular/core >= 19.0.0` |
@@ -63,6 +64,7 @@ packages/       Published npm packages
   solid/        SolidJS components
   svelte/       Svelte 5 components
   figma/        Offline Figma & FigJam plugin (private)
+  mcp/          Model Context Protocol (MCP) server over stdio
 build/          Build orchestrator (`index.js`) and generators
   config/       Package manifests and SVGO configuration
   pipeline/     SVG sync, IR loader, and framework emitter
@@ -115,15 +117,16 @@ Build the offline Figma & FigJam plugin (`packages/figma/dist/code.js` and `pack
 pnpm build:figma
 ```
 
-In Figma Desktop, go to **Plugins → Development → Import plugin from manifest…** and select `packages/figma/manifest.json`. Use **Insert Icons** to browse and place icons with editable strokes, or **Build Community Library** to generate categorized Figma components for all 500 icons.
+In Figma Desktop, go to **Plugins → Development → Import plugin from manifest…** and select `packages/figma/manifest.json`. Use **Insert Icons** to browse and place icons with editable strokes, or **Build Community Library** to generate categorized Figma components for all icons.
 
 ## How the build works
 
 1. `build/index.js` is the build orchestrator (supports `--check` and `--only=<targets>`).
 2. `build/pipeline/icons-sync.js` reads every `.svg` file in `icons/`, normalizes and optimizes it with SVGO, synchronizes JSON metadata, and produces an in-memory IR alongside `packages/core/exports/icons.json`.
-3. `build/targets/core/` emits normalized SVGs (`packages/core/icons/`), the vanilla JS ESM runtime, browser bundle, SVG sprite, and Blogger includable.
+3. `build/targets/core/` emits normalized SVGs (`packages/core/icons/`), the vanilla JS ESM runtime, browser bundle, SVG sprite, Iconify JSON, and Blogger includable.
 4. `build/targets/frameworks/` consumes the IR and writes framework components and `.d.ts` definitions under `packages/<framework>/src/`.
-5. `build/targets/packages.js` and `build/targets/readme.js` sync every `packages/*/package.json` and `packages/*/README.md` from `build/config/icons.config.js` and `build/targets/readme-data.js`.
+5. `build/targets/figma.js` and `build/targets/mcp.js` generate offline bundled catalogs and build `packages/figma/dist/` and `packages/mcp/dist/`.
+6. `build/targets/packages.js` and `build/targets/readme.js` sync every `packages/*/package.json`, `LICENSE`, and `packages/*/README.md` from `build/config/icons.config.js` and `build/targets/readme-data.js`.
 
 ## Contributing
 

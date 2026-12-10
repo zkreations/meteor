@@ -29,7 +29,7 @@ A lightweight, tree-shakeable icon library for SolidJS applications based on Met
 npm install @meteor-icons/solid
 ```
 
-Requires `solid-js >= 2` and `@solidjs/web >= 2`.
+Requires `@solidjs/web >=2` and `solid-js >=2`.
 
 ## Usage
 

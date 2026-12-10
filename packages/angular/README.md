@@ -1,4 +1,4 @@
-![cover](https://raw.githubusercontent.com/zkreations/meteor/main/assets/cover.png)
+![cover](https://raw.githubusercontent.com/zkreations/meteor/main/packages/angular/assets/cover.png)
 
 <p align="center">
   <a href="https://github.com/zkreations/meteor/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-teal" alt="License"></a>
@@ -29,7 +29,7 @@ A lightweight, tree-shakeable icon library for Angular applications based on Met
 npm install @meteor-icons/angular
 ```
 
-Requires `@angular/core >= 19.0.0` (standalone signal-based `<meteor-icon>` component, zoneless-ready).
+Requires `@angular/core >=19.0.0` (standalone signal-based `<meteor-icon>` component, zoneless-ready).
 
 ## Usage
 

@@ -29,7 +29,7 @@ A lightweight, tree-shakeable icon library for Svelte applications based on Mete
 npm install @meteor-icons/svelte
 ```
 
-Requires `svelte >= 5` (uses Svelte 5 `$props()` runes and `...rest` attribute forwarding).
+Requires `svelte >=5` (uses Svelte 5 `$props()` runes and `...rest` attribute forwarding).
 
 ## Usage
 

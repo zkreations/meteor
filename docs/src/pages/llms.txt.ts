@@ -1,5 +1,17 @@
+import { formatFrameworkSnippet, FRAMEWORK_PACKAGES } from '@meteor-shared/packages-registry'
 import { getSvgByteSize, readNormalizedIconSvg } from '@shared/workspaceIcons'
 import { getCollection } from 'astro:content'
+
+const PACKAGE_DESCRIPTIONS: Record<string, string> = {
+  'astro': 'Native Astro components',
+  'react': 'React components',
+  'react-native': 'React Native components',
+  'angular': 'Angular standalone component',
+  'preact': 'Preact components',
+  'vue': 'Vue 3 components',
+  'solid': 'SolidJS components',
+  'svelte': 'Svelte 5 components',
+}
 
 function getAverageIconBytes(names: string[]): number {
   if (names.length === 0)
@@ -31,15 +43,13 @@ export async function GET(): Promise<Response> {
     '',
     '## NPM Packages',
     '',
-    '- `meteor-icons` — Core package with raw SVGs, canonical `icons.json`, SVG sprite, browser bundle, and tree-shakeable vanilla ESM `createIcons`.',
-    '- `@meteor-icons/astro` — Native Astro components (`import { Star } from \'@meteor-icons/astro\'`)',
-    '- `@meteor-icons/react` — React components (`import { Star } from \'@meteor-icons/react\'`)',
-    '- `@meteor-icons/react-native` — React Native components (`import { Star } from \'@meteor-icons/react-native\'`)',
-    '- `@meteor-icons/angular` — Angular standalone component (`import { MeteorIcon, Star } from \'@meteor-icons/angular\'`)',
-    '- `@meteor-icons/preact` — Preact components (`import { Star } from \'@meteor-icons/preact\'`)',
-    '- `@meteor-icons/vue` — Vue 3 components (`import { Star } from \'@meteor-icons/vue\'`)',
-    '- `@meteor-icons/solid` — SolidJS components (`import { Star } from \'@meteor-icons/solid\'`)',
-    '- `@meteor-icons/svelte` — Svelte 5 components (`import { Star } from \'@meteor-icons/svelte\'`)',
+    '- `meteor-icons` — Core package with raw SVGs, canonical `icons.json`, Iconify JSON, SVG sprite, browser bundle, and tree-shakeable vanilla ESM `createIcons`.',
+    ...FRAMEWORK_PACKAGES.map((pkg) => {
+      const importExample = formatFrameworkSnippet('star', pkg.key).split('\n')[0]
+      const desc = PACKAGE_DESCRIPTIONS[pkg.key] ?? `${pkg.label} components`
+      return `- \`${pkg.npmName}\` — ${desc} (\`${importExample}\`)`
+    }),
+    '- `@meteor-icons/mcp` — Read-only Model Context Protocol (MCP) server over `stdio` (`npx -y @meteor-icons/mcp`).',
     '',
     '## Design Tools',
     '',

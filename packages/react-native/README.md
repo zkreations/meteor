@@ -29,7 +29,7 @@ A lightweight, tree-shakeable icon library for React Native applications based o
 npm install @meteor-icons/react-native
 ```
 
-Requires `react >= 18` and `react-native-svg >= 13`:
+Requires `react >=18` and `react-native-svg >=13`.:
 
 ```sh
 npm install react-native-svg

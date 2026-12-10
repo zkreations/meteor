@@ -1,5 +1,5 @@
 import fs from 'node:fs/promises'
-import config, { getPackageDirUrl } from '../config/icons.config.js'
+import config, { getPackageDirUrl, projectMeta } from '../config/icons.config.js'
 import { checkGeneratedFile, logInfo } from '../pipeline/fs-utils.js'
 import { PACKAGE_README_CONFIGS } from './readme-data.js'
 
@@ -27,21 +27,28 @@ function buildPropsTable(props) {
   )
 }
 
-function buildBadges(installPkg) {
+function buildBadges(installPkg, { includeNpmBadges = true } = {}) {
+  const license = config.packages.defaults.license
+  const licenseUrl = projectMeta.licenseUrl
+  const licenseBadge = `  <a href="${licenseUrl}"><img src="https://img.shields.io/badge/license-${license}-teal" alt="License"></a>`
+
+  if (!includeNpmBadges) {
+    return `<p align="center">\n${licenseBadge}\n</p>`
+  }
+
   const npm = `https://www.npmjs.com/package/${installPkg}`
-  const gh = 'https://github.com/zkreations/meteor/blob/main/LICENSE'
   return `<p align="center">
-  <a href="${gh}"><img src="https://img.shields.io/badge/license-MIT-teal" alt="License"></a>
+${licenseBadge}
   <a href="${npm}"><img src="https://img.shields.io/npm/v/${installPkg}" alt="Version"></a>
   <a href="${npm}"><img src="https://img.shields.io/npm/dt/${installPkg}" alt="Total Downloads"></a>
-  <a href="${npm}"><img src="https://img.shields.io/github/release-date/zkreations/meteor" alt="Last Release"></a>
+  <a href="${npm}"><img src="https://img.shields.io/github/release-date/${projectMeta.repositorySlug}" alt="Last Release"></a>
 </p>`
 }
 
 function buildSharedFooter() {
   return `## Contributing
 
-All icons are created by [Daniel Abel](https://twitter.com/danieI_abel), but contributions are welcome.
+All icons are created by [${projectMeta.authorName}](${projectMeta.twitterUrl}), but contributions are welcome.
 
 ### Guidelines
 
@@ -52,21 +59,24 @@ All icons are created by [Daniel Abel](https://twitter.com/danieI_abel), but con
 
 ## Support
 
-For more information, see [CONTRIBUTING.md](https://github.com/zkreations/meteor/blob/main/CONTRIBUTING.md). You can also support the project by [buying a coffee](https://ko-fi.com/zkreations).
+For more information, see [CONTRIBUTING.md](${projectMeta.contributingUrl}). You can also support the project by [buying a coffee](${projectMeta.kofiUrl}).
 
 ## License
 
-Meteor Icons is licensed under the MIT License.`
+${projectMeta.brandName} is licensed under the ${config.packages.defaults.license} License.`
 }
 
-function buildHeader(installPkg, dirKey, coverUrl) {
-  const resolvedCoverUrl = coverUrl || `https://raw.githubusercontent.com/zkreations/meteor/main/packages/${dirKey}/assets/cover.png`
+function buildHeader(installPkg, dirKey, coverUrl, { includeNpmBadges = true } = {}) {
+  const resolvedCoverUrl = coverUrl || `https://raw.githubusercontent.com/${projectMeta.repositorySlug}/main/packages/${dirKey}/assets/cover.png`
+  const homeUrl = new URL('/', projectMeta.homepageUrl).href
+  const homeHost = new URL(homeUrl).host
+
   return `![cover](${resolvedCoverUrl})
 
-${buildBadges(installPkg)}
+${buildBadges(installPkg, { includeNpmBadges })}
 
 <p align="center">
-  <a href="https://meteoricons.com/"><strong>Browse at meteoricons.com →</strong></a>
+  <a href="${homeUrl}"><strong>Browse at ${homeHost} →</strong></a>
 </p>`
 }
 
@@ -112,6 +122,46 @@ ${buildSharedFooter()}
 `
 }
 
+function buildCustomReadme({
+  installPkg,
+  includeNpmBadges = true,
+  about,
+  features,
+  installationTitle = 'Installation',
+  installationBody,
+  sections = [],
+  bestPractices = [],
+  dirKey,
+  coverUrl,
+}) {
+  const parts = [
+    buildHeader(installPkg, dirKey, coverUrl, { includeNpmBadges }),
+    '',
+    '## About',
+    '',
+    about,
+    '',
+    '## Features',
+    '',
+    features.map(f => `- ${f}`).join('\n'),
+  ]
+
+  if (installationBody) {
+    parts.push('', `## ${installationTitle}`, '', installationBody)
+  }
+
+  if (sections.length > 0) {
+    parts.push('', '## Usage', '', sections.map(buildSection).join('\n\n'))
+  }
+
+  if (bestPractices.length > 0) {
+    parts.push('', '## Best Practices', '', bestPractices.map(p => `- ${p}`).join('\n'))
+  }
+
+  parts.push('', buildSharedFooter(), '')
+  return parts.join('\n')
+}
+
 function buildFrameworkReadme({
   peerLabel,
   installPkg,
@@ -124,6 +174,7 @@ function buildFrameworkReadme({
   coverUrl,
   stylingSection,
 }) {
+  const { size, strokeWidth, color, fill } = config.runtimeDefaults
   const installationBlock = installNote
     ? `\`\`\`sh
 npm install ${installPkg}
@@ -138,14 +189,14 @@ npm install ${installPkg}
     ? stylingSection
     : `### Styling with CSS
 
-Every icon includes self-contained SVG presentation attributes (\`width\`, \`height\`, \`stroke\`, \`stroke-width\`, \`fill="none"\`). Because presentation attributes have zero CSS specificity, global rules targeting \`.i\` or utility classes (such as Tailwind) override them automatically without extra configuration:
+Every icon includes self-contained SVG presentation attributes (\`width\`, \`height\`, \`stroke\`, \`stroke-width\`, \`fill="${fill}"\`). Because presentation attributes have zero CSS specificity, global rules targeting \`.i\` or utility classes (such as Tailwind) override them automatically without extra configuration:
 
 \`\`\`css
 .i {
-  stroke-width: var(--i-stroke, 2);
-  width: var(--i-size, 24px);
-  height: var(--i-size, 24px);
-  stroke: var(--i-color, currentColor);
+  stroke-width: var(--i-stroke, ${strokeWidth});
+  width: var(--i-size, ${size}px);
+  height: var(--i-size, ${size}px);
+  stroke: var(--i-color, ${color});
 }
 \`\`\``
 
@@ -153,7 +204,7 @@ Every icon includes self-contained SVG presentation attributes (\`width\`, \`hei
 
 ## About
 
-A lightweight, tree-shakeable icon library for ${peerLabel} applications based on Meteor Icons.
+A lightweight, tree-shakeable icon library for ${peerLabel} applications based on ${projectMeta.brandName}.
 
 ## Features
 
@@ -194,7 +245,7 @@ ${exampleSnippet}
 ## Best Practices
 
 - Import only the icons you need
-- Use currentColor to inherit color from parent elements
+- Use ${color} to inherit color from parent elements
 - Prefer CSS classes over inline styles for consistency
 
 ${buildSharedFooter()}
@@ -204,6 +255,9 @@ ${buildSharedFooter()}
 export function buildReadme(readmeConfig) {
   if (readmeConfig.type === 'core')
     return buildCoreReadme(readmeConfig)
+
+  if (readmeConfig.type === 'custom')
+    return buildCustomReadme(readmeConfig)
 
   return buildFrameworkReadme(readmeConfig)
 }
@@ -225,6 +279,7 @@ export async function generateReadmes({
         ...readmeConfig,
         dirKey,
         installPkg: pkgEntry.name,
+        includeNpmBadges: readmeConfig.includeNpmBadges ?? !pkgEntry.private,
       })
 
       const outputUrl = new URL('./README.md', getDirUrl(dirKey))
