@@ -511,7 +511,6 @@ export class ExampleComponent {
 
   'mcp': {
     type: 'custom',
-    coverUrl: ROOT_COVER_URL,
     about: config.packages.entries.mcp.description,
     features: [
       'Zero-dependency, offline bundled catalog ready for `npx`',
