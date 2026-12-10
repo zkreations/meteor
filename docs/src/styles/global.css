@@ -398,7 +398,7 @@ html {
   }
 
   .skeleton-actions {
-    @apply absolute bottom-2 inset-x-0 mx-auto w-fit z-10 flex items-center gap-0.5 rounded-full p-1 bg-surface/85 backdrop-blur-sm border border-outline/80 shadow-sm;
+    @apply absolute bottom-2 right-2 w-fit z-10 flex items-center gap-0.5 rounded-full p-1 bg-surface/75 border border-outline/75;
     transform-origin: bottom center;
     transition: opacity 150ms var(--ease-out);
 
