@@ -28,19 +28,19 @@ The same SVG sources generate packages for vanilla JS, Astro, React, React Nativ
 
 ## Packages
 
-| Package | npm | Peer requirements |
-| --- | --- | --- |
-| [`packages/core`](./packages/core) | [`meteor-icons`](https://www.npmjs.com/package/meteor-icons) | Node.js `>= 22.12.0` (ESM/tooling) |
-| [`packages/astro`](./packages/astro) | [`@meteor-icons/astro`](https://www.npmjs.com/package/@meteor-icons/astro) | `astro >= 4` |
-| [`packages/figma`](./packages/figma) | Offline Figma / FigJam plugin & Community Library builder | `private` |
-| [`packages/mcp`](./packages/mcp) | [`@meteor-icons/mcp`](https://www.npmjs.com/package/@meteor-icons/mcp) | Node.js `>= 22.12.0` (stdio MCP server) |
-| [`packages/react`](./packages/react) | [`@meteor-icons/react`](https://www.npmjs.com/package/@meteor-icons/react) | `react >= 17` |
-| [`packages/react-native`](./packages/react-native) | [`@meteor-icons/react-native`](https://www.npmjs.com/package/@meteor-icons/react-native) | `react >= 18`, `react-native-svg >= 13` |
-| [`packages/angular`](./packages/angular) | [`@meteor-icons/angular`](https://www.npmjs.com/package/@meteor-icons/angular) | `@angular/core >= 19.0.0` |
-| [`packages/preact`](./packages/preact) | [`@meteor-icons/preact`](https://www.npmjs.com/package/@meteor-icons/preact) | `preact >= 10` |
-| [`packages/vue`](./packages/vue) | [`@meteor-icons/vue`](https://www.npmjs.com/package/@meteor-icons/vue) | `vue >= 3` |
-| [`packages/solid`](./packages/solid) | [`@meteor-icons/solid`](https://www.npmjs.com/package/@meteor-icons/solid) | `solid-js >= 2`, `@solidjs/web >= 2` |
-| [`packages/svelte`](./packages/svelte) | [`@meteor-icons/svelte`](https://www.npmjs.com/package/@meteor-icons/svelte) | `svelte >= 5` |
+| Package | Description / Requirements |
+| --- | --- |
+| [`core`](./packages/core) | [`meteor-icons`](https://www.npmjs.com/package/meteor-icons) - Node.js ≥ 22.12 |
+| [`astro`](./packages/astro) | [`@meteor-icons/astro`](https://www.npmjs.com/package/@meteor-icons/astro) - Astro ≥ 4 |
+| [`figma`](./packages/figma) | Private - Figma / FigJam plugin & library builder |
+| [`mcp`](./packages/mcp) | [`@meteor-icons/mcp`](https://www.npmjs.com/package/@meteor-icons/mcp) - Node.js ≥ 22.12 |
+| [`react`](./packages/react) | [`@meteor-icons/react`](https://www.npmjs.com/package/@meteor-icons/react) - React ≥ 17 |
+| [`react-native`](./packages/react-native) | [`@meteor-icons/react-native`](https://www.npmjs.com/package/@meteor-icons/react-native) - React ≥ 18 - react-native-svg ≥ 13 |
+| [`angular`](./packages/angular) | [`@meteor-icons/angular`](https://www.npmjs.com/package/@meteor-icons/angular) - Angular ≥ 19 |
+| [`preact`](./packages/preact) | [`@meteor-icons/preact`](https://www.npmjs.com/package/@meteor-icons/preact) - Preact ≥ 10 |
+| [`vue`](./packages/vue) | [`@meteor-icons/vue`](https://www.npmjs.com/package/@meteor-icons/vue) - Vue ≥ 3 |
+| [`solid`](./packages/solid) | [`@meteor-icons/solid`](https://www.npmjs.com/package/@meteor-icons/solid) - Solid ≥ 2 |
+| [`svelte`](./packages/svelte) | [`@meteor-icons/svelte`](https://www.npmjs.com/package/@meteor-icons/svelte) - Svelte ≥ 5 |
 
 ### Changes in v5
 
