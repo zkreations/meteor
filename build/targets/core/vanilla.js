@@ -160,7 +160,7 @@ if (typeof globalThis !== 'undefined') {
   return result.outputFiles[0].text
 }
 
-export async function generateCoreVanilla(iconIr) {
+export async function generateCoreVanilla(iconIr, { writeBrowserBundle = true } = {}) {
   const { iconMap, iconNames } = await resolveIconIr(iconIr)
 
   const sharedIconTypes = buildIconTypesSource()
@@ -179,21 +179,44 @@ export async function generateCoreVanilla(iconIr) {
     ]
   })
 
-  await Promise.all([
-    writeIfChanged(new URL('./create-icons.js', config.coreEsmDirUrl), createIconsSource),
-    writeIfChanged(new URL('./create-icons.d.ts', config.coreEsmDirUrl), buildCreateIconsTypesSource()),
-    syncDirectoryFiles(config.coreEsmIconsDirUrl, iconEntries, { concurrency: config.concurrency.write }),
-  ])
+  await syncDirectoryFiles(config.coreEsmIconsDirUrl, iconEntries, { concurrency: config.concurrency.write })
 
-  await Promise.all([
-    writeIfChanged(new URL('./icons.js', config.coreEsmDirUrl), buildIconsMapModuleSource(iconNames)),
-    writeIfChanged(new URL('./icons.d.ts', config.coreEsmDirUrl), buildIconsMapTypesSource(iconNames)),
-    writeIfChanged(new URL('./index.js', config.coreEsmDirUrl), buildEsmIndexSource(iconNames)),
-    writeIfChanged(new URL('./index.d.ts', config.coreEsmDirUrl), buildEsmIndexTypesSource(iconNames)),
-  ])
+  await syncDirectoryFiles(
+    config.coreEsmDirUrl,
+    [
+      ['create-icons.js', createIconsSource],
+      [
+        'create-icons.d.ts',
+        buildCreateIconsTypesSource(),
+      ],
+      [
+        'icons.js',
+        buildIconsMapModuleSource(iconNames),
+      ],
+      [
+        'icons.d.ts',
+        buildIconsMapTypesSource(iconNames),
+      ],
+      [
+        'index.js',
+        buildEsmIndexSource(iconNames),
+      ],
+      [
+        'index.d.ts',
+        buildEsmIndexTypesSource(iconNames),
+      ],
+    ],
+    {
+      concurrency: config.concurrency.write,
+      preserve: ['icons'],
+    },
+  )
 
   const browserBundle = await buildBrowserBundleSource()
-  await writeIfChanged(new URL(`./${config.jsFilename}`, config.coreExportsDirUrl), browserBundle)
+  if (writeBrowserBundle) {
+    await writeIfChanged(new URL(`./${config.jsFilename}`, config.coreExportsDirUrl), browserBundle)
+  }
 
   logInfo(`Vanilla core package generated (${iconNames.length} icons)`)
+  return browserBundle
 }

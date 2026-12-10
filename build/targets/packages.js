@@ -1,7 +1,28 @@
 import fs from 'node:fs/promises'
+import path from 'node:path'
 import config, { getPackageDirUrl } from '../config/icons.config.js'
-import { checkGeneratedFile, logInfo } from '../pipeline/fs-utils.js'
+import { checkGeneratedFile, logInfo, writeIfChanged } from '../pipeline/fs-utils.js'
 import { buildPackageManifest } from '../pipeline/manifest-utils.js'
+
+export async function syncPackageLicenses({
+  packagesConfig = config.packages,
+  getDirUrl = getPackageDirUrl,
+  rootDir = config.rootDir,
+} = {}) {
+  const licenseContent = await fs.readFile(path.join(rootDir, 'LICENSE'), 'utf8')
+  const entries = Object.entries(packagesConfig.entries)
+
+  await Promise.all(
+    entries.map(async ([key, entry]) => {
+      const licenseUrl = new URL('./LICENSE', getDirUrl(key))
+      if (entry.private) {
+        await fs.rm(licenseUrl, { force: true })
+        return
+      }
+      await writeIfChanged(licenseUrl, licenseContent)
+    }),
+  )
+}
 
 export async function writePackageManifest(
   packageKey,
@@ -29,6 +50,7 @@ export async function generatePackageManifests({
   checkOnly = false,
   packagesConfig = config.packages,
   getDirUrl = getPackageDirUrl,
+  rootDir = config.rootDir,
 } = {}) {
   const packageKeys = Object.keys(packagesConfig.entries)
 
@@ -46,6 +68,8 @@ export async function generatePackageManifests({
   if (issues.length > 0) {
     throw new Error(`Package manifests out of sync:\n- ${issues.join('\n- ')}\nRun \`pnpm build\` first.`)
   }
+
+  await syncPackageLicenses({ packagesConfig, getDirUrl, rootDir })
 
   logInfo(checkOnly
     ? `Verified ${packageKeys.length} package.json files.`

@@ -1,3 +1,4 @@
+import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ngPackagr } from 'ng-packagr'
@@ -8,6 +9,67 @@ import { jsLiteral, toPascalCase } from '../../pipeline/svg-utils.js'
 import { loadRuntimeTemplate } from './runtime-loader.js'
 
 const RUNTIME_URL = new URL('./runtimes/angular-icon.component.ts', import.meta.url)
+
+const SUPPORTED_ANGULAR_SVG_TAGS = new Set([
+  'path',
+  'circle',
+  'ellipse',
+  'rect',
+  'line',
+  'polyline',
+  'polygon',
+])
+
+function validateAngularIconNodes(iconMap, iconNames) {
+  const issues = []
+  for (const iconName of iconNames) {
+    const nodes = iconMap[iconName]?.nodes || []
+    for (const node of nodes) {
+      if (!SUPPORTED_ANGULAR_SVG_TAGS.has(node.tag)) {
+        issues.push(`${iconName}: unsupported SVG tag <${node.tag}>`)
+      }
+      if (node.children?.length) {
+        issues.push(`${iconName}: nested SVG children under <${node.tag}> are not supported`)
+      }
+    }
+  }
+  if (issues.length > 0) {
+    throw new Error(`Angular icon template cannot render:\n- ${issues.join('\n- ')}`)
+  }
+}
+
+function buildNgPackageSource() {
+  return `${JSON.stringify({
+    $schema: '../../node_modules/ng-packagr/ng-package.schema.json',
+    dest: './dist',
+    lib: {
+      entryFile: 'src/public-api.ts',
+    },
+  }, null, 2)}\n`
+}
+
+function buildTsConfigLibSource() {
+  return `${JSON.stringify({
+    compilerOptions: {
+      target: 'ES2022',
+      lib: ['ES2022', 'DOM'],
+      experimentalDecorators: true,
+      module: 'ESNext',
+      moduleResolution: 'bundler',
+      strict: true,
+      declaration: true,
+      declarationMap: true,
+      importHelpers: false,
+      inlineSources: true,
+      skipLibCheck: true,
+    },
+    angularCompilerOptions: {
+      compilationMode: 'partial',
+      strictTemplates: true,
+    },
+    include: ['src/**/*.ts'],
+  }, null, 2)}\n`
+}
 
 function buildTypesSource() {
   return `export type IconAttrs = Record<string, string | number | boolean>
@@ -69,6 +131,8 @@ export default ${componentName}
 
 export async function generateAngularPackage(iconIr) {
   const { iconMap, iconNames } = await resolveIconIr(iconIr)
+  validateAngularIconNodes(iconMap, iconNames)
+
   const pkgDirUrl = getPackageDirUrl('angular')
   const srcDirUrl = getPackageSrcDirUrl('angular')
   const srcIconsDirUrl = new URL('./icons/', srcDirUrl)
@@ -86,18 +150,40 @@ export async function generateAngularPackage(iconIr) {
   })
 
   await Promise.all([
-    writeIfChanged(new URL('./types.ts', srcDirUrl), buildTypesSource()),
-    writeIfChanged(new URL('./meteor-icon.component.ts', srcDirUrl), componentSource),
+    writeIfChanged(new URL('./ng-package.json', pkgDirUrl), buildNgPackageSource()),
+    writeIfChanged(new URL('./tsconfig.lib.json', pkgDirUrl), buildTsConfigLibSource()),
     syncDirectoryFiles(srcIconsDirUrl, srcIconEntries, { concurrency: config.concurrency.write }),
   ])
 
-  await writeIfChanged(new URL('./public-api.ts', srcDirUrl), buildPublicApiSource(iconNames))
+  await syncDirectoryFiles(
+    srcDirUrl,
+    [
+      [
+        'types.ts',
+        buildTypesSource(),
+      ],
+      ['meteor-icon.component.ts', componentSource],
+      [
+        'public-api.ts',
+        buildPublicApiSource(iconNames),
+      ],
+    ],
+    {
+      concurrency: config.concurrency.write,
+      preserve: ['icons'],
+    },
+  )
 
   const pkgDirPath = fileURLToPath(pkgDirUrl)
   await ngPackagr()
     .forProject(path.join(pkgDirPath, 'ng-package.json'))
     .withTsConfig(path.join(pkgDirPath, 'tsconfig.lib.json'))
     .build()
+
+  await Promise.all([
+    fs.rm(new URL('./package.json', distDirUrl), { force: true }),
+    fs.rm(new URL('./README.md', distDirUrl), { force: true }),
+  ])
 
   const distIconEntries = iconNames.flatMap((iconName) => {
     const nodes = iconMap[iconName]?.nodes || []

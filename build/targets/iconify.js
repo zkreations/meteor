@@ -1,9 +1,7 @@
-import fs from 'node:fs/promises'
 import path from 'node:path'
-import rootPkg from '../../package.json' with { type: 'json' }
-import config from '../config/icons.config.js'
-import { compareAscii, logInfo, mapConcurrent, writeIfChanged } from '../pipeline/fs-utils.js'
-import { resolveIconIr } from '../pipeline/icons-ir.js'
+import config, { projectMeta } from '../config/icons.config.js'
+import { compareAscii, logInfo, writeIfChanged } from '../pipeline/fs-utils.js'
+import { readIconMetadataMap, resolveIconIr } from '../pipeline/icons-ir.js'
 
 function buildStrokeWrapperAttrs(defaults) {
   return [
@@ -13,19 +11,6 @@ function buildStrokeWrapperAttrs(defaults) {
     `stroke-linecap="${defaults.strokeLinecap}"`,
     `stroke-linejoin="${defaults.strokeLinejoin}"`,
   ].join(' ')
-}
-
-async function readAllIconMetadata(iconsDir, iconNames) {
-  const entries = await mapConcurrent(iconNames, config.concurrency.read, async (iconName) => {
-    const metaPath = path.join(iconsDir, `${iconName}.json`)
-    const raw = await fs.readFile(metaPath, 'utf8')
-    return [
-      iconName,
-      JSON.parse(raw),
-    ]
-  })
-
-  return Object.fromEntries(entries)
 }
 
 export function buildIconifyJson(processedIcons, metadataByIcon = {}, defaults = config.runtimeDefaults) {
@@ -57,19 +42,19 @@ export function buildIconifyJson(processedIcons, metadataByIcon = {}, defaults =
   )
 
   return {
-    prefix: 'meteor-icons',
+    prefix: config.packages.entries.core.name,
     info: {
-      name: 'Meteor Icons',
+      name: projectMeta.brandName,
       total: processedIcons.length,
-      version: rootPkg.version,
+      version: config.packages.defaults.version,
       author: {
-        name: 'Daniel Abel',
-        url: 'https://github.com/zkreations',
+        name: projectMeta.authorName,
+        url: projectMeta.authorUrl,
       },
       license: {
-        title: 'MIT',
-        spdx: 'MIT',
-        url: 'https://github.com/zkreations/meteor/blob/main/LICENSE',
+        title: config.packages.defaults.license,
+        spdx: config.packages.defaults.license,
+        url: projectMeta.licenseUrl,
       },
       samples: ['meteor', 'star', 'home'].filter(name => Object.hasOwn(icons, name)),
       height: defaults.size,
@@ -83,6 +68,17 @@ export function buildIconifyJson(processedIcons, metadataByIcon = {}, defaults =
   }
 }
 
+export async function buildIconifyContent(iconIr, { iconsDir = config.iconsDir } = {}) {
+  const resolvedIr = await resolveIconIr(iconIr)
+  const metadataByIcon = await readIconMetadataMap(resolvedIr.iconNames, iconsDir)
+  const iconifyJson = buildIconifyJson(resolvedIr.processed, metadataByIcon, config.runtimeDefaults)
+  return {
+    iconifyJson,
+    content: `${JSON.stringify(iconifyJson, null, 2)}\n`,
+    iconCount: resolvedIr.iconNames.length,
+  }
+}
+
 export async function generateIconify(
   iconIr,
   {
@@ -90,12 +86,10 @@ export async function generateIconify(
     outputPath = path.join(config.outputDir, 'iconify.json'),
   } = {},
 ) {
-  const resolvedIr = await resolveIconIr(iconIr)
-  const metadataByIcon = await readAllIconMetadata(iconsDir, resolvedIr.iconNames)
-  const iconifyJson = buildIconifyJson(resolvedIr.processed, metadataByIcon, config.runtimeDefaults)
+  const { iconifyJson, content, iconCount } = await buildIconifyContent(iconIr, { iconsDir })
 
-  await writeIfChanged(outputPath, `${JSON.stringify(iconifyJson, null, 2)}\n`)
+  await writeIfChanged(outputPath, content)
 
-  logInfo(`IconifyJSON generated (${resolvedIr.iconNames.length} icons): ${path.relative(config.rootDir, outputPath)}`)
+  logInfo(`IconifyJSON generated (${iconCount} icons): ${path.relative(config.rootDir, outputPath)}`)
   return iconifyJson
 }

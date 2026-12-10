@@ -1,5 +1,5 @@
 import config from '../config/icons.config.js'
-import { logInfo, syncDirectoryFiles, writeIfChanged } from './fs-utils.js'
+import { logInfo, syncDirectoryFiles } from './fs-utils.js'
 import { resolveIconIr } from './icons-ir.js'
 import { buildNamedExportsIndex, toPascalCase } from './svg-utils.js'
 
@@ -34,15 +34,21 @@ export async function emitFrameworkPackage({
   const { iconMap, iconNames } = await resolveIconIr(iconIr)
   const iconsDirUrl = new URL('./icons/', srcDirUrl)
 
-  const sharedWrites = []
+  const rootEntries = []
   if (createIconSource) {
-    sharedWrites.push(writeIfChanged(new URL(`./create-icon.${ext}`, srcDirUrl), createIconSource()))
+    rootEntries.push([
+      `create-icon.${ext}`,
+      createIconSource(),
+    ])
   }
   if (createIconTypesSource) {
-    sharedWrites.push(writeIfChanged(new URL('./create-icon.d.ts', srcDirUrl), createIconTypesSource()))
+    rootEntries.push([
+      'create-icon.d.ts',
+      createIconTypesSource(),
+    ])
   }
   for (const [relativePath, content] of Object.entries(sharedFiles)) {
-    sharedWrites.push(writeIfChanged(new URL(`./${relativePath}`, srcDirUrl), content))
+    rootEntries.push([relativePath, content])
   }
 
   const iconEntries = iconNames.flatMap((iconName) => {
@@ -61,15 +67,25 @@ export async function emitFrameworkPackage({
   })
 
   await Promise.all([
-    ...sharedWrites,
     syncDirectoryFiles(iconsDirUrl, iconEntries, { concurrency }),
   ])
 
-  // Write barrel indexes last so watchers never observe exports pointing to missing leaves.
-  await Promise.all([
-    writeIfChanged(new URL(`./index.${indexExt}`, srcDirUrl), buildIndexSource(iconNames)),
-    writeIfChanged(new URL('./index.d.ts', srcDirUrl), buildIndexTypesSource(iconNames)),
-  ])
+  // Write barrel indexes last so watchers never observe exports pointing to missing leaves,
+  // and reconcile root src/ while preserving the icons/ subdirectory.
+  rootEntries.push(
+    [
+      `index.${indexExt}`,
+      buildIndexSource(iconNames),
+    ],
+    [
+      'index.d.ts',
+      buildIndexTypesSource(iconNames),
+    ],
+  )
+  await syncDirectoryFiles(srcDirUrl, rootEntries, {
+    concurrency,
+    preserve: ['icons'],
+  })
 
   logInfo(`${label} package generated (${iconNames.length} icons)`)
 }
