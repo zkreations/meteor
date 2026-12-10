@@ -1,8 +1,6 @@
 import { clamp } from '@shared/number'
 
 export interface StepSliderController {
-  getValue: () => number
-  setValue: (value: number) => void
   reset: () => void
 }
 
@@ -142,9 +140,7 @@ export function initStepSlider(
 
   const syncVisuals = (syncNumberInput: boolean) => {
     const stepPos = valueToStepPosition(currentValue, steps)
-    const progress = steps.length > 1
-      ? (stepPos / (steps.length - 1)) * 100
-      : 0
+    const progress = valueToStepProgress(currentValue, steps)
 
     if (rangeInput) {
       rangeInput.step = Number.isInteger(stepPos)
@@ -242,17 +238,6 @@ export function initStepSlider(
   syncVisuals(true)
 
   return {
-    getValue: () => currentValue,
-    setValue: (value: number) => {
-      const sanitized = sanitizeSliderValue(
-        String(value),
-        resolvedMin,
-        resolvedMax,
-        inputStep,
-        currentValue,
-      )
-      applyValue(sanitized, { syncNumberInput: true, emit: false })
-    },
     reset: () => {
       applyValue(defaultValue, { syncNumberInput: true, emit: false })
     },

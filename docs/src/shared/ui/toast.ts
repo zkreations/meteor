@@ -1,14 +1,19 @@
 let activeToast: HTMLDivElement | null = null
 let toastTimeoutId: number | null = null
+let removeFallbackTimeoutId: number | null = null
 
 export function showToast(message: string, duration = 1500) {
   if (activeToast) {
     activeToast.remove()
     activeToast = null
   }
-  if (toastTimeoutId) {
+  if (toastTimeoutId !== null) {
     clearTimeout(toastTimeoutId)
     toastTimeoutId = null
+  }
+  if (removeFallbackTimeoutId !== null) {
+    clearTimeout(removeFallbackTimeoutId)
+    removeFallbackTimeoutId = null
   }
 
   let container = document.getElementById('toast-container')
@@ -32,9 +37,18 @@ export function showToast(message: string, duration = 1500) {
   })
 
   toastTimeoutId = window.setTimeout(() => {
+    toastTimeoutId = null
     toast.classList.remove('is-visible')
 
-    toast.addEventListener('transitionend', () => {
+    let settled = false
+    const finalize = () => {
+      if (settled)
+        return
+      settled = true
+      if (removeFallbackTimeoutId !== null) {
+        clearTimeout(removeFallbackTimeoutId)
+        removeFallbackTimeoutId = null
+      }
       toast.remove()
       if (activeToast === toast) {
         activeToast = null
@@ -43,6 +57,9 @@ export function showToast(message: string, duration = 1500) {
       if (container && container.children.length === 0) {
         container.remove()
       }
-    })
+    }
+
+    toast.addEventListener('transitionend', finalize, { once: true })
+    removeFallbackTimeoutId = window.setTimeout(finalize, 400)
   }, duration)
 }

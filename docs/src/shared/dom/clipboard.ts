@@ -1,22 +1,36 @@
 import { showToast } from '@shared/ui/toast'
 
-export async function copyElementText(el: HTMLElement, message = 'Copied to clipboard!') {
-  const text = el.textContent?.trim() ?? ''
-  if (!text)
-    return
+export async function copyText(
+  value: string,
+  successMessage = 'Copied to clipboard!',
+  errorMessage = 'Failed to copy to clipboard.',
+): Promise<boolean> {
+  if (!value)
+    return false
 
   try {
-    await navigator.clipboard.writeText(text)
-    showToast(message)
+    await navigator.clipboard.writeText(value)
+    showToast(successMessage)
+    return true
   }
   catch {
-    showToast('Failed to copy to clipboard.')
+    showToast(errorMessage)
+    return false
   }
 }
 
-export function bindCopyTextOnClick(button: HTMLButtonElement | null, message?: string) {
-  if (!button)
-    return
+export async function copyElementText(el: HTMLElement, message = 'Copied to clipboard!') {
+  const text = el.textContent?.trim() ?? ''
+  await copyText(text, message)
+}
 
-  button.addEventListener('click', () => copyElementText(button, message))
+export function bindCopyTextOnClick(button: HTMLButtonElement | null, message?: string): () => void {
+  if (!button)
+    return () => {}
+
+  const handleClick = () => {
+    void copyElementText(button, message)
+  }
+  button.addEventListener('click', handleClick)
+  return () => button.removeEventListener('click', handleClick)
 }

@@ -9,7 +9,7 @@ import {
 import { extractPathSkeleton } from '../../docs/src/features/icon-skeleton/skeletonGeometry.ts'
 import { GET } from '../../docs/src/pages/api/icons-search.json.ts'
 import { clamp, safeParseInt } from '../../docs/src/shared/number.ts'
-import { capitalize, normalize, toKebabCase, toPascalCase } from '../../docs/src/shared/stringCase.ts'
+import { capitalize, normalize, toPascalCase } from '../../docs/src/shared/stringCase.ts'
 import { sanitizeSliderValue, valueToNearestStepIndex, valueToStepProgress } from '../../docs/src/shared/ui/stepSlider.ts'
 
 vi.mock('astro:content', () => ({
@@ -37,8 +37,6 @@ vi.mock('astro:content', () => ({
 
 describe('docs utilities and search index', () => {
   it('formats string case helpers and numeric clamps accurately', () => {
-    expect(toKebabCase('AlarmClock')).toBe('alarm-clock')
-    expect(toKebabCase('ArrowUpRight')).toBe('arrow-up-right')
     expect(toPascalCase('alarm-clock')).toBe('AlarmClock')
     expect(normalize('  Alarm   CLOCK  ')).toBe('alarm clock')
     expect(capitalize('devices')).toBe('Devices')

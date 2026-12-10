@@ -8,6 +8,7 @@ const VALID_HAS_POPUP = new Set([
   'dialog',
 ])
 const NAVIGABLE_ROLES = new Set(['menu', 'listbox'])
+const MENU_ARROW_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End'])
 
 export interface DropdownOptions {
   activeClass?: string
@@ -31,7 +32,7 @@ export interface DropdownPlacementResult {
   maxHeight: number
 }
 
-/** Calcula la posición del panel dentro del viewport evitando desbordamientos. */
+/** Computes panel placement inside the viewport while avoiding overflow. */
 export function computeDropdownPlacement(input: DropdownPlacementInput): DropdownPlacementResult {
   const {
     viewportWidth,
@@ -87,7 +88,70 @@ function resolveHasPopup(button: HTMLElement, target: HTMLElement): string | nul
     : null
 }
 
-/** Inicializa un dropdown individual y devuelve una función de limpieza. */
+function resolveMenuArrowIndex(key: string, currentIndex: number, count: number): number {
+  if (key === 'Home')
+    return 0
+  if (key === 'End')
+    return count - 1
+  if (currentIndex === -1) {
+    return key === 'ArrowUp'
+      ? count - 1
+      : 0
+  }
+  return currentIndex + (key === 'ArrowUp'
+    ? -1
+    : 1)
+}
+
+function resetPanelPosition(targetEl: HTMLElement): void {
+  targetEl.style.left = ''
+  targetEl.style.right = ''
+  targetEl.style.top = ''
+  targetEl.style.bottom = ''
+  targetEl.style.marginTop = ''
+  targetEl.style.marginBottom = ''
+  targetEl.style.maxHeight = ''
+}
+
+function applyPanelPlacement(targetEl: HTMLElement, buttonEl: HTMLElement, preferRight: boolean): void {
+  resetPanelPosition(targetEl)
+
+  const viewportWidth = document.documentElement.clientWidth
+  const viewportHeight = document.documentElement.clientHeight
+  const wrapper = targetEl.offsetParent instanceof HTMLElement
+    ? targetEl.offsetParent
+    : buttonEl.parentElement
+  if (!wrapper || viewportWidth <= 0 || viewportHeight <= 0)
+    return
+
+  const panelWidth = targetEl.offsetWidth
+  const panelHeight = targetEl.offsetHeight
+  if (panelWidth === 0)
+    return
+
+  const { left, flipUp, maxHeight } = computeDropdownPlacement({
+    viewportWidth,
+    viewportHeight,
+    triggerRect: buttonEl.getBoundingClientRect(),
+    wrapperRect: wrapper.getBoundingClientRect(),
+    panelWidth,
+    panelHeight,
+    preferRight,
+  })
+
+  targetEl.style.left = `${left}px`
+  targetEl.style.right = 'auto'
+  targetEl.style.maxHeight = `${maxHeight}px`
+
+  if (flipUp) {
+    targetEl.style.top = 'auto'
+    targetEl.style.bottom = '100%'
+    targetEl.style.marginTop = '0px'
+    targetEl.style.marginBottom = '0.5rem'
+  }
+}
+
+/** Initializes a single dropdown and returns a cleanup function. */
 export function initDropdown(
   button: HTMLElement | null,
   root: HTMLElement | null,
@@ -113,53 +177,7 @@ export function initDropdown(
 
   let isOpen = false
 
-  function resetPosition(): void {
-    targetEl.style.left = ''
-    targetEl.style.right = ''
-    targetEl.style.top = ''
-    targetEl.style.bottom = ''
-    targetEl.style.marginTop = ''
-    targetEl.style.marginBottom = ''
-    targetEl.style.maxHeight = ''
-  }
-
-  function positionPanel(): void {
-    resetPosition()
-
-    const viewportWidth = document.documentElement.clientWidth
-    const viewportHeight = document.documentElement.clientHeight
-    const wrapper = targetEl.offsetParent instanceof HTMLElement
-      ? targetEl.offsetParent
-      : buttonEl.parentElement
-    if (!wrapper || viewportWidth <= 0 || viewportHeight <= 0)
-      return
-
-    const panelWidth = targetEl.offsetWidth
-    const panelHeight = targetEl.offsetHeight
-    if (panelWidth === 0)
-      return
-
-    const { left, flipUp, maxHeight } = computeDropdownPlacement({
-      viewportWidth,
-      viewportHeight,
-      triggerRect: buttonEl.getBoundingClientRect(),
-      wrapperRect: wrapper.getBoundingClientRect(),
-      panelWidth,
-      panelHeight,
-      preferRight,
-    })
-
-    targetEl.style.left = `${left}px`
-    targetEl.style.right = 'auto'
-    targetEl.style.maxHeight = `${maxHeight}px`
-
-    if (flipUp) {
-      targetEl.style.top = 'auto'
-      targetEl.style.bottom = '100%'
-      targetEl.style.marginTop = '0px'
-      targetEl.style.marginBottom = '0.5rem'
-    }
-  }
+  const positionPanel = () => applyPanelPlacement(targetEl, buttonEl, preferRight)
 
   function focusItem(index: number): void {
     const items = getMenuItems(targetEl)
@@ -185,7 +203,7 @@ export function initDropdown(
 
     document.removeEventListener('click', handleClickOutside)
     document.removeEventListener('focusin', handleFocusOutside)
-    document.removeEventListener('keydown', handleEscape)
+    document.removeEventListener('keydown', handleEscape, true)
     window.removeEventListener('resize', positionPanel)
     targetEl.removeEventListener('click', handleDropdownAction)
     targetEl.removeEventListener('keydown', handleMenuKeydown)
@@ -219,26 +237,22 @@ export function initDropdown(
 
   function handleDropdownAction(event: MouseEvent): void {
     const node = event.target as Element | null
-    if (!node)
-      return
-
-    if (node.closest('[data-dropdown-close]')) {
+    if (node?.closest('[data-dropdown-close]')) {
       close(true)
     }
   }
 
   function handleEscape(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
+      event.preventDefault()
       event.stopPropagation()
+      event.stopImmediatePropagation()
       close(true)
     }
   }
 
   function handleMenuKeydown(event: KeyboardEvent): void {
-    if (!isNavigableMenu)
-      return
-
-    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key))
+    if (!isNavigableMenu || !MENU_ARROW_KEYS.has(event.key))
       return
 
     const items = getMenuItems(targetEl)
@@ -246,31 +260,13 @@ export function initDropdown(
       return
 
     event.preventDefault()
-    if (event.key === 'Home') {
-      focusItem(0)
-      return
-    }
-    if (event.key === 'End') {
-      focusItem(items.length - 1)
-      return
-    }
-
     const active = document.activeElement instanceof HTMLElement
       ? document.activeElement
       : null
     const currentIndex = active
       ? items.indexOf(active)
       : -1
-    if (currentIndex === -1) {
-      focusItem(event.key === 'ArrowUp'
-        ? items.length - 1
-        : 0)
-      return
-    }
-
-    focusItem(currentIndex + (event.key === 'ArrowUp'
-      ? -1
-      : 1))
+    focusItem(resolveMenuArrowIndex(event.key, currentIndex, items.length))
   }
 
   function handleTriggerKeydown(event: KeyboardEvent): void {
@@ -303,7 +299,7 @@ export function initDropdown(
 
     document.addEventListener('click', handleClickOutside)
     document.addEventListener('focusin', handleFocusOutside)
-    document.addEventListener('keydown', handleEscape)
+    document.addEventListener('keydown', handleEscape, true)
     window.addEventListener('resize', positionPanel)
     targetEl.addEventListener('click', handleDropdownAction)
     targetEl.addEventListener('keydown', handleMenuKeydown)
@@ -337,7 +333,7 @@ export function initDropdown(
   }
 }
 
-/** Inicializa todos los dropdowns dentro de un contenedor raíz. */
+/** Initializes all dropdowns inside a root container. */
 export function initDropdowns(
   root: HTMLElement | null,
   options: DropdownOptions = {},

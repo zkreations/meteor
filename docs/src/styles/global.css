@@ -99,10 +99,6 @@ body, html {
     @apply max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8;
   }
 
-  .square {
-    @apply aspect-square w-full;
-  }
-
   .dropdown {
     @apply absolute top-full mt-2 z-50 flex flex-col max-w-[calc(100vw-1.5rem)] max-h-[calc(100dvh-6rem)] overflow-hidden bg-surface border border-outline shadow-xl rounded-lg opacity-0 invisible pointer-events-none scale-95 -translate-y-1 transform-gpu transition-[opacity,transform,scale,translate,visibility] duration-150 motion-reduce:transition-none;
   }
