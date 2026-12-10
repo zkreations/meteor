@@ -8,7 +8,7 @@ import { ICON_CATEGORY_CHANGE } from '@shared/events/iconCategoryChange'
 import { ICON_SETTINGS_CHANGE } from '@shared/events/iconSettingsChange'
 import { cloneSvg } from '@shared/svg/svg'
 import { extractSvgAnatomy } from './skeletonGeometry'
-import { highlightSkeletonSegment, renderSkeletonSvg, SKELETON_CONFIG } from './skeletonRenderer'
+import { highlightSkeletonSegment, renderSkeletonSvg } from './skeletonRenderer'
 import { SkeletonTracePlayer } from './skeletonTracePlayer'
 
 const HOST_SELECTORS = {
@@ -374,12 +374,6 @@ export class SvgSkeleton extends HTMLElement {
     })
     this.renderedSvg = svg
     zone.appendChild(svg)
-
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        svg.classList.add(SKELETON_CONFIG.classes.parentVisible)
-      })
-    })
   }
 }
 

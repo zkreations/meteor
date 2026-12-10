@@ -381,6 +381,56 @@ html {
     stroke-width: var(--icon-customize-stroke-width, 2);
   }
 
+  .skeleton-svg {
+    transition: opacity 160ms var(--ease-out);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+    }
+
+    @starting-style {
+      opacity: 0;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transform: scale(0.97);
+      }
+    }
+  }
+
+  .skeleton-actions {
+    @apply absolute bottom-2 inset-x-0 mx-auto w-fit z-10 flex items-center gap-0.5 rounded-full p-1 bg-surface/85 backdrop-blur-sm border border-outline/80 shadow-sm;
+    transform-origin: bottom center;
+    transition: opacity 150ms var(--ease-out);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    svg-skeleton:not(:hover):not(:focus-within) .skeleton-actions {
+      opacity: 0;
+      pointer-events: none;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transform: translateY(4px) scale(0.97);
+      }
+    }
+  }
+
+  svg-skeleton[data-playing] .skeleton-actions {
+    opacity: 0;
+    pointer-events: none;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translateY(4px) scale(0.97);
+    }
+  }
+
+  .skeleton-actions-divider:has(+ [hidden]:last-child) {
+    display: none;
+  }
+
   .toast-container {
     @apply fixed bottom-6 left-1/2 transform -translate-x-1/2 z-100 pointer-events-none;
   }

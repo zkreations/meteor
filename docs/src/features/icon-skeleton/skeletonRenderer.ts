@@ -20,18 +20,31 @@ export const SKELETON_CONFIG = {
     preserveAspectRatio: 'xMidYMid meet',
   },
   classes: {
-    parent: 'opacity-0 transition-opacity duration-200 ease-out',
-    parentVisible: 'opacity-100',
+    parent: 'skeleton-svg',
     path: 'stroke-on-surface/40',
     nonPath: 'stroke-brand-active/90',
     handle: 'stroke-on-surface/40',
     node: 'fill-on-surface',
     control: 'fill-surface-container stroke-on-surface/60',
     dimmed: 'opacity-35',
-    highlightGroup: 'opacity-0 transition-opacity duration-150 ease-out',
+    highlightGroup: 'opacity-0 transition-opacity duration-100 ease-out',
     highlightStroke: 'stroke-brand-active',
     highlightNode: 'fill-brand-active',
     highlightControl: 'fill-surface stroke-brand-active',
+  },
+  motion: {
+    easeOut: 'cubic-bezier(0.23, 1, 0.32, 1)',
+    traceEasing: 'cubic-bezier(0.35, 0, 0.2, 1)',
+    penLiftGapMs: 45,
+    dotDurationMs: 60,
+    minStrokeDurationMs: 90,
+    minTraceBudgetMs: 650,
+    maxTraceBudgetMs: 1450,
+    lengthDurationFactor: 18,
+    settleBeatMs: 160,
+    previewCleanupMs: 220,
+    previewHoldMs: 1000,
+    dotLengthThreshold: 0.25,
   },
   scale: {
     anchorRadius: 0.018,
@@ -74,6 +87,7 @@ export interface TraceStrokeItem {
   element: SVGElement
   length: number
   dashLength: number
+  isDot: boolean
 }
 
 function escapeAttrValue(value: string): string {
@@ -375,6 +389,86 @@ export function highlightSkeletonSegment(
   strokeLayer?.classList.toggle(SKELETON_CONFIG.classes.dimmed, matched)
 }
 
+interface TraceStrokeGroup {
+  segmentId: string
+  shape: SVGElement
+}
+
+function groupTraceSegments(
+  segments: readonly SegmentGeometry[],
+  strokeLayer: SVGGElement,
+  traceAttrs: Record<string, NumberLike>,
+): TraceStrokeGroup[] {
+  const groups: TraceStrokeGroup[] = []
+  let activePath: {
+    segmentId: string
+    elementIndex: number
+    d: string
+    prevEnd?: SegmentGeometry['end']
+  } | null = null
+
+  const flushActivePath = (): void => {
+    if (!activePath)
+      return
+
+    groups.push({
+      segmentId: activePath.segmentId,
+      shape: createSvgEl('path', {
+        'd': activePath.d,
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        ...traceAttrs,
+      }),
+    })
+    activePath = null
+  }
+
+  for (const segment of segments) {
+    if (segment.tag !== 'path') {
+      flushActivePath()
+      const shape = cloneSegmentShape(segment, strokeLayer, traceAttrs)
+      if (shape) {
+        groups.push({ segmentId: segment.id, shape })
+      }
+      continue
+    }
+
+    if (segment.cmd?.toUpperCase() === 'M' || !segment.dSegment) {
+      flushActivePath()
+      continue
+    }
+
+    const canContinue = Boolean(
+      activePath
+      && activePath.elementIndex === segment.elementIndex
+      && activePath.prevEnd
+      && segment.start
+      && Math.hypot(segment.start.x - activePath.prevEnd.x, segment.start.y - activePath.prevEnd.y) < 1e-4,
+    )
+
+    if (canContinue && activePath && segment.start) {
+      const prefix = `M${segment.start.x} ${segment.start.y}`
+      if (segment.dSegment.startsWith(prefix)) {
+        const suffix = segment.dSegment.slice(prefix.length)
+        activePath.d = `${activePath.d} ${suffix}`
+        activePath.prevEnd = segment.end
+        continue
+      }
+    }
+
+    flushActivePath()
+    activePath = {
+      segmentId: segment.id,
+      elementIndex: segment.elementIndex,
+      d: segment.dSegment,
+      prevEnd: segment.end,
+    }
+  }
+
+  flushActivePath()
+  return groups
+}
+
 export function buildTraceStrokes(
   svg: SVGSVGElement,
   segments: readonly SegmentGeometry[],
@@ -390,12 +484,9 @@ export function buildTraceStrokes(
   const metrics = getScaleMetrics(Math.max(vbW, vbH))
   const traceAttrs = getHighlightAttrs(metrics.highlightStrokeWidth)
   const items: TraceStrokeItem[] = []
+  const groups = groupTraceSegments(segments, strokeLayer, traceAttrs)
 
-  for (const segment of segments) {
-    const shape = cloneSegmentShape(segment, strokeLayer, traceAttrs)
-    if (!shape)
-      continue
-
+  for (const { segmentId, shape } of groups) {
     traceLayer.appendChild(shape)
 
     let length = 0
@@ -406,24 +497,33 @@ export function buildTraceStrokes(
       }
     }
 
+    let usesPathLength = false
     if (length <= 0) {
       shape.setAttribute('pathLength', '1')
       length = 1
+      usesPathLength = true
     }
 
-    const dashLength = shape.hasAttribute('pathLength')
-      ? 1.05
-      : length + 1.5
+    const isDot = !usesPathLength && length < SKELETON_CONFIG.motion.dotLengthThreshold
+    let dashLength = 0
 
-    shape.style.strokeDasharray = String(dashLength)
-    shape.style.strokeDashoffset = String(dashLength)
+    if (!isDot) {
+      dashLength = length
+      const gapLength = usesPathLength
+        ? 2
+        : length + 2
+      shape.style.strokeDasharray = `${dashLength} ${gapLength}`
+      shape.style.strokeDashoffset = String(dashLength)
+    }
+
     shape.style.opacity = '0'
 
     items.push({
-      segmentId: segment.id,
+      segmentId,
       element: shape,
       length,
       dashLength,
+      isDot,
     })
   }
 
@@ -452,7 +552,7 @@ export function renderSkeletonSvg(
   const strokeLayer = createSvgEl('g', {
     'data-skeleton-stroke-layer': '',
     'fill': 'none',
-    'class': `${SKELETON_CONFIG.classes.path} transition-opacity duration-150 ease-out`,
+    'class': `${SKELETON_CONFIG.classes.path} transition-opacity duration-100 ease-out`,
     'stroke-width': metrics.pathStrokeWidth,
     'stroke-linecap': 'round',
     'stroke-linejoin': 'round',

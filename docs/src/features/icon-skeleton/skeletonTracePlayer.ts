@@ -20,22 +20,12 @@ function prefersReducedMotion(): boolean {
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-function easeTimeAtFraction(u: number): number {
-  const clamped = Math.min(1, Math.max(0, u))
-  return Math.acos(1 - 2 * clamped) / Math.PI
-}
-
-function getSegmentEasing(index: number, total: number): string {
-  if (total === 1 || index === 0 || index === total - 1)
-    return 'cubic-bezier(0.23, 1, 0.32, 1)'
-  return 'linear'
-}
-
 export class SkeletonTracePlayer {
   private readonly host: TracePlayerHost
   private isPlaying = false
   private traceRunId = 0
-  private activeAnimation: Animation | null = null
+  private activeAnimations: Animation[] = []
+  private settleTimeout: ReturnType<typeof setTimeout> | null = null
   private traceTimeout: ReturnType<typeof setTimeout> | null = null
   private cleanupTimeout: ReturnType<typeof setTimeout> | null = null
   private traceIndex = -1
@@ -53,6 +43,10 @@ export class SkeletonTracePlayer {
   }
 
   private clearTimers(): void {
+    if (this.settleTimeout !== null) {
+      clearTimeout(this.settleTimeout)
+      this.settleTimeout = null
+    }
     if (this.traceTimeout !== null) {
       clearTimeout(this.traceTimeout)
       this.traceTimeout = null
@@ -84,7 +78,7 @@ export class SkeletonTracePlayer {
 
     this.resetTraceLayers(true)
     this.isPlaying = false
-    this.activeAnimation = null
+    this.activeAnimations = []
     this.host.setPlayingState(false)
     onStep?.(null, -1, true)
   }
@@ -118,15 +112,35 @@ export class SkeletonTracePlayer {
       return
     }
 
-    const totalLength = items.reduce((sum, item) => sum + item.length, 0)
-    const totalDuration = Math.min(1650, Math.max(750, Math.round(totalLength * 22)))
+    const {
+      easeOut,
+      traceEasing,
+      penLiftGapMs,
+      dotDurationMs,
+      minStrokeDurationMs,
+      minTraceBudgetMs,
+      maxTraceBudgetMs,
+      lengthDurationFactor,
+      settleBeatMs,
+      previewCleanupMs,
+      previewHoldMs,
+    } = SKELETON_CONFIG.motion
 
-    let covered = 0
-    const segmentDurations = items.map((item) => {
-      const u0 = covered / totalLength
-      covered += item.length
-      const u1 = covered / totalLength
-      return Math.max(55, Math.round((easeTimeAtFraction(u1) - easeTimeAtFraction(u0)) * totalDuration))
+    const drawableLength = items.reduce((sum, item) => sum + (item.isDot ? 0 : item.length), 0)
+    const drawBudget = Math.min(maxTraceBudgetMs, Math.max(minTraceBudgetMs, Math.round(drawableLength * lengthDurationFactor)))
+
+    let elapsed = 0
+    const timings = items.map((item, index) => {
+      const duration = item.isDot
+        ? dotDurationMs
+        : Math.max(minStrokeDurationMs, Math.round((item.length / Math.max(drawableLength, 1)) * drawBudget))
+      const delay = elapsed
+      elapsed += duration + (
+        index < items.length - 1
+          ? penLiftGapMs
+          : 0
+      )
+      return { duration, delay }
     })
 
     const runId = ++this.traceRunId
@@ -140,70 +154,76 @@ export class SkeletonTracePlayer {
     traceLayer?.classList.remove('opacity-0')
     traceLayer?.classList.add('opacity-100')
 
-    const runNext = (index: number): void => {
+    onStep?.(items[0].segmentId, 0, false)
+
+    const handleTraceComplete = (): void => {
       if (runId !== this.traceRunId)
         return
 
-      if (index >= items.length) {
-        traceLayer?.classList.remove('opacity-100')
-        traceLayer?.classList.add('opacity-0')
-        strokeLayer?.classList.remove(SKELETON_CONFIG.classes.dimmed)
+      this.settleTimeout = setTimeout(() => {
+        this.settleTimeout = null
+        if (runId !== this.traceRunId)
+          return
+
         this.host.setPreviewAttr(true)
 
         this.cleanupTimeout = setTimeout(() => {
           this.cleanupTimeout = null
-          if (runId === this.traceRunId) {
-            traceLayer?.replaceChildren()
-          }
-        }, 220)
+          if (runId !== this.traceRunId)
+            return
+          traceLayer?.classList.remove('opacity-100')
+          traceLayer?.classList.add('opacity-0')
+          traceLayer?.replaceChildren()
+          strokeLayer?.classList.remove(SKELETON_CONFIG.classes.dimmed)
+        }, previewCleanupMs)
 
         this.traceTimeout = setTimeout(() => {
           this.traceTimeout = null
           this.finishPlayback(runId, onStep)
-        }, 1000)
-        return
-      }
-
-      const item = items[index]
-      const segDuration = segmentDurations[index]
-      const segEasing = getSegmentEasing(index, items.length)
-      item.element.style.opacity = '1'
-      onStep?.(item.segmentId, index, false)
-
-      const completeSegment = (): void => {
-        if (runId !== this.traceRunId)
-          return
-        item.element.style.strokeDasharray = ''
-        item.element.style.strokeDashoffset = ''
-        this.activeAnimation = null
-        runNext(index + 1)
-      }
-
-      if (typeof item.element.animate === 'function') {
-        item.element.style.strokeDashoffset = '0'
-        const animation = item.element.animate(
-          [
-            { strokeDashoffset: item.dashLength },
-            { strokeDashoffset: 0 },
-          ],
-          {
-            duration: segDuration,
-            easing: segEasing,
-          },
-        )
-        this.activeAnimation = animation
-        animation.finished?.catch(() => {})
-        animation.addEventListener('finish', completeSegment, { once: true })
-        return
-      }
-
-      this.traceTimeout = setTimeout(() => {
-        this.traceTimeout = null
-        completeSegment()
-      }, segDuration)
+        }, previewHoldMs)
+      }, settleBeatMs)
     }
 
-    runNext(0)
+    if (typeof items[0].element.animate === 'function') {
+      this.activeAnimations = items.map((item, index) => {
+        const { duration, delay } = timings[index]
+        const keyframes: Keyframe[] = item.isDot
+          ? [
+              { opacity: 0 },
+              { opacity: 1 },
+            ]
+          : [
+              { strokeDashoffset: item.dashLength, opacity: 1 },
+              { strokeDashoffset: 0, opacity: 1 },
+            ]
+        const animation = item.element.animate(keyframes, {
+          duration,
+          delay,
+          easing: item.isDot ? easeOut : traceEasing,
+          fill: 'forwards',
+        })
+        animation.finished?.catch(() => {})
+        return animation
+      })
+
+      const lastAnimation = this.activeAnimations[this.activeAnimations.length - 1]
+      lastAnimation?.addEventListener('finish', handleTraceComplete, { once: true })
+      return
+    }
+
+    this.traceTimeout = setTimeout(() => {
+      this.traceTimeout = null
+      if (runId !== this.traceRunId)
+        return
+
+      for (const item of items) {
+        item.element.style.opacity = '1'
+        if (!item.isDot) {
+          item.element.style.strokeDashoffset = '0'
+        }
+      }
+      handleTraceComplete()
+    }, elapsed)
   }
 
   public stop(): void {
@@ -211,10 +231,10 @@ export class SkeletonTracePlayer {
     this.traceRunId++
     this.clearTimers()
 
-    if (this.activeAnimation) {
-      this.activeAnimation.cancel()
-      this.activeAnimation = null
+    for (const animation of this.activeAnimations) {
+      animation.cancel()
     }
+    this.activeAnimations = []
 
     this.isPlaying = false
     this.resetTraceLayers(wasPlaying)

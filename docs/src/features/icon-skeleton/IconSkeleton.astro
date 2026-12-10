@@ -27,8 +27,11 @@ const {
   showToggle = false,
 } = Astro.props;
 const gridPath = createGridPath(23);
-const hasActions = showPlay || showToggle || showShuffle || showDetail;
-const actionButtonClass = 'transition-[background-color,scale] duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100 rounded-full p-2 bg-surface-container/50 hover:bg-surface-container-high/50 cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-brand-active';
+const hasViewActions = showPlay || showToggle;
+const hasCatalogActions = showShuffle || showDetail;
+const hasActions = hasViewActions || hasCatalogActions;
+const showDivider = hasViewActions && hasCatalogActions;
+const actionButtonClass = 'inline-flex items-center justify-center transition-[background-color,color,scale] duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100 rounded-full p-2 pointer-fine:p-1.5 text-on-surface-variant hover:text-on-surface hover:bg-surface-container cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-brand-active';
 ---
 
 <svg-skeleton
@@ -38,8 +41,8 @@ const actionButtonClass = 'transition-[background-color,scale] duration-150 ease
   data-interactive={interactive}
 >
   <div class="w-full h-full absolute inset-0">
-    <div class="render-zone w-full h-full relative transition-opacity duration-150 ease-out group-data-preview:opacity-0 group-data-preview:pointer-events-none pointer-events-none"></div>
-    <div class="source-slot w-full h-full stroke-1 absolute inset-0 text-on-surface *:opacity-10 *:transition-opacity *:duration-150 *:ease-out group-data-preview:*:opacity-100 *:w-full *:h-full icon-customize pointer-events-none" data-icon-svg-host="source" aria-hidden="true">
+    <div class="render-zone w-full h-full relative transition-opacity duration-200 ease-out group-data-preview:opacity-0 group-data-preview:pointer-events-none pointer-events-none"></div>
+    <div class="source-slot w-full h-full stroke-1 absolute inset-0 text-on-surface *:opacity-10 *:transition-opacity *:duration-200 *:ease-out group-data-preview:*:opacity-100 *:w-full *:h-full icon-customize pointer-events-none" data-icon-svg-host="source" aria-hidden="true">
       <slot />
     </div>
     <svg class="w-full h-full stroke-1 absolute inset-0 text-on-surface-variant/10 pointer-events-none" viewBox="0 0 240 240" fill="none" stroke="currentColor" stroke-width="1">
@@ -50,7 +53,7 @@ const actionButtonClass = 'transition-[background-color,scale] duration-150 ease
   {hasActions && (
     <div
       data-skeleton-actions
-      class="absolute bottom-2 right-2 z-10 flex items-center gap-1.5 transition-opacity duration-150 ease-out group-data-playing:opacity-0 group-data-playing:pointer-events-none"
+      class="skeleton-actions"
     >
       {showPlay && (
         <button
@@ -60,7 +63,7 @@ const actionButtonClass = 'transition-[background-color,scale] duration-150 ease
           aria-label="Play path animation"
           title="Play path"
         >
-          <Play class="w-5 h-5" aria-hidden="true" />
+          <Play class="w-4 h-4" aria-hidden="true" />
         </button>
       )}
       {showToggle && (
@@ -68,12 +71,15 @@ const actionButtonClass = 'transition-[background-color,scale] duration-150 ease
           type="button"
           data-skeleton-toggle
           aria-pressed="true"
-          class={`${actionButtonClass} aria-pressed:bg-brand-subtle/50 aria-pressed:text-brand`}
+          class={`${actionButtonClass} aria-pressed:bg-brand-subtle aria-pressed:text-brand`}
           aria-label="Toggle skeleton view"
           title="Toggle skeleton"
         >
-          <PenNib class="w-5 h-5" aria-hidden="true" />
+          <PenNib class="w-4 h-4" aria-hidden="true" />
         </button>
+      )}
+      {showDivider && (
+        <span class="skeleton-actions-divider h-3.5 w-px mx-0.5 bg-outline" aria-hidden="true"></span>
       )}
       {showShuffle && (
         <button
@@ -83,7 +89,7 @@ const actionButtonClass = 'transition-[background-color,scale] duration-150 ease
           aria-label="Show another random icon"
           title="Random icon"
         >
-          <Shuffle class="w-5 h-5" aria-hidden="true" />
+          <Shuffle class="w-4 h-4" aria-hidden="true" />
         </button>
       )}
       {showDetail && (
@@ -95,7 +101,7 @@ const actionButtonClass = 'transition-[background-color,scale] duration-150 ease
           aria-label="View icon details"
           title="View icon details"
         >
-          <FileSearch class="w-5 h-5" aria-hidden="true" />
+          <FileSearch class="w-4 h-4" aria-hidden="true" />
         </a>
       )}
     </div>

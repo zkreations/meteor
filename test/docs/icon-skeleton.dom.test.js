@@ -194,21 +194,27 @@ describe('docs iconSkeleton', () => {
     expect(pathGroup.classList.contains('opacity-0')).toBe(true)
   })
 
-  it('draws cumulative strokes smoothly during play, stops on canvas click or Escape, and respects prefers-reduced-motion', async () => {
+  it('draws continuous subpaths smoothly with synchronized WAAPI timings, stops on canvas click or Escape, and respects prefers-reduced-motion', async () => {
     vi.useFakeTimers()
 
     const animateSpy = vi.spyOn(SVGElement.prototype, 'animate').mockImplementation((_keyframes, options) => {
       const target = new EventTarget()
+      const delay = typeof options === 'number'
+        ? 0
+        : (options?.delay ?? 0)
       const duration = typeof options === 'number'
         ? options
         : (options?.duration ?? 0)
+      let resolveFinished
       let rejectFinished
-      const finished = new Promise((_resolve, reject) => {
+      const finished = new Promise((resolve, reject) => {
+        resolveFinished = resolve
         rejectFinished = reject
       })
       const timer = setTimeout(() => {
+        resolveFinished()
         target.dispatchEvent(new Event('finish'))
-      }, duration)
+      }, delay + duration)
       return Object.assign(target, {
         finished,
         cancel() {
@@ -240,7 +246,6 @@ describe('docs iconSkeleton', () => {
     const playBtn = skeleton.querySelector('[data-skeleton-play]')
     const toggleBtn = skeleton.querySelector('[data-skeleton-toggle]')
     const actions = skeleton.querySelector('[data-skeleton-actions]')
-    const highlightLayer = skeleton.querySelector('[data-skeleton-highlight-layer]')
     const traceLayer = skeleton.querySelector('[data-skeleton-trace-layer]')
 
     // Start from preview mode: Play restores skeleton mode and hides buttons
@@ -252,21 +257,24 @@ describe('docs iconSkeleton', () => {
     expect(skeleton.hasAttribute('data-playing')).toBe(true)
     expect(actions.hasAttribute('inert')).toBe(true)
     expect(traceLayer.classList.contains('opacity-100')).toBe(true)
-    // Only drawable segments (circle + 2 lines; MoveTo M2 12 is skipped cleanly)
-    expect(traceLayer.children.length).toBe(3)
-    expect(traceLayer.children[0].style.opacity).toBe('1')
-    expect(Number(traceLayer.children[1].style.strokeDasharray)).toBeGreaterThan(1)
-    expect(traceLayer.children[1].style.opacity).toBe('0')
 
-    // First segment uses an ease-in curve rather than plain linear
-    expect(animateSpy.mock.calls[0][1].easing).toContain('cubic-bezier')
+    // Continuous subpaths are merged (1 circle + 1 continuous polyline path; MoveTo is skipped)
+    expect(traceLayer.children.length).toBe(2)
+    expect(traceLayer.children[0].style.opacity).toBe('0')
+    expect(traceLayer.children[0].style.strokeDasharray).toBe('1 2')
+    expect(traceLayer.children[0].style.strokeDashoffset).toBe('1')
+    expect(traceLayer.children[1].getAttribute('d')).toBe('M2 12h10 l6 -6')
 
-    // Advancing past the first stroke clears dasharray/dashoffset for seamless closure and starts the next
-    vi.advanceTimersByTime(450)
-    expect(traceLayer.children[0].style.opacity).toBe('1')
-    expect(traceLayer.children[0].style.strokeDasharray).toBe('')
-    expect(traceLayer.children[0].style.strokeDashoffset).toBe('')
-    expect(traceLayer.children[1].style.opacity).toBe('1')
+    // All subpath animations are scheduled up front with synchronized delays and fill: 'forwards'
+    expect(animateSpy).toHaveBeenCalledTimes(2)
+    expect(animateSpy.mock.calls[0][1]).toMatchObject({
+      delay: 0,
+      easing: 'cubic-bezier(0.35, 0, 0.2, 1)',
+      fill: 'forwards',
+    })
+    expect(animateSpy.mock.calls[1][1].delay).toBeGreaterThan(0)
+    expect(animateSpy.mock.calls[1][1].easing).toBe('cubic-bezier(0.35, 0, 0.2, 1)')
+    expect(animateSpy.mock.calls[1][1].fill).toBe('forwards')
 
     // Clicking anywhere on the canvas stops playback, restores buttons, and clears trace layer
     skeleton.querySelector('.render-zone').dispatchEvent(new MouseEvent('click', { bubbles: true }))
@@ -275,28 +283,49 @@ describe('docs iconSkeleton', () => {
     expect(actions.hasAttribute('inert')).toBe(false)
     expect(traceLayer.children.length).toBe(0)
 
-    // Natural completion reveals the solid icon preview for 1 second, then returns to skeleton
+    // Natural completion includes a settle beat before revealing the solid preview for 1 second
+    animateSpy.mockClear()
     playBtn.click()
-    vi.advanceTimersByTime(900)
+    const lastCallOptions = animateSpy.mock.calls.at(-1)[1]
+    const totalTraceTime = lastCallOptions.delay + lastCallOptions.duration
+
+    vi.advanceTimersByTime(totalTraceTime)
     expect(skeleton.isPlayingTrace()).toBe(true)
+    expect(skeleton.hasAttribute('data-preview')).toBe(false)
+
+    vi.advanceTimersByTime(160)
     expect(skeleton.hasAttribute('data-preview')).toBe(true)
     expect(skeleton.hasAttribute('data-playing')).toBe(true)
 
-    vi.advanceTimersByTime(1000)
-    expect(skeleton.isPlayingTrace()).toBe(false)
-    expect(skeleton.hasAttribute('data-preview')).toBe(false)
-    expect(skeleton.hasAttribute('data-playing')).toBe(false)
+    vi.advanceTimersByTime(220)
     expect(traceLayer.classList.contains('opacity-0')).toBe(true)
     expect(traceLayer.children.length).toBe(0)
 
+    vi.advanceTimersByTime(780)
+    expect(skeleton.isPlayingTrace()).toBe(false)
+    expect(skeleton.hasAttribute('data-preview')).toBe(false)
+    expect(skeleton.hasAttribute('data-playing')).toBe(false)
+
     // Escape during the 1-second solid icon reveal restores skeleton immediately
     playBtn.click()
-    vi.advanceTimersByTime(900)
+    vi.advanceTimersByTime(totalTraceTime + 160)
     expect(skeleton.hasAttribute('data-preview')).toBe(true)
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     expect(skeleton.isPlayingTrace()).toBe(false)
     expect(skeleton.hasAttribute('data-preview')).toBe(false)
     expect(skeleton.hasAttribute('data-playing')).toBe(false)
+
+    // Disconnected subpaths separated by M stay split across separate trace strokes
+    skeleton.setSourceSvg(
+      Object.assign(document.createElement('div'), {
+        innerHTML: '<svg viewBox="0 0 24 24"><path d="M9 11h.01M3 21l6-6 6 6" /></svg>',
+      }).firstElementChild,
+      'multi-subpath',
+    )
+    const nextTraceLayer = skeleton.querySelector('[data-skeleton-trace-layer]')
+    playBtn.click()
+    expect(nextTraceLayer.children.length).toBe(2)
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
 
     // Reduced motion advances a single static step without hiding buttons
     matchMediaMock.mockImplementation(query => ({
@@ -308,7 +337,7 @@ describe('docs iconSkeleton', () => {
     playBtn.click()
     expect(skeleton.isPlayingTrace()).toBe(false)
     expect(skeleton.hasAttribute('data-playing')).toBe(false)
-    expect(highlightLayer.querySelectorAll('[data-highlight-segment].opacity-100').length).toBe(1)
+    expect(skeleton.querySelectorAll('[data-skeleton-highlight-layer] [data-highlight-segment].opacity-100').length).toBe(1)
   })
 
   it('extracts reflected curves and close segments cleanly via extractSvgAnatomy', () => {
