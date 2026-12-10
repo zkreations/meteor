@@ -105,7 +105,7 @@ Shared SVG path parsing and the metadata schema live in `shared/`.
 ## Pull request guidelines
 
 - Keep one concern per pull request.
-- Write clear commit messages explaining the intent of the change.
+- Follow [Conventional Commits](https://www.conventionalcommits.org/): use `feat:` or `fix:` for releasable icon/package changes, and `docs:` or `chore(docs):` for docs-site-only changes.
 - Link the related issue if one exists and target `main`.
 - Either include the full regenerated output or omit generated files and note it in the PR description.
 
