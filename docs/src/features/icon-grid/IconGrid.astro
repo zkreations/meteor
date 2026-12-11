@@ -93,7 +93,6 @@ const categories = sortedGroups.map(([name, items]) => ({
 <script>
   import { initDropdowns } from '@shared/ui/dropdown'
   import { initIconGrid } from './iconGrid'
-  import { initLazyLoadIcons } from './lazyLoadIcons'
 
   const root = document.querySelector('[data-icon-grid]')
 
@@ -101,7 +100,6 @@ const categories = sortedGroups.map(([name, items]) => ({
     if (!(root instanceof HTMLElement)) return
 
     initIconGrid(root)
-    initLazyLoadIcons(root)
     initDropdowns(root)
   }
 

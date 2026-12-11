@@ -4,7 +4,6 @@ import {
   downloadIconPng,
   downloadIconSvg,
 } from '../../docs/src/features/icon-export/IconClipboard.ts'
-import { initLazyLoadIcons } from '../../docs/src/features/icon-grid/lazyLoadIcons.ts'
 import {
   DEFAULT_ICON_SETTINGS,
   setIconSettings,
@@ -13,7 +12,7 @@ import * as svgModule from '../../docs/src/shared/svg/svg.ts'
 import { initThemeToggle } from '../../docs/src/shared/ui/themeToggle.ts'
 import { showToast } from '../../docs/src/shared/ui/toast.ts'
 
-describe('docs toast, themeToggle, lazyLoadIcons, and IconClipboard', () => {
+describe('docs toast, themeToggle, and IconClipboard', () => {
   beforeEach(() => {
     document.body.innerHTML = ''
     document.documentElement.classList.remove('dark', 'no-transitions')
@@ -131,51 +130,6 @@ describe('docs toast, themeToggle, lazyLoadIcons, and IconClipboard', () => {
     expect(svgToPngSpy.mock.calls[0][1]).toBe(48)
     expect(createObjectURL).toHaveBeenCalledTimes(2)
     expect(clickSpy).toHaveBeenCalledTimes(2)
-  })
-
-  it('toggles hidden! class on icon previews with IntersectionObserver and disconnects on cleanup', () => {
-    let observerCallback = null
-    const observe = vi.fn()
-    const disconnect = vi.fn()
-
-    vi.stubGlobal('IntersectionObserver', class {
-      constructor(cb) {
-        observerCallback = cb
-      }
-
-      observe = observe
-      disconnect = disconnect
-    })
-
-    document.body.innerHTML = `
-      <div data-icon-grid>
-        <article data-name="star" class="icon-card">
-          <span class="icon-preview">
-            <svg viewBox="0 0 24 24"><path d="M12 2l3 7h7" /></svg>
-          </span>
-        </article>
-      </div>
-    `
-
-    const root = document.querySelector('[data-icon-grid]')
-    const card = root.querySelector('.icon-card')
-    const svg = card.querySelector('.icon-preview svg')
-
-    const cleanup = initLazyLoadIcons(root)
-    expect(observe).toHaveBeenCalledWith(card)
-
-    observerCallback([
-      { target: card, isIntersecting: false },
-    ])
-    expect(svg.classList.contains('hidden!')).toBe(true)
-
-    observerCallback([
-      { target: card, isIntersecting: true },
-    ])
-    expect(svg.classList.contains('hidden!')).toBe(false)
-
-    cleanup()
-    expect(disconnect).toHaveBeenCalledTimes(1)
   })
 
   it('pulses toast via WAAPI only when updating an already visible toast and respects reduced motion', async () => {
