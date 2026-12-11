@@ -341,7 +341,7 @@ html {
     @apply grid grid-cols-4 gap-3 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 xl:grid-cols-12;
   }
 
-  section[data-section] ~ section[data-section] {
+  section[data-section]:nth-of-type(n+4) {
     content-visibility: auto;
     contain-intrinsic-size: auto none auto 320px;
   }

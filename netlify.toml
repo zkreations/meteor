@@ -5,3 +5,8 @@ publish = "docs/dist"
 [build.environment]
 NODE_VERSION = "24"
 PNPM_VERSION = "11.22.0"
+
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
