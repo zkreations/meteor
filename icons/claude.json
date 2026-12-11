@@ -3,26 +3,25 @@
   "title": "Claude",
   "categories": [
     "brands",
-    "development"
+    "development",
+    "ai"
   ],
   "tags": [
     "ai",
     "assistant",
     "developer",
-    "llm",
     "automation",
     "logo"
   ],
   "keywords": [
-    "LLMs",
     "generative ai",
     "artificial intelligence",
     "large language model",
     "conversational ai",
-    "ai assistant",
     "natural language processing",
     "machine learning",
     "anthropic",
-    "reasoning model"
+    "reasoning model",
+    "llm"
   ]
 }

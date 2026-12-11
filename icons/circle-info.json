@@ -6,7 +6,6 @@
     "communication"
   ],
   "tags": [
-    "info",
     "help",
     "details",
     "notice",
@@ -14,11 +13,10 @@
   ],
   "keywords": [
     "more details",
-    "tooltip icon",
+    "tooltip",
     "help message",
-    "support notice",
     "learn more",
-    "information symbol",
+    "information",
     "guidance",
     "details indicator"
   ]

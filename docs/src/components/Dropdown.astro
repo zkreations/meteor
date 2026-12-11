@@ -1,0 +1,71 @@
+---
+interface Props {
+  name: string
+  label: string
+  title?: string
+  align?: 'left' | 'right'
+  role?: 'menu' | 'listbox' | 'dialog'
+  dense?: boolean
+  triggerVariant?: 'btn' | 'bare'
+  class?: string
+  triggerClass?: string
+  panelClass?: string
+}
+
+const {
+  name,
+  label,
+  title,
+  align = 'left',
+  role = 'menu',
+  dense = false,
+  triggerVariant = 'btn',
+  class: className = '',
+  triggerClass = '',
+  panelClass = '',
+} = Astro.props
+
+const hasHeader = Boolean(title) || Astro.slots.has('header-actions')
+const panelId = `dropdown-${name}`
+const titleId = title ? `${panelId}-title` : undefined
+const alignClass = align === 'right'
+  ? 'right-0 origin-top-right'
+  : 'left-0 origin-top-left'
+const triggerBaseClass = triggerVariant === 'btn' ? 'btn' : ''
+---
+
+<div class:list={['relative select-none', className]}>
+  <button
+    type="button"
+    class:list={[triggerBaseClass, triggerClass]}
+    data-dropdown-trigger={name}
+    aria-label={label}
+    aria-controls={panelId}
+  >
+    <slot name="trigger" />
+  </button>
+
+  <div
+    id={panelId}
+    class:list={['dropdown', alignClass, panelClass]}
+    data-dropdown={name}
+    role={role}
+    aria-label={titleId ? undefined : label}
+    aria-labelledby={titleId}
+    aria-hidden="true"
+  >
+    {hasHeader && (
+      <div class="dropdown-header">
+        {title && (
+          <div id={titleId} class="dropdown-title">
+            {title}
+          </div>
+        )}
+        <slot name="header-actions" />
+      </div>
+    )}
+    <div class:list={['dropdown-body scrollbar', dense && 'dropdown-body-dense']}>
+      <slot />
+    </div>
+  </div>
+</div>

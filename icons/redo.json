@@ -1,0 +1,26 @@
+{
+  "name": "redo",
+  "title": "Redo",
+  "categories": [
+    "arrows",
+    "editing"
+  ],
+  "tags": [
+    "history",
+    "restore",
+    "forward"
+  ],
+  "keywords": [
+    "redo changes",
+    "restore undone action",
+    "repeat last action",
+    "reverse undo",
+    "go forward",
+    "recover previous changes",
+    "text editor",
+    "command shift z",
+    "ctrl y",
+    "repeat",
+    "reapply"
+  ]
+}

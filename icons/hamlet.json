@@ -7,16 +7,15 @@
   ],
   "tags": [
     "javascript",
-    "scss",
-    "logo",
-    "hamlet-builder"
+    "logo"
   ],
   "keywords": [
-    "hamlet",
     "builder",
     "developer tools",
     "blogger community",
     "blogger language",
-    "handlebars"
+    "handlebars",
+    "scss",
+    "hamlet-builder"
   ]
 }

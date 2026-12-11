@@ -2,24 +2,24 @@
   "name": "bolt",
   "title": "Bolt",
   "categories": [
-    "weather"
+    "nature"
   ],
   "tags": [
     "energy",
-    "lightning",
     "power",
     "electricity",
-    "speed",
-    "flash"
+    "weather"
   ],
   "keywords": [
     "fast action",
     "charging",
     "high voltage",
-    "storm icon",
-    "energy symbol",
+    "storm",
     "quick power",
     "electric charge",
-    "speed boost"
+    "speed boost",
+    "lightning",
+    "speed",
+    "flash"
   ]
 }

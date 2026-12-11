@@ -5,11 +5,7 @@
     "maps"
   ],
   "tags": [
-    "location",
-    "target",
-    "gps",
-    "pinpoint",
-    "map"
+    "gps"
   ],
   "keywords": [
     "find location",
@@ -19,6 +15,8 @@
     "precision tracking",
     "navigation focus",
     "center map",
-    "location finder"
+    "location finder",
+    "target",
+    "pinpoint"
   ]
 }

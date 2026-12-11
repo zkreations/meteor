@@ -2,24 +2,23 @@
   "name": "wind",
   "title": "Wind",
   "categories": [
-    "weather",
     "nature"
   ],
   "tags": [
     "air",
-    "breeze",
     "storm",
-    "motion"
+    "motion",
+    "weather"
   ],
   "keywords": [
     "environment",
     "wind speed",
     "weather conditions",
     "air movement",
-    "storm wind",
     "atmosphere",
     "gusts",
     "climate",
-    "nature force"
+    "nature force",
+    "breeze"
   ]
 }

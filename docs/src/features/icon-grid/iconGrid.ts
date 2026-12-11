@@ -1,11 +1,14 @@
-import { initIconActions } from '../icon-export/iconActions'
 import { initIconModal } from '../icon-modal/iconModal'
 import { initIconSettings } from '../icon-settings/iconSettings'
 import { initIconSearch } from './iconSearch'
 
-export function initIconGrid(root: HTMLElement) {
-  initIconSearch(root)
+export function initIconGrid(root: HTMLElement): () => void {
+  const cleanupSearch = initIconSearch(root)
   initIconSettings(root)
-  initIconModal(root)
-  initIconActions(root)
+  const cleanupModal = initIconModal(root)
+
+  return () => {
+    cleanupSearch()
+    cleanupModal()
+  }
 }

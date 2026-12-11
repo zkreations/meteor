@@ -5,19 +5,16 @@
     "development"
   ],
   "tags": [
-    "git",
-    "pull request",
-    "closed",
-    "merge"
+    "pull request"
   ],
   "keywords": [
-    "pull request closed",
     "code review finished",
     "merged or rejected changes",
     "repository workflow",
     "version control status",
     "git collaboration",
     "development process",
-    "feature request closed"
+    "feature request closed",
+    "merge"
   ]
 }

@@ -5,11 +5,7 @@
     "devices"
   ],
   "tags": [
-    "laptop",
     "computer",
-    "portable",
-    "notebook",
-    "device",
     "technology",
     "hardware"
   ],
@@ -21,6 +17,8 @@
     "business laptop",
     "screen keyboard",
     "mobile workstation",
-    "computing device"
+    "computing device",
+    "portable",
+    "notebook"
   ]
 }

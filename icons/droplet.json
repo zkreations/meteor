@@ -2,24 +2,22 @@
   "name": "droplet",
   "title": "Droplet",
   "categories": [
-    "nature",
-    "weather"
+    "nature"
   ],
   "tags": [
     "water",
-    "drop",
-    "liquid",
     "rain",
-    "moisture"
+    "weather"
   ],
   "keywords": [
     "water drop",
     "hydration",
-    "rain icon",
-    "liquid symbol",
+    "liquid",
     "moisture level",
     "humidity",
     "fluid drop",
-    "clean water"
+    "clean water",
+    "drop",
+    "moisture"
   ]
 }

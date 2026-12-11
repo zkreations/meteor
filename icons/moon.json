@@ -2,14 +2,11 @@
   "name": "moon",
   "title": "Moon",
   "categories": [
-    "nature",
-    "astronomy"
+    "nature"
   ],
   "tags": [
     "dark",
-    "night",
     "space",
-    "satellite",
     "lunar"
   ],
   "keywords": [
@@ -20,6 +17,8 @@
     "astronomy object",
     "celestial body",
     "space satellite",
-    "phases of the moon"
+    "phases of the moon",
+    "night",
+    "satellite"
   ]
 }

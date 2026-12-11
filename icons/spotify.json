@@ -9,22 +9,19 @@
     "music",
     "streaming",
     "audio",
-    "playlist",
-    "podcasts",
     "songs",
+    "podcasts",
     "media",
     "logo"
   ],
   "keywords": [
-    "songs",
-    "playlists",
     "albums",
-    "podcasts",
     "online music",
     "music player",
     "stream music",
     "discover music",
     "artists",
-    "offline listening"
+    "offline listening",
+    "playlist"
   ]
 }

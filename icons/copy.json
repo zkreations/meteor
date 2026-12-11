@@ -5,9 +5,6 @@
     "editing"
   ],
   "tags": [
-    "copy",
-    "duplicate",
-    "clipboard",
     "paste",
     "content"
   ],
@@ -19,6 +16,8 @@
     "replicate content",
     "ctrl c",
     "copy command",
-    "paste later"
+    "paste later",
+    "duplicate",
+    "clipboard"
   ]
 }

@@ -7,7 +7,6 @@
   "tags": [
     "text",
     "formatting",
-    "outdent",
     "format",
     "spacing"
   ],
@@ -16,7 +15,6 @@
     "text alignment",
     "tab removal",
     "reduce indentation",
-    "outdent text",
     "editor formatting",
     "nested structure",
     "programming style"

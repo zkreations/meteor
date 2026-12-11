@@ -5,8 +5,6 @@
     "food"
   ],
   "tags": [
-    "apple",
-    "fruit",
     "nutrition",
     "fresh",
     "organic",
@@ -20,6 +18,7 @@
     "vitamins",
     "natural food",
     "diet",
-    "fresh fruit"
+    "fresh fruit",
+    "fruit"
   ]
 }

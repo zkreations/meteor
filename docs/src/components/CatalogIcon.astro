@@ -1,0 +1,55 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import rawIconsMap from 'meteor-icons/exports/icons.json'
+
+interface IconNode {
+  tag: string
+  attrs?: Record<string, string | number | boolean>
+  children?: IconNode[]
+}
+
+interface Props extends HTMLAttributes<'svg'> {
+  name: string
+  class?: string
+}
+
+const iconsMap = rawIconsMap as unknown as Record<string, { nodes: IconNode[] }>
+
+function escapeAttr(value: string | number | boolean): string {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;')
+}
+
+function renderNode(node: IconNode): string {
+  const attrs = Object.entries(node.attrs ?? {})
+    .filter(([, value]) => value !== undefined)
+    .map(([key, value]) => `${key}="${escapeAttr(value)}"`)
+    .join(' ')
+  const openTag = attrs ? `<${node.tag} ${attrs}` : `<${node.tag}`
+
+  if (!node.children?.length) {
+    return `${openTag}></${node.tag}>`
+  }
+
+  return `${openTag}>${node.children.map(renderNode).join('')}</${node.tag}>`
+}
+
+const {
+  name,
+  class: className = '',
+  ...rest
+} = Astro.props
+
+const nodes = iconsMap[name]?.nodes ?? []
+const innerMarkup = nodes.map(renderNode).join('')
+const mergedClass = className ? `i i-${name} ${className}` : `i i-${name}`
+---
+
+<svg
+  viewBox="0 0 24 24"
+  class={mergedClass}
+  {...rest}
+  set:html={innerMarkup}
+/>

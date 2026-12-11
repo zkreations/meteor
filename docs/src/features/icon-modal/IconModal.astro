@@ -1,5 +1,5 @@
 ---
-import { FileSearch } from '@meteor-icons/astro'
+import FileSearch from '@meteor-icons/astro/icons/file-search'
 import TabsFramework from '../framework-tabs/FrameworkTabs.astro'
 import IconActions from '../icon-export/IconActions.astro'
 ---
@@ -11,7 +11,7 @@ import IconActions from '../icon-export/IconActions.astro'
   aria-modal="true"
   aria-label="Icon selector"
 >
-  <button type="button" data-modal-backdrop class="absolute inset-0 -z-10 cursor-default" aria-label="Cerrar modal" tabindex="-1"></button>
+  <button type="button" data-modal-backdrop class="absolute inset-0 -z-10 cursor-default" aria-label="Close modal" tabindex="-1"></button>
 
   <div class="modal-dialog">
     <div class="flex items-center gap-3">
@@ -28,15 +28,15 @@ import IconActions from '../icon-export/IconActions.astro'
         </div>
       </div>
 
-      <a href="#" data-modal-view-full-info class="ml-auto self-start text-on-surface hover:text-brand-active transition-colors flex items-center gap-1" aria-label="View full source code" title="View full info">
-        <FileSearch minimal class="w-7 h-7"/>
+      <a href="/" data-modal-view-full-info class="ml-auto self-start text-on-surface hover:text-brand-active transition-colors flex items-center gap-1" aria-label="View full source code" title="View full info">
+        <FileSearch class="w-7 h-7"/>
       </a>
     </div>
 
     <div data-modal-tabs-wrapper>
-      <TabsFramework defaultFw="astro" frameworks={['Astro', 'React', 'Vue', 'Solid', 'Hamlet']} />
+      <TabsFramework dropdownName="frameworks-modal" maxVisible={4} />
     </div>
-    <IconActions />
+    <IconActions dropdownName="copy-formats-modal" />
   </div>
 
   <div data-modal-source-svg hidden></div>

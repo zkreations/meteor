@@ -2,12 +2,10 @@
   "name": "table-sheet",
   "title": "Table Sheet",
   "categories": [
-    "tables"
+    "layout"
   ],
   "tags": [
     "document",
-    "table",
-    "sheet",
     "spreadsheet",
     "grid",
     "data",
@@ -18,11 +16,8 @@
     "excel sheet",
     "google sheets",
     "tabular data",
-    "data table",
     "structured data",
     "worksheet",
-    "database sheet",
-    "rows and columns",
-    "data grid"
+    "database sheet"
   ]
 }

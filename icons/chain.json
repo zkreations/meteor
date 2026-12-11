@@ -6,11 +6,8 @@
   ],
   "tags": [
     "link",
-    "chain",
-    "connected",
     "lock",
-    "objects",
-    "binding"
+    "objects"
   ],
   "keywords": [
     "hyperlink",
@@ -20,6 +17,8 @@
     "metal chain",
     "connect items",
     "relationship",
-    "linked symbol"
+    "linked",
+    "connected",
+    "binding"
   ]
 }

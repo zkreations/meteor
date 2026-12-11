@@ -1,42 +1,75 @@
 ---
-import { Download, Image, Copy, Sparkles } from '@meteor-icons/astro'
+import Check from '@meteor-icons/astro/icons/check'
+import ChevronDown from '@meteor-icons/astro/icons/chevron-down'
+import Code from '@meteor-icons/astro/icons/code'
+import Copy from '@meteor-icons/astro/icons/copy'
+import FileCode from '@meteor-icons/astro/icons/file-code'
+import FileDown from '@meteor-icons/astro/icons/file-down'
+import FileText from '@meteor-icons/astro/icons/file-text'
+import ImageDown from '@meteor-icons/astro/icons/image-down'
+import Terminal from '@meteor-icons/astro/icons/terminal'
+import Dropdown from '@components/Dropdown.astro'
 
 interface Props {
-  variant?: 'compact' | 'full'
-  size?: number
+  dropdownName?: string
 }
 
-const { variant = 'full' } = Astro.props
+const { dropdownName = 'copy-formats' } = Astro.props
 ---
 
-{variant === 'compact' ? (
-  <div class="icon-actions">
-    <button type="button" data-action-copy-minimal class="btn icon-action square" title="Copy Minimal SVG" tabindex="-1">
-      <Sparkles minimal class="w-4 h-4" />
+<div class="flex items-center gap-2 relative">
+  <button type="button" data-action-download-png class="btn icon-action text-hidden flex-1" aria-label="Download PNG">
+    <ImageDown class="w-5 h-5" /> PNG
+  </button>
+  <button type="button" data-action-download-svg class="btn icon-action text-hidden flex-1" aria-label="Download SVG">
+    <FileDown class="w-5 h-5" /> SVG
+  </button>
+
+  <div class="relative flex items-stretch flex-[1.4] min-w-0">
+    <button
+      type="button"
+      data-action-copy-svg
+      class="btn icon-action w-auto flex-1 rounded-r-none min-w-0 text-sm"
+      aria-label="Copy Full SVG"
+    >
+      <span class="copy-icon-swap" aria-hidden="true">
+        <Copy class="copy-icon-default w-5 h-5" />
+        <Check class="copy-icon-check w-5 h-5" />
+      </span>
+      <span class="truncate">Copy SVG</span>
     </button>
-    <button type="button" data-action-copy-svg class="btn icon-action square" title="Copy Full SVG" tabindex="-1">
-      <Copy minimal class="w-4 h-4" />
-    </button>
-    <button type="button" data-action-download-png class="btn icon-action square" title="Download PNG" tabindex="-1">
-      <Image minimal class="w-4 h-4" />
-    </button>
-    <button type="button" data-action-download-svg class="btn icon-action square" title="Download SVG" tabindex="-1">
-      <Download minimal class="w-4 h-4" />
-    </button>
+
+    <Dropdown
+      name={dropdownName}
+      label="More copy formats"
+      role="menu"
+      dense
+      align="right"
+      class="flex"
+      triggerClass="h-auto py-3 px-2.5 rounded-l-none border-l border-outline"
+      panelClass="min-w-50"
+    >
+      <ChevronDown slot="trigger" class="dropdown-chevron w-4 h-4" aria-hidden="true" />
+
+      <button type="button" data-action-copy-minimal data-dropdown-close class="dropdown-item">
+        <FileCode class="w-4 h-4 shrink-0" aria-hidden="true" />
+        <span>Minimal SVG</span>
+      </button>
+
+      <hr aria-hidden="true" class="my-1 border-outline" />
+
+      <button type="button" data-action-copy-data-uri data-dropdown-close class="dropdown-item">
+        <Code class="w-4 h-4 shrink-0" aria-hidden="true" />
+        <span>Data URI</span>
+      </button>
+      <button type="button" data-action-copy-base64 data-dropdown-close class="dropdown-item">
+        <FileText class="w-4 h-4 shrink-0" aria-hidden="true" />
+        <span>Base64</span>
+      </button>
+      <button type="button" data-action-copy-css data-dropdown-close class="dropdown-item">
+        <Terminal class="w-4 h-4 shrink-0" aria-hidden="true" />
+        <span>CSS</span>
+      </button>
+    </Dropdown>
   </div>
-) : (
-  <div class="flex items-center gap-2 relative">
-    <button type="button" data-action-copy-minimal class="btn icon-action text-hidden">
-      <Sparkles minimal class="w-5 h-5" /> Copy Minimal SVG
-    </button>
-    <button type="button" data-action-copy-svg class="btn icon-action text-hidden">
-      <Copy minimal class="w-5 h-5" /> Copy Full SVG
-    </button>
-    <button type="button" data-action-download-png class="btn icon-action text-hidden">
-      <Image minimal class="w-5 h-5" /> PNG
-    </button>
-    <button type="button" data-action-download-svg class="btn icon-action text-hidden">
-      <Download minimal class="w-5 h-5" /> SVG
-    </button>
-  </div>
-)}
+</div>

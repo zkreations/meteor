@@ -1,0 +1,21 @@
+{
+  "name": "bell-dot",
+  "title": "Bell Dot",
+  "categories": [
+    "communication"
+  ],
+  "tags": [
+    "notification",
+    "alert",
+    "unread",
+    "badge",
+    "reminder"
+  ],
+  "keywords": [
+    "new alert",
+    "pending alerts",
+    "inbox notification",
+    "activity indicator",
+    "new message alert"
+  ]
+}

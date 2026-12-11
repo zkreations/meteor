@@ -5,9 +5,6 @@
     "development"
   ],
   "tags": [
-    "cli",
-    "command",
-    "shell",
     "console",
     "developer",
     "system",
@@ -22,6 +19,9 @@
     "zsh",
     "script execution",
     "developer tools",
-    "system commands"
+    "system commands",
+    "cli",
+    "command",
+    "shell"
   ]
 }

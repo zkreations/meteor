@@ -2,16 +2,13 @@
   "name": "whale",
   "title": "Whale",
   "categories": [
-    "animals",
     "nature"
   ],
   "tags": [
     "animal",
     "marine",
     "mammal",
-    "ocean",
-    "sea",
-    "wildlife"
+    "ocean"
   ],
   "keywords": [
     "blue whale",
@@ -21,6 +18,8 @@
     "sea creature",
     "aquatic animal",
     "marine life",
-    "underwater"
+    "underwater",
+    "wildlife",
+    "sea"
   ]
 }

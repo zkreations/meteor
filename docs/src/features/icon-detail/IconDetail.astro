@@ -1,44 +1,67 @@
 ---
-import * as MeteorIcons from '@meteor-icons/astro'
-
+import type { CollectionEntry } from 'astro:content'
+import CatalogIcon from '@components/CatalogIcon.astro'
 import IconSkeleton from '../icon-skeleton/IconSkeleton.astro'
 import TabsFramework from '../framework-tabs/FrameworkTabs.astro'
 import IconApplications from './IconApplications.astro'
-import IconSettings from '../icon-settings/IconSettings.astro'
 import IconActions from '../icon-export/IconActions.astro'
+import RelatedIcons from './RelatedIcons.astro'
+import type { RelatedIcon } from './relatedIcons'
 
 import { toPascalCase } from '@shared/stringCase'
 
-type IconData = {
-  name: string
-  title?: string
-  categories: string[]
-  tags: string[]
-  keywords?: string[]
-}
+type IconData = CollectionEntry<'icons'>['data']
 
 type Props = {
   icon: IconData
   slug: string
+  relatedIcons?: RelatedIcon[]
 }
 
-const { icon, slug } = Astro.props as Props
+const { icon, slug, relatedIcons = [] } = Astro.props as Props
 
 const title = icon.title ?? icon.name
 const name = icon.name
 const componentName = toPascalCase(icon.name)
 const htmlCode = `<i data-i="${slug}"></i>`
-const IconComponent = MeteorIcons[componentName as keyof typeof MeteorIcons]
 ---
 
-<div class="wrapper py-10 md:py-18" data-icon-detail>
-  <section data-name={icon.name}>
-    <div class="flex justify-between lg:flex-row flex-col gap-10">
+<div data-icon-detail>
+  <section class="pt-10 md:pt-18 wrapper" data-name={icon.name}>
+    <div class="border-b border-outline flex justify-between lg:flex-row flex-col gap-10 pb-10">
       <div class="flex flex-col gap-5 flex-1">
         <div class="flex items-center gap-2 flex-wrap capitalize">
-          <span class="text-on-surface font-medium">{icon.categories.join(" · ")}</span>
-          <span class="text-on-surface-disabled">/</span>
-          <span>{icon.tags.join(" · ")}</span>
+          <div class="flex items-center gap-1.5 flex-wrap text-on-surface font-medium">
+            {icon.categories.map((cat, idx) => (
+              <>
+                {idx > 0 && <span aria-hidden="true" class="text-on-surface-disabled">·</span>}
+                <a
+                  href={`/?category=${encodeURIComponent(cat)}#icons`}
+                  class="hover:text-brand-active transition-colors focus-visible:outline-2 focus-visible:outline-brand-active rounded"
+                >
+                  {cat}
+                </a>
+              </>
+            ))}
+          </div>
+          {icon.tags.length > 0 && (
+            <>
+              <span aria-hidden="true" class="text-on-surface-disabled">/</span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                {icon.tags.map((tag, idx) => (
+                  <>
+                    {idx > 0 && <span aria-hidden="true" class="text-on-surface-disabled">·</span>}
+                    <a
+                      href={`/?q=${encodeURIComponent(tag)}#icons`}
+                      class="hover:text-brand-active transition-colors focus-visible:outline-2 focus-visible:outline-brand-active rounded"
+                    >
+                      {tag}
+                    </a>
+                  </>
+                ))}
+              </div>
+            </>
+          )}
         </div>
         <div class="flex flex-col min-w-0 items-start gap-2">
           <button type="button" data-copy-name class="font-semibold text-on-surface cursor-pointer hover:text-brand-active transition-colors text-xl md:text-2xl lg:text-4xl" aria-label="Copy name" title="Copy name">{name}</button>
@@ -50,19 +73,19 @@ const IconComponent = MeteorIcons[componentName as keyof typeof MeteorIcons]
             </button>
           </div>
         </div>
-        <TabsFramework defaultFw="astro" iconName={icon.name} />
-        <IconActions />
+        <TabsFramework iconName={icon.name} dropdownName="frameworks-detail" />
+        <IconActions dropdownName="copy-formats-detail" />
       </div>
-      <IconSkeleton customClass="max-w-sm flex-shrink-0">
-        <IconComponent />
+      <IconSkeleton customClass="max-w-92 flex-shrink-0" interactive showPlay showToggle>
+        <CatalogIcon name={name} />
       </IconSkeleton>
     </div>
   </section>
   <IconApplications name={name} title={title} />
+  <RelatedIcons icons={relatedIcons} />
 </div>
 
 <script>
-  import { initDropdown } from '@shared/ui/dropdown'
   import { initIconDetail } from './iconDetail'
   const root = document.querySelector('[data-icon-detail]')
 
@@ -70,15 +93,6 @@ const IconComponent = MeteorIcons[componentName as keyof typeof MeteorIcons]
     if (!(root instanceof HTMLElement)) return
 
     initIconDetail(root)
-
-    const buttons = root.querySelectorAll('[data-outside]')
-    const activeClass = 'dropdown-visible'
-
-    buttons.forEach((button) => {
-      if (button instanceof HTMLElement) {
-        initDropdown(button, activeClass, root)
-      }
-    })
   }
 
   initIconDetailPage()

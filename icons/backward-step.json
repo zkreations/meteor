@@ -5,7 +5,6 @@
     "multimedia"
   ],
   "tags": [
-    "backward",
     "previous",
     "rewind",
     "audio",
@@ -16,10 +15,8 @@
   "keywords": [
     "media player",
     "last song",
-    "rewind control",
     "previous chapter",
     "music controls",
-    "video controls",
     "go back media",
     "track navigation"
   ]

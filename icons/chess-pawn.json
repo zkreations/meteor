@@ -2,23 +2,18 @@
   "name": "chess-pawn",
   "title": "Chess Pawn",
   "categories": [
-    "gaming",
-    "emoji"
+    "gaming"
   ],
   "tags": [
-    "chess",
     "board game",
     "strategy",
     "piece"
   ],
   "keywords": [
-    "chess game",
-    "board game",
     "chessboard",
     "pawn move",
     "promotion",
     "en passant",
-    "chess strategy",
     "white pawn",
     "black pawn",
     "chess tactics"

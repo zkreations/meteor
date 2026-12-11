@@ -6,11 +6,6 @@
   ],
   "tags": [
     "marine",
-    "boat",
-    "ship",
-    "nautical",
-    "harbor",
-    "sea",
     "objects",
     "travel"
   ],
@@ -21,6 +16,11 @@
     "sailing",
     "stability",
     "harbor equipment",
-    "sea transport"
+    "sea transport",
+    "boat",
+    "ship",
+    "nautical",
+    "harbor",
+    "sea"
   ]
 }

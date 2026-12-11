@@ -1,5 +1,9 @@
 ---
-import { Meteor, Github, X, Sun, Moon } from '@meteor-icons/astro'
+import Github from '@meteor-icons/astro/icons/github'
+import Meteor from '@meteor-icons/astro/icons/meteor'
+import Moon from '@meteor-icons/astro/icons/moon'
+import Sun from '@meteor-icons/astro/icons/sun'
+import X from '@meteor-icons/astro/icons/x'
 import { version } from '../../../package.json';
 
 const githubUrl = 'https://github.com/zkreations/meteor';
@@ -9,25 +13,25 @@ const twitterUrl = 'https://x.com/intent/tweet?text=Meteor%20Icons%20-%20Open%20
 <header class="border-b border-outline">
   <div class="flex items-center justify-between py-6 wrapper">
     <a href="/" class="flex items-center gap-3" aria-label="Meteor Icons home">
-      <Meteor minimal class="w-8 h-8 text-on-surface"/>
-      <span class="rounded-md bg-surface-container px-2 py-1 text-sm font-medium font-mono">{version}</span>
+      <Meteor class="w-8 h-8 text-on-surface"/>
+      <span class="badge">{version}</span>
     </a>
     <nav class="flex items-center gap-4 text-sm">
-      <a href={githubUrl} target="_blank" rel="noreferrer" class="transition hover:text-brand-active" aria-label="GitHub repository">
-        <Github minimal class="w-5 h-5"/>
+      <a href={githubUrl} target="_blank" rel="noreferrer" class="transition-colors hover:text-brand-active" aria-label="GitHub repository">
+        <Github class="w-5 h-5"/>
       </a>
-      <a href={twitterUrl} target="_blank" rel="noreferrer" class="transition hover:text-brand-active" aria-label="Twitter share">
-        <X minimal class="w-5 h-5"/>
+      <a href={twitterUrl} target="_blank" rel="noreferrer" class="transition-colors hover:text-brand-active" aria-label="Twitter share">
+        <X class="w-5 h-5"/>
       </a>
       <button
         id="theme-toggle"
         type="button"
         aria-label="Switch to dark mode"
         data-theme="light"
-        class="transition rounded-full p-2 bg-surface-container hover:bg-surface-container-high cursor-pointer"
+        class="transition-[background-color,scale] duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100 rounded-full p-2 bg-surface-container hover:bg-surface-container-high cursor-pointer"
       >
-        <Moon minimal class="w-5 h-5 hidden dark:block"/>
-        <Sun minimal class="w-5 h-5 block dark:hidden"/>
+        <Moon class="w-5 h-5 hidden dark:block"/>
+        <Sun class="w-5 h-5 block dark:hidden"/>
       </button>
     </nav>
   </div>

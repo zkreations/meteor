@@ -2,15 +2,12 @@
   "name": "cloud-lightning",
   "title": "Cloud Lightning",
   "categories": [
-    "weather",
     "nature"
   ],
   "tags": [
     "storm",
-    "thunder",
-    "lightning",
-    "cloud",
-    "forecast"
+    "forecast",
+    "weather"
   ],
   "keywords": [
     "severe weather",
@@ -20,6 +17,6 @@
     "thundercloud",
     "flash storm",
     "bad weather",
-    "storm forecast"
+    "thunder"
   ]
 }

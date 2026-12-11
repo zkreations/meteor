@@ -8,20 +8,19 @@
   "tags": [
     "javascript",
     "node",
-    "packages",
-    "registry",
-    "package manager",
+    "package",
     "software",
     "logo"
   ],
   "keywords": [
     "node.js",
-    "javascript packages",
     "package registry",
     "dependencies",
     "modules",
     "package.json",
     "npm install",
-    "npm registry"
+    "npm registry",
+    "registry",
+    "package manager"
   ]
 }

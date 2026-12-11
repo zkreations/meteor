@@ -2,12 +2,9 @@
   "name": "table-list",
   "title": "Table List",
   "categories": [
-    "tables",
     "layout"
   ],
   "tags": [
-    "table",
-    "list",
     "rows",
     "data",
     "grid",
@@ -16,12 +13,8 @@
   "keywords": [
     "structured list",
     "table format",
-    "rows view",
-    "data rows",
     "spreadsheet view",
-    "list layout",
     "tabular data",
-    "database table",
-    "grid list"
+    "database table"
   ]
 }

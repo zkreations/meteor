@@ -2,21 +2,16 @@
   "name": "chess-queen",
   "title": "Chess Queen",
   "categories": [
-    "gaming",
-    "emoji"
+    "gaming"
   ],
   "tags": [
-    "chess",
     "board game",
     "strategy",
     "piece"
   ],
   "keywords": [
-    "chess game",
-    "board game",
     "chessboard",
     "checkmate",
-    "chess strategy",
     "royal piece",
     "white queen",
     "black queen"

@@ -5,13 +5,8 @@
     "devices"
   ],
   "tags": [
-    "chip",
-    "processor",
-    "circuit",
     "hardware",
-    "technology",
-    "semiconductor",
-    "hardware"
+    "technology"
   ],
   "keywords": [
     "electronics",
@@ -22,6 +17,10 @@
     "hardware component",
     "microprocessor",
     "digital electronics",
-    "computing core"
+    "computing core",
+    "chip",
+    "processor",
+    "circuit",
+    "semiconductor"
   ]
 }

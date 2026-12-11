@@ -6,22 +6,21 @@
   ],
   "tags": [
     "web",
-    "feed",
     "news",
     "subscription",
-    "updates",
-    "xml",
+    "update",
     "content"
   ],
   "keywords": [
     "really simple syndication",
     "blog updates",
     "article feed",
-    "content updates",
     "subscribe feed",
     "latest posts",
     "news reader",
     "aggregator",
-    "feed reader"
+    "feed reader",
+    "feed",
+    "xml"
   ]
 }

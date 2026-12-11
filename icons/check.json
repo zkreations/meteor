@@ -5,11 +5,9 @@
     "security"
   ],
   "tags": [
-    "check",
     "success",
     "done",
-    "confirm",
-    "approved"
+    "confirm"
   ],
   "keywords": [
     "completed task",
@@ -18,7 +16,8 @@
     "approve item",
     "correct result",
     "done status",
-    "confirmation icon",
-    "success mark"
+    "confirmation",
+    "success mark",
+    "approved"
   ]
 }

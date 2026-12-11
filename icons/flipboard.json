@@ -6,10 +6,7 @@
   ],
   "tags": [
     "news",
-    "magazine",
-    "reader",
     "content",
-    "curation",
     "logo"
   ],
   "keywords": [
@@ -20,6 +17,9 @@
     "personalized news",
     "feed reader",
     "media platform",
-    "news aggregator"
+    "news aggregator",
+    "magazine",
+    "reader",
+    "curation"
   ]
 }

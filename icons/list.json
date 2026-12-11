@@ -7,8 +7,6 @@
   "tags": [
     "text",
     "data",
-    "list",
-    "items",
     "menu",
     "structure",
     "collection"
@@ -17,10 +15,10 @@
     "collection of items",
     "bullet points",
     "navigation menu",
-    "data list",
     "ordered items",
     "unordered list",
     "content grouping",
-    "structured data"
+    "structured data",
+    "items"
   ]
 }

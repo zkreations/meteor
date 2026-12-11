@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 // @ts-check
 import { defineConfig } from 'astro/config'
@@ -6,6 +7,13 @@ import { defineConfig } from 'astro/config'
 export default defineConfig({
   site: 'https://meteoricons.com',
   vite: {
-    plugins: [tailwindcss()],
+    resolve: {
+      alias: {
+        '@meteor-shared': fileURLToPath(new URL('../shared', import.meta.url)),
+      },
+    },
+    plugins: [
+      tailwindcss(),
+    ],
   },
 })

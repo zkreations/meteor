@@ -1,0 +1,22 @@
+{
+  "name": "loader",
+  "title": "Loader",
+  "categories": [
+    "development",
+    "multimedia"
+  ],
+  "tags": [
+    "loading",
+    "spinner",
+    "progress",
+    "wait",
+    "pending"
+  ],
+  "keywords": [
+    "please wait",
+    "async state",
+    "fetching data",
+    "activity indicator",
+    "buffering"
+  ]
+}

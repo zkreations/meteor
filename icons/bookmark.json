@@ -8,8 +8,7 @@
     "save",
     "favorite",
     "marker",
-    "reading",
-    "stored"
+    "reading"
   ],
   "keywords": [
     "saved item",
@@ -19,6 +18,7 @@
     "quick access",
     "saved content",
     "mark page",
-    "collection item"
+    "collection item",
+    "stored"
   ]
 }

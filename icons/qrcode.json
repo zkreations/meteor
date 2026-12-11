@@ -5,9 +5,7 @@
     "security"
   ],
   "tags": [
-    "qr",
     "code",
-    "barcode",
     "scanner",
     "technology"
   ],
@@ -20,6 +18,8 @@
     "link",
     "wifi",
     "digital ticket",
-    "quick response"
+    "quick response",
+    "qr",
+    "barcode"
   ]
 }

@@ -5,12 +5,9 @@
     "time"
   ],
   "tags": [
-    "date",
     "schedule",
     "event",
-    "planner",
-    "productivity",
-    "agenda"
+    "productivity"
   ],
   "keywords": [
     "appointments",
@@ -20,6 +17,9 @@
     "day planner",
     "reminder dates",
     "time management",
-    "booking dates"
+    "booking dates",
+    "date",
+    "planner",
+    "agenda"
   ]
 }

@@ -2,17 +2,12 @@
   "name": "bug",
   "title": "Bug",
   "categories": [
-    "animals",
+    "nature",
     "development",
-    "security",
-    "nature"
+    "security"
   ],
   "tags": [
-    "debug",
-    "issue",
-    "error",
-    "insect",
-    "malware"
+    "error"
   ],
   "keywords": [
     "coding issue",
@@ -22,6 +17,10 @@
     "virus",
     "spyware",
     "beetle",
-    "system problem"
+    "system problem",
+    "debug",
+    "issue",
+    "insect",
+    "malware"
   ]
 }

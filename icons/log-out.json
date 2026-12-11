@@ -1,0 +1,25 @@
+{
+  "name": "log-out",
+  "title": "Log Out",
+  "categories": [
+    "arrows",
+    "navigation"
+  ],
+  "tags": [
+    "authentication",
+    "account",
+    "access",
+    "session"
+  ],
+  "keywords": [
+    "user authentication",
+    "leave account",
+    "close session",
+    "account exit",
+    "sign out of account",
+    "terminate session",
+    "disconnect user",
+    "end user session",
+    "exit"
+  ]
+}

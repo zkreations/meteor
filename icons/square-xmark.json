@@ -10,8 +10,7 @@
     "close",
     "cancel",
     "remove",
-    "delete",
-    "dismiss"
+    "delete"
   ],
   "keywords": [
     "close dialog",
@@ -22,6 +21,7 @@
     "delete entry",
     "stop action",
     "clear selection",
-    "error close"
+    "error close",
+    "dismiss"
   ]
 }

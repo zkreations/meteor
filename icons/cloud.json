@@ -2,21 +2,20 @@
   "name": "cloud",
   "title": "Cloud",
   "categories": [
-    "weather"
+    "nature"
   ],
   "tags": [
-    "cloud",
     "storage",
     "sync",
     "sky",
-    "online"
+    "online",
+    "weather"
   ],
   "keywords": [
     "backup files",
     "cloud computing",
     "sync data",
     "internet storage",
-    "weather icon",
     "remote server",
     "online services",
     "digital storage"

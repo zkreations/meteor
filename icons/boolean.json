@@ -5,8 +5,6 @@
     "development"
   ],
   "tags": [
-    "binary",
-    "condition",
     "programming"
   ],
   "keywords": [
@@ -17,6 +15,8 @@
     "coding datatype",
     "programming variable",
     "if statement",
-    "logical operator"
+    "logical operator",
+    "binary",
+    "condition"
   ]
 }

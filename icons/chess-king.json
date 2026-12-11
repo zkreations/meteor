@@ -2,23 +2,18 @@
   "name": "chess-king",
   "title": "Chess King",
   "categories": [
-    "gaming",
-    "emoji"
+    "gaming"
   ],
   "tags": [
-    "chess",
     "board game",
     "strategy",
     "piece"
   ],
   "keywords": [
-    "chess game",
-    "board game",
     "checkmate",
     "check",
     "chessboard",
     "royal piece",
-    "chess strategy",
     "white king",
     "black king"
   ]

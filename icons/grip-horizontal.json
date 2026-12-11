@@ -5,11 +5,9 @@
     "layout"
   ],
   "tags": [
-    "grip",
     "drag",
     "handle",
     "move",
-    "horizontal",
     "control"
   ],
   "keywords": [
@@ -19,7 +17,6 @@
     "move row",
     "resize handle",
     "UI handle",
-    "drag control",
     "layout adjustment"
   ]
 }

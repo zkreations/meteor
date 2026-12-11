@@ -3,18 +3,17 @@
   "title": "GitHub Copilot",
   "categories": [
     "brands",
-    "development"
+    "development",
+    "ai"
   ],
   "tags": [
     "ai",
     "assistant",
     "developer",
-    "llm",
     "automation",
     "logo"
   ],
   "keywords": [
-    "LLMs",
     "ai code assistant",
     "generative ai",
     "code completion",
@@ -23,6 +22,7 @@
     "smart suggestions",
     "coding automation",
     "github tool",
-    "software development ai"
+    "software development ai",
+    "llm"
   ]
 }

@@ -6,8 +6,6 @@
   ],
   "tags": [
     "os",
-    "microsoft",
-    "desktop",
     "system",
     "computer",
     "software",
@@ -21,6 +19,8 @@
     "desktop environment",
     "start menu",
     "system settings",
-    "windows update"
+    "windows update",
+    "microsoft",
+    "desktop"
   ]
 }

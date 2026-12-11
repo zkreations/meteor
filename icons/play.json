@@ -5,7 +5,6 @@
     "multimedia"
   ],
   "tags": [
-    "play",
     "start",
     "media",
     "video",
@@ -13,13 +12,10 @@
     "control"
   ],
   "keywords": [
-    "start video",
-    "play audio",
-    "media control",
     "resume playback",
     "music player",
     "video player",
     "begin action",
-    "triangle play icon"
+    "triangle play"
   ]
 }

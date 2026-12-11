@@ -6,10 +6,8 @@
     "development"
   ],
   "tags": [
-    "react",
     "framework",
     "web",
-    "ssr",
     "frontend",
     "logo"
   ],
@@ -20,7 +18,8 @@
     "web applications",
     "full stack react",
     "routing system",
-    "frontend development",
-    "vercel framework"
+    "vercel framework",
+    "react",
+    "ssr"
   ]
 }

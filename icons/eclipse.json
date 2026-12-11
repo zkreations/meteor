@@ -2,15 +2,11 @@
   "name": "eclipse",
   "title": "Eclipse",
   "categories": [
-    "astronomy",
     "nature"
   ],
   "tags": [
-    "eclipse",
-    "solar",
     "lunar",
     "science",
-    "shadow",
     "space"
   ],
   "keywords": [
@@ -21,6 +17,8 @@
     "astronomy event",
     "space phenomenon",
     "orbit alignment",
-    "cosmic event"
+    "cosmic event",
+    "solar",
+    "shadow"
   ]
 }

@@ -1,0 +1,75 @@
+---
+import { valueToNearestStepIndex } from '@shared/ui/stepSlider'
+
+interface Props {
+  id: string
+  name: string
+  label: string
+  steps: number[]
+  value: number
+  min: number
+  max: number
+  inputStep?: number
+  unit?: string
+}
+
+const {
+  id,
+  name,
+  label,
+  steps,
+  value,
+  min,
+  max,
+  inputStep = 1,
+  unit = 'px',
+} = Astro.props
+
+const labelId = `${id}-label`
+const rangeId = `${id}-range`
+const inputId = `${id}-input`
+const initialIndex = valueToNearestStepIndex(value, steps)
+---
+
+<div
+  class="icon-setting-group"
+  data-step-slider={name}
+  data-steps={JSON.stringify(steps)}
+  data-min={min}
+  data-max={max}
+  data-input-step={inputStep}
+  data-default={value}
+  data-unit={unit}
+>
+  <div class="icon-setting-row gap-2">
+    <span id={labelId} class="icon-setting-label">{label}</span>
+    <div class="flex items-center gap-1 rounded-md bg-surface-container px-2 py-0.5 focus-within:ring-1 focus-within:ring-brand-active">
+      <input
+        type="number"
+        id={inputId}
+        data-step-slider-input
+        min={min}
+        max={max}
+        step={inputStep}
+        value={value}
+        inputmode={inputStep < 1 ? 'decimal' : 'numeric'}
+        aria-label={`${label} (${unit})`}
+        class="step-slider-number-input"
+      />
+      <span class="text-xs text-on-surface-disabled font-mono select-none" aria-hidden="true">{unit}</span>
+    </div>
+  </div>
+
+  <input
+    type="range"
+    id={rangeId}
+    aria-labelledby={labelId}
+    data-step-slider-range
+    min="0"
+    max={steps.length - 1}
+    step="1"
+    value={initialIndex}
+    aria-valuetext={`${value}${unit}`}
+    class="icon-slider w-full"
+  />
+</div>

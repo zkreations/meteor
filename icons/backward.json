@@ -6,8 +6,6 @@
   ],
   "tags": [
     "rewind",
-    "backward",
-    "reverse",
     "audio",
     "video",
     "control",
@@ -15,12 +13,10 @@
   ],
   "keywords": [
     "media player",
-    "rewind video",
-    "rewind audio",
     "move back playback",
     "music controls",
-    "video controls",
     "play in reverse",
-    "timeline backward"
+    "timeline backward",
+    "reverse"
   ]
 }

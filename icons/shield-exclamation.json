@@ -1,0 +1,20 @@
+{
+  "name": "shield-exclamation",
+  "title": "Shield Exclamation",
+  "categories": [
+    "security"
+  ],
+  "tags": [
+    "warning",
+    "alert",
+    "risk",
+    "vulnerability",
+    "protection"
+  ],
+  "keywords": [
+    "unsafe status",
+    "threat detected",
+    "risk notice",
+    "attention required"
+  ]
+}

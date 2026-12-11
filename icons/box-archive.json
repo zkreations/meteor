@@ -5,8 +5,6 @@
     "files"
   ],
   "tags": [
-    "archive",
-    "box",
     "package",
     "backup",
     "container",
@@ -14,7 +12,6 @@
   ],
   "keywords": [
     "compressed files",
-    "backup storage",
     "saved package",
     "document archive",
     "warehouse box",

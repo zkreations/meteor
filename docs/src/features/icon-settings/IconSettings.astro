@@ -1,69 +1,50 @@
 ---
-import { Rotate } from '@meteor-icons/astro'
+import StepSlider from '@components/StepSlider.astro'
 ---
 
-<div class="p-5 space-y-4">
-  <div class="flex justify-between items-center">
-    <div class="font-semibold text-on-surface">Settings</div>
-    <button data-reset-settings class="text-sm font-medium hover:text-brand-active cursor-pointer transition" aria-label="Customize icons">
-      <Rotate minimal class="w-5 h-5" />
-    </button>
-  </div>
-  <div class="icon-setting-group">
-    <label class="icon-setting-label" for="icon-color-picker">Color</label>
-    <label class="flex gap-2 items-center rounded-lg bg-surface-container p-1 cursor-pointer">
-      <div class="w-12 h-8 rounded-md overflow-hidden relative">
+<div class="space-y-3">
+  <div class="icon-setting-row gap-2">
+    <span id="icon-color-picker-label" class="icon-setting-label">Color</span>
+    <div
+      class="flex gap-2 items-center rounded-md bg-surface-container p-1 pr-2 cursor-pointer"
+      data-color-trigger
+    >
+      <div class="w-6 h-5 rounded-sm overflow-hidden relative shrink-0">
         <input
           type="color"
           data-setting-color
-          class="h-12 w-16 cursor-pointer bg-transparent absolute -ml-2 -mt-2"
+          aria-labelledby="icon-color-picker-label"
+          class="h-10 w-10 cursor-pointer bg-transparent absolute -ml-2 -mt-2"
           id="icon-color-picker"
         />
       </div>
-      <span data-color-value class="ml-auto font-mono">
+      <span data-color-value class="text-sm font-mono">
         currentColor
       </span>
-    </label>
+    </div>
   </div>
 
-  <div class="icon-setting-group">
-    <div class="icon-setting-row">
-      <label class="icon-setting-label" for="icon-stroke-width">Stroke width</label>
-      <span data-stroke-value class="ml-auto text-sm text-on-surface-disabled font-mono">2px</span>
-    </div>
-    <input
-      type="range"
-      data-setting-stroke
-      min="1"
-      max="2"
-      step="0.1"
-      value="2"
-      class="icon-slider w-full"
-      id="icon-stroke-width"
-    />
-  </div>
+  <StepSlider
+    id="icon-stroke-width"
+    name="stroke"
+    label="Stroke width"
+    steps={[1, 1.25, 1.5, 1.75, 2]}
+    value={2}
+    min={1}
+    max={2}
+    inputStep={0.1}
+    unit="px"
+  />
 
-  <div class="icon-setting-group">
-    <div class="icon-setting-row">
-      <label class="icon-setting-label" for="icon-size">Size</label>
-      <span data-size-value class="ml-auto text-sm text-on-surface-disabled font-mono">24px</span>
-    </div>
-    <input
-      type="range"
-      data-setting-size
-      min="0"
-      max="340"
-      step="1"
-      value="8"
-      class="icon-slider w-full"
-      id="icon-size"
-    />
-    <div class="chip-list">
-      <button type="button" data-size-preset="16" class="size-chip">16</button>
-      <button type="button" data-size-preset="24" class="size-chip size-chip-active" aria-pressed="true">24</button>
-      <button type="button" data-size-preset="32" class="size-chip">32</button>
-      <button type="button" data-size-preset="48" class="size-chip">48</button>
-      <button type="button" data-size-preset="64" class="size-chip">64</button>
-    </div>
-  </div>
+  <StepSlider
+    id="icon-size"
+    name="size"
+    label="Size"
+    steps={[16, 24, 32, 48, 64, 96, 128, 256, 512, 1024]}
+    value={24}
+    min={16}
+    max={1024}
+    inputStep={1}
+    unit="px"
+  />
 </div>

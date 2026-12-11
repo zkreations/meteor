@@ -1,0 +1,46 @@
+{
+  "name": "@meteor-icons/angular",
+  "type": "module",
+  "version": "5.0.0",
+  "private": false,
+  "description": "Meteor is an open-source icon set with ultra-lightweight, performance-focused code, crafted through human reasoning.",
+  "author": "Abel Moreira <daniel@zkreations.com>",
+  "license": "MIT",
+  "homepage": "https://meteoricons.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zkreations/meteor.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zkreations/meteor/issues"
+  },
+  "keywords": [
+    "icons",
+    "svg",
+    "icon-library",
+    "meteor-icons"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/types/meteor-icons-angular.d.ts",
+      "default": "./dist/fesm2022/meteor-icons-angular.mjs"
+    },
+    "./icons/*": {
+      "types": "./dist/icons/*.d.ts",
+      "default": "./dist/icons/*.mjs"
+    }
+  },
+  "main": "dist/fesm2022/meteor-icons-angular.mjs",
+  "module": "dist/fesm2022/meteor-icons-angular.mjs",
+  "types": "dist/types/meteor-icons-angular.d.ts",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "peerDependencies": {
+    "@angular/core": ">=19.0.0"
+  }
+}

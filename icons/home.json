@@ -5,12 +5,8 @@
     "navigation"
   ],
   "tags": [
-    "home",
     "start",
-    "house",
-    "main",
-    "dashboard",
-    "places"
+    "place"
   ],
   "keywords": [
     "go home",
@@ -20,6 +16,9 @@
     "app home",
     "website home",
     "dashboard entry",
-    "primary navigation"
+    "primary navigation",
+    "house",
+    "main",
+    "dashboard"
   ]
 }

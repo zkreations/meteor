@@ -5,11 +5,8 @@
     "multimedia"
   ],
   "tags": [
-    "wave",
-    "pulse",
     "signal",
     "audio",
-    "heartbeat",
     "media"
   ],
   "keywords": [
@@ -20,6 +17,7 @@
     "frequency pulse",
     "waveform animation",
     "music rhythm",
-    "signal tracking"
+    "signal tracking",
+    "heartbeat"
   ]
 }

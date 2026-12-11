@@ -3,18 +3,17 @@
   "title": "Claude Code",
   "categories": [
     "brands",
-    "development"
+    "development",
+    "ai"
   ],
   "tags": [
     "ai",
     "assistant",
-    "llm",
     "developer",
     "automation",
     "logo"
   ],
   "keywords": [
-    "LLMs",
     "generative ai",
     "code generation",
     "software development",
@@ -23,6 +22,6 @@
     "developer workflow",
     "code review",
     "anthropic",
-    "claude ai"
+    "llm"
   ]
 }

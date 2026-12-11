@@ -5,11 +5,7 @@
     "files"
   ],
   "tags": [
-    "connectivity",
-    "disconnect",
     "remove",
-    "break",
-    "detach",
     "link"
   ],
   "keywords": [
@@ -19,8 +15,10 @@
     "disconnect device",
     "remove relationship",
     "detach item",
-    "unlink file",
     "cut link",
-    "separate entities"
+    "separate entities",
+    "disconnect",
+    "break",
+    "detach"
   ]
 }

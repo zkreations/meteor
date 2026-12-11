@@ -1,0 +1,26 @@
+{
+  "name": "microchip-ai",
+  "title": "Microchip Ai",
+  "categories": [
+    "devices",
+    "ai"
+  ],
+  "tags": [
+    "hardware",
+    "technology",
+    "computer",
+    "machine learning"
+  ],
+  "keywords": [
+    "gpu",
+    "npu",
+    "tpu",
+    "neural engine",
+    "accelerator",
+    "silicon",
+    "processor",
+    "inference",
+    "edge computing",
+    "semiconductor"
+  ]
+}

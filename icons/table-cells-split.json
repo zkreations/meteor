@@ -2,26 +2,21 @@
   "name": "table-cells-split",
   "title": "Table Cells Split",
   "categories": [
-    "tables",
     "layout"
   ],
   "tags": [
     "data",
-    "table",
-    "split",
-    "cells",
-    "spreadsheet",
-    "divide"
+    "spreadsheet"
   ],
   "keywords": [
     "spreadsheet editing",
     "excel split cells",
     "table formatting",
     "cell division",
-    "data layout",
     "row split",
     "column split",
     "grid editing",
-    "document editor"
+    "document editor",
+    "divide"
   ]
 }

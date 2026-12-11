@@ -7,9 +7,14 @@ const navLinks = [
 ---
 
 <footer class="border-t border-outline mt-10">
-  <div class="mx-auto flex items-center justify-center gap-4 py-6 wrapper">
-    {navLinks.map(({ name, href }) => (
-      <a href={href} target="_blank" rel="noreferrer" class="transition hover:text-brand-active">{name}</a>
-    ))}
+  <div class="flex items-center justify-between gap-4 py-6 wrapper md:flex-row flex-col">
+    <p class="flex items-center gap-1 text-on-surface-variant">
+      Made with love by <a href="https://zkreations.com" target="_blank" rel="noreferrer" class="transition-colors hover:text-brand-active">zkreations</a>
+    </p>
+    <nav class="flex items-center gap-3">
+      {navLinks.map(({ name, href }) => (
+        <a href={href} target="_blank" rel="noreferrer" class="transition-colors hover:text-brand-active">{name}</a>
+      ))}
+    </nav>
   </div>
 </footer>

@@ -5,22 +5,20 @@
     "security"
   ],
   "tags": [
-    "question",
     "help",
     "faq",
     "support",
-    "unknown",
     "info"
   ],
   "keywords": [
     "help center",
-    "support info",
     "unknown state",
     "question mark",
     "assistance",
     "faq section",
     "guidance",
     "user help",
-    "help tooltip"
+    "help tooltip",
+    "unknown"
   ]
 }

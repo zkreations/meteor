@@ -1,0 +1,566 @@
+:root {
+  --brand: #0f766e;
+  --brand-accent: #0d9488;
+  --brand-solid: #0f766e;
+  --on-brand: #ffffff;
+  --brand-subtle: color-mix(in srgb, var(--brand) 12%, transparent);
+  --shadow: rgb(0 0 0 / 0.18);
+}
+
+:root.figma-dark {
+  --brand: #2dd4bf;
+  --brand-accent: #5eead4;
+  --brand-solid: #0f766e;
+  --on-brand: #ffffff;
+  --brand-subtle: color-mix(in srgb, var(--brand) 14%, transparent);
+  --shadow: rgb(0 0 0 / 0.42);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 12px;
+  color: var(--figma-color-text);
+  background: var(--figma-color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.tabs {
+  display: flex;
+  gap: 16px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--figma-color-border);
+}
+
+.tab {
+  padding: 10px 0 8px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--figma-color-text-secondary);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--figma-color-text);
+}
+
+.tab[aria-selected="true"] {
+  color: var(--brand);
+  border-bottom-color: var(--brand-accent);
+}
+
+.panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.search-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  border-bottom: 1px solid var(--figma-color-border);
+}
+
+.search-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--figma-color-text-secondary);
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--figma-color-text);
+  font: inherit;
+}
+
+.search-input::placeholder {
+  color: var(--figma-color-text-secondary);
+}
+
+.select-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  max-width: 140px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--figma-color-text-secondary);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.select-trigger:hover,
+.select-trigger[aria-expanded="true"] {
+  background: var(--figma-color-bg-secondary);
+  color: var(--figma-color-text);
+}
+
+.select-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select-chevron {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 8px;
+  width: 204px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--figma-color-border-menu, var(--figma-color-border));
+  border-radius: 8px;
+  background: var(--figma-color-bg-menu, var(--figma-color-bg));
+  color: var(--figma-color-text-menu, var(--figma-color-text));
+  box-shadow: 0 4px 16px var(--shadow);
+  z-index: 20;
+}
+
+.menu[hidden] {
+  display: none;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 24px;
+  padding: 0 8px 0 6px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-item:not([aria-selected="true"]):hover {
+  background: var(--figma-color-bg-menu-hover, var(--figma-color-bg-hover));
+}
+
+.menu-item[aria-selected="true"] {
+  background: var(--brand-solid);
+  color: var(--on-brand);
+}
+
+.menu-check {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  opacity: 0;
+}
+
+.menu-item[aria-selected="true"] .menu-check {
+  opacity: 1;
+}
+
+.menu-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu-count {
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--figma-color-text-menu-secondary, var(--figma-color-text-secondary));
+}
+
+.menu-item[aria-selected="true"] .menu-count {
+  color: var(--on-brand);
+  opacity: 0.85;
+}
+
+.icon-grid {
+  flex: 1;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+  align-content: start;
+  gap: 8px;
+  padding: 12px;
+}
+
+.icon-btn {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--figma-color-text);
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background: var(--brand-subtle);
+  color: var(--brand);
+}
+
+.icon-btn svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.panel-settings {
+  overflow-y: auto;
+}
+
+.inspector-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-bottom: 1px solid var(--figma-color-border);
+}
+
+.inspector-footer {
+  border-bottom: none;
+}
+
+.section-title {
+  margin: 0 0 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--figma-color-text);
+}
+
+.prop-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.prop-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: var(--figma-color-bg-secondary);
+}
+
+.prop-box:hover {
+  border-color: var(--figma-color-border);
+}
+
+.prop-box:focus-within {
+  border-color: var(--brand-accent);
+  background: var(--figma-color-bg);
+}
+
+.prop-icon {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  color: var(--figma-color-text-secondary);
+}
+
+.prop-input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  padding: 0;
+  background: transparent;
+  color: var(--figma-color-text);
+  font: inherit;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.prop-input[type="number"] {
+  appearance: textfield;
+}
+
+.prop-input[type="number"]::-webkit-inner-spin-button,
+.prop-input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.prop-unit {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--figma-color-text-secondary);
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+  font-size: 11px;
+  color: var(--figma-color-text);
+}
+
+.option-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.option-label-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.option-label {
+  font-size: 11px;
+  color: var(--figma-color-text);
+  cursor: pointer;
+}
+
+.info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--figma-color-text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.info-btn:hover {
+  background: var(--figma-color-bg-secondary);
+  color: var(--figma-color-text);
+}
+
+.info-btn[aria-expanded="true"] {
+  background: var(--brand-subtle);
+  color: var(--brand);
+}
+
+.info-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.option-hint {
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--figma-color-border);
+  border-radius: 5px;
+  background: var(--figma-color-bg-secondary);
+  color: var(--figma-color-text-secondary);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.option-hint[hidden] {
+  display: none;
+}
+
+.switch {
+  position: relative;
+  appearance: none;
+  width: 28px;
+  height: 16px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--figma-color-bg-tertiary, var(--figma-color-border));
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 120ms ease;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--on-brand);
+  transition: transform 120ms ease;
+}
+
+.switch:checked {
+  background: var(--brand-solid);
+}
+
+.switch:checked::after {
+  transform: translateX(12px);
+}
+
+.reset-btn {
+  width: 100%;
+  height: 28px;
+  border: 1px solid var(--figma-color-border);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--figma-color-text);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.reset-btn:hover {
+  background: var(--figma-color-bg-hover);
+  border-color: var(--brand-accent);
+  color: var(--brand);
+}
+
+.panel-info {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px 16px;
+  gap: 6px;
+}
+
+.info-logo {
+  width: 36px;
+  height: 36px;
+  color: var(--brand-accent);
+  margin-bottom: 4px;
+}
+
+.info-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.info-version {
+  margin: 0;
+  color: var(--figma-color-text-secondary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.info-tagline {
+  margin: 4px 0 12px;
+  max-width: 240px;
+  color: var(--figma-color-text-secondary);
+  line-height: 1.4;
+}
+
+.info-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.info-links a {
+  color: var(--brand);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.info-links a:hover {
+  text-decoration: underline;
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  padding: 32px 12px;
+  text-align: center;
+  color: var(--figma-color-text-secondary);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 28px;
+  padding: 0 4px 0 12px;
+  border-top: 1px solid var(--figma-color-border);
+  font-size: 11px;
+  color: var(--figma-color-text-secondary);
+}
+
+.footer-count {
+  margin-left: auto;
+}
+
+.resize-handle {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  width: 16px;
+  height: 16px;
+  padding: 2px;
+  color: var(--figma-color-text-secondary);
+  cursor: nwse-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.resize-handle:hover {
+  color: var(--brand);
+}
+
+.tab:focus-visible,
+.icon-btn:focus-visible,
+.select-trigger:focus-visible,
+.menu-item:focus-visible,
+.info-btn:focus-visible,
+.switch:focus-visible,
+.reset-btn:focus-visible,
+.info-links a:focus-visible {
+  outline: 2px solid var(--brand-accent);
+  outline-offset: 1px;
+}

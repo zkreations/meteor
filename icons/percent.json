@@ -8,10 +8,7 @@
   "tags": [
     "finance",
     "percentage",
-    "discount",
-    "rate",
-    "ratio",
-    "calculation"
+    "discount"
   ],
   "keywords": [
     "modulo",
@@ -22,6 +19,9 @@
     "statistics",
     "growth rate",
     "profit margin",
-    "coupon"
+    "coupon",
+    "rate",
+    "ratio",
+    "calculation"
   ]
 }

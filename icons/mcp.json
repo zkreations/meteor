@@ -1,0 +1,26 @@
+{
+  "name": "mcp",
+  "title": "Mcp",
+  "categories": [
+    "development",
+    "ai"
+  ],
+  "tags": [
+    "api",
+    "connection",
+    "developer",
+    "assistant",
+    "system"
+  ],
+  "keywords": [
+    "model context protocol",
+    "ai agent",
+    "tool calling",
+    "llm integration",
+    "context server",
+    "mcp server",
+    "mcp client",
+    "anthropic",
+    "interoperability"
+  ]
+}

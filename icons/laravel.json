@@ -6,7 +6,6 @@
     "development"
   ],
   "tags": [
-    "php",
     "backend",
     "framework",
     "web",
@@ -15,12 +14,11 @@
   ],
   "keywords": [
     "php framework",
-    "web development",
     "mvc framework",
-    "backend api",
     "artisan cli",
     "server-side development",
     "full stack backend",
-    "laravel ecosystem"
+    "laravel ecosystem",
+    "php"
   ]
 }

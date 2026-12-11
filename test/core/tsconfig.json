@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "paths": {
+      "meteor-icons": ["../../packages/core/src/esm/index.d.ts"],
+      "meteor-icons/icons": ["../../packages/core/src/esm/icons.d.ts"],
+      "meteor-icons/icons/*": ["../../packages/core/src/esm/icons/*.d.ts"]
+    },
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  "include": ["types-check.ts"]
+}

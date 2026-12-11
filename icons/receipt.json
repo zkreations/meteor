@@ -1,0 +1,22 @@
+{
+  "name": "receipt",
+  "title": "Receipt",
+  "categories": [
+    "shopping"
+  ],
+  "tags": [
+    "invoice",
+    "bill",
+    "payment",
+    "finance",
+    "order"
+  ],
+  "keywords": [
+    "invoice document",
+    "billing history",
+    "order summary",
+    "expense record",
+    "transaction proof",
+    "checkout bill"
+  ]
+}

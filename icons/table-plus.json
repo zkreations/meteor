@@ -2,19 +2,16 @@
   "name": "table-plus",
   "title": "Table Plus",
   "categories": [
-    "tables"
+    "layout"
   ],
   "tags": [
     "data",
-    "table",
     "add",
     "insert",
-    "row",
-    "column",
-    "plus"
+    "rows",
+    "columns"
   ],
   "keywords": [
-    "add row",
     "new entry",
     "table editing",
     "spreadsheet add",

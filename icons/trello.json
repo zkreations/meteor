@@ -5,12 +5,9 @@
     "brands"
   ],
   "tags": [
-    "kanban",
     "tasks",
     "boards",
-    "workflow",
     "organization",
-    "planning",
     "productivity",
     "collaboration",
     "software",
@@ -25,6 +22,9 @@
     "team collaboration",
     "productivity tool",
     "cards and lists",
-    "agile boards"
+    "agile boards",
+    "kanban",
+    "workflow",
+    "planning"
   ]
 }

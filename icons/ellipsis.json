@@ -9,9 +9,7 @@
     "text",
     "dots",
     "more",
-    "truncation",
-    "menu",
-    "continuation"
+    "menu"
   ],
   "keywords": [
     "...",
@@ -21,6 +19,8 @@
     "menu trigger",
     "additional options",
     "truncate text",
-    "loading indicator"
+    "loading indicator",
+    "truncation",
+    "continuation"
   ]
 }

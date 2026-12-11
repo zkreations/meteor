@@ -6,7 +6,6 @@
     "design"
   ],
   "tags": [
-    "masonry",
     "grid",
     "columns",
     "responsive"
@@ -15,7 +14,6 @@
     "dynamic grid",
     "staggered layout",
     "image gallery",
-    "responsive masonry",
     "uneven columns",
     "tile layout",
     "portfolio grid",

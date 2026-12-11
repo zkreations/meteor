@@ -7,9 +7,7 @@
   "tags": [
     "finance",
     "payment",
-    "card",
     "banking",
-    "transaction",
     "money"
   ],
   "keywords": [
@@ -20,6 +18,7 @@
     "billing",
     "financial transaction",
     "ecommerce payment",
-    "digital wallet"
+    "digital wallet",
+    "transaction"
   ]
 }

@@ -1,31 +1,24 @@
 ---
-import * as MeteorIcons from '@meteor-icons/astro'
 import { getCollection } from 'astro:content'
-import { getIconList } from './iconList'
 import { capitalize } from '@shared/stringCase'
 import IconFilters from './IconFilters.astro'
 import IconCard from './IconCard.astro'
 import IconModal from '../icon-modal/IconModal.astro'
 
-const icons = getIconList(MeteorIcons)
 const entries = await getCollection('icons')
-
-const categoryMap = new Map(
-  entries.map((entry) => [
-    entry.data.name,
-    entry.data.categories ?? []
-  ])
-)
+const icons = entries
+  .map(entry => ({
+    name: entry.data.name,
+    categories: entry.data.categories ?? ['uncategorized'],
+  }))
+  .sort((a, b) => a.name.localeCompare(b.name))
 
 const groupedIcons = new Map<string, typeof icons>()
 
 icons.forEach((icon) => {
-  const categories = categoryMap.get(icon.name) ?? ['uncategorized']
-
-  categories.forEach((category) => {
+  icon.categories.forEach((category) => {
     if (!groupedIcons.has(category)) {
-      groupedIcons.set(category, []
-      )
+      groupedIcons.set(category, [])
     }
 
     groupedIcons.get(category)?.push(icon)
@@ -35,21 +28,54 @@ icons.forEach((icon) => {
 const sortedGroups = Array.from(groupedIcons.entries()).sort(([a], [b]) =>
   a.localeCompare(b)
 )
+
+const categories = sortedGroups.map(([name, items]) => ({
+  name,
+  count: items.length,
+}))
 ---
 
-<main class="py-10 wrapper">
+<main id="icons" class="py-10 wrapper">
   <div class="flex flex-col gap-8" data-icon-grid>
-    <IconFilters total={icons.length} />
+    <IconFilters total={icons.length} categories={categories} />
+
+    <div data-search-view hidden class="flex flex-col gap-8">
+      <section data-search-primary>
+        <h2 class="flex font-semibold gap-2 items-center mb-4 text-lg text-on-surface">
+          <span data-search-primary-title>Results</span>
+          <span data-search-primary-count class="badge">0</span>
+        </h2>
+        <p data-search-primary-empty hidden class="text-sm text-on-surface-variant mb-4"></p>
+        <div data-search-primary-grid class="section-content"></div>
+      </section>
+
+      <section data-search-secondary hidden>
+        <div class="flex flex-wrap items-center gap-2 mb-4">
+          <h2 class="flex font-semibold gap-2 items-center text-lg text-on-surface">
+            Other categories <span data-search-secondary-count class="badge">0</span>
+          </h2>
+          <button
+            type="button"
+            data-clear-category-inline
+            class="ml-auto text-sm font-medium text-brand hover:text-brand-active transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-brand-active rounded"
+          >
+            Show all categories
+          </button>
+        </div>
+        <div data-search-secondary-grid class="section-content"></div>
+      </section>
+    </div>
+
     {sortedGroups.map(([category, items]) => (
       <section data-section={category}>
-        <h2 class="mb-4 text-xl text-on-surface font-semibold">
-          {capitalize(category)} <span data-section-count class="text-base font-normal font-mono text-on-surface-variant">[{items.length}]</span>
+        <h2 class="flex font-semibold gap-2 items-center mb-4 text-lg text-on-surface">
+          {capitalize(category)} <span data-section-count class="badge">{items.length}</span>
         </h2>
 
         <div class="section-content">
 
           {items.map((icon) => (
-            <IconCard {...icon} />
+            <IconCard name={icon.name} />
           ))}
 
         </div>
@@ -65,7 +91,7 @@ const sortedGroups = Array.from(groupedIcons.entries()).sort(([a], [b]) =>
 </main>
 
 <script>
-  import { initDropdown } from '@shared/ui/dropdown'
+  import { initDropdowns } from '@shared/ui/dropdown'
   import { initIconGrid } from './iconGrid'
   import { initLazyLoadIcons } from './lazyLoadIcons'
 
@@ -76,15 +102,7 @@ const sortedGroups = Array.from(groupedIcons.entries()).sort(([a], [b]) =>
 
     initIconGrid(root)
     initLazyLoadIcons(root)
-
-    const buttons = root.querySelectorAll('[data-outside]')
-    const activeClass = 'dropdown-visible'
-
-    buttons.forEach((button) => {
-      if (button instanceof HTMLElement) {
-        initDropdown(button, activeClass, root)
-      }
-    })
+    initDropdowns(root)
   }
 
   initIconGridPage()

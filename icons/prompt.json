@@ -1,0 +1,27 @@
+{
+  "name": "prompt",
+  "title": "Prompt",
+  "categories": [
+    "ai",
+    "development",
+    "editing"
+  ],
+  "tags": [
+    "input",
+    "text",
+    "assistant",
+    "console",
+    "automation"
+  ],
+  "keywords": [
+    "system instructions",
+    "command line",
+    "ai instruction",
+    "ask ai",
+    "chat input",
+    "query",
+    "llm",
+    "generative",
+    "slash command"
+  ]
+}

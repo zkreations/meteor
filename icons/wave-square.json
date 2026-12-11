@@ -5,11 +5,8 @@
     "multimedia"
   ],
   "tags": [
-    "wave",
     "signal",
     "audio",
-    "square",
-    "waveform",
     "media"
   ],
   "keywords": [
@@ -19,7 +16,7 @@
     "oscilloscope",
     "wave pattern",
     "audio visualization",
-    "square signal",
-    "electronics signal"
+    "electronics signal",
+    "waveform"
   ]
 }

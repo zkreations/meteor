@@ -6,9 +6,6 @@
   ],
   "tags": [
     "view",
-    "visible",
-    "show",
-    "preview",
     "watch"
   ],
   "keywords": [
@@ -19,6 +16,9 @@
     "visible state",
     "watch item",
     "display content",
-    "view option"
+    "view option",
+    "visible",
+    "show",
+    "preview"
   ]
 }

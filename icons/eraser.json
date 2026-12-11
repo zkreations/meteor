@@ -7,7 +7,6 @@
     "editing"
   ],
   "tags": [
-    "erase",
     "delete",
     "remove",
     "clean",
@@ -16,11 +15,11 @@
   "keywords": [
     "remove content",
     "clear drawing",
-    "edit design",
     "undo mark",
     "clean canvas",
     "delete lines",
     "correction tool",
-    "graphic editing"
+    "graphic editing",
+    "erase"
   ]
 }

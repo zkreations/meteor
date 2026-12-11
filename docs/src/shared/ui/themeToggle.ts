@@ -5,17 +5,9 @@ const DARK_CLASS = 'dark'
 const NO_TRANSITION_CLASS = 'no-transitions'
 
 function getSystemTheme(): Theme {
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-}
-
-function getStoredTheme(): Theme | null {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY)
-    return stored === 'dark' || stored === 'light' ? stored : null
-  }
-  catch {
-    return null
-  }
+  return window.matchMedia('(prefers-color-scheme: dark)').matches
+    ? 'dark'
+    : 'light'
 }
 
 function applyTheme(theme: Theme): void {
@@ -49,23 +41,21 @@ export function initThemeToggle(button: HTMLElement): void {
   updateButton(isDark)
 
   button.addEventListener('click', () => {
-    const nowDark = document.documentElement.classList.toggle(DARK_CLASS)
-    document.documentElement.classList.toggle(DARK_CLASS, !nowDark)
-    const theme: Theme = nowDark ? 'dark' : 'light'
-    applyThemeWithoutTransitions(theme)
-    saveTheme(theme)
-    updateButton(nowDark)
+    const nextTheme: Theme = document.documentElement.classList.contains(DARK_CLASS)
+      ? 'light'
+      : 'dark'
+    applyThemeWithoutTransitions(nextTheme)
+    saveTheme(nextTheme)
+    updateButton(nextTheme === 'dark')
   })
 
   window.addEventListener('storage', (e) => {
-    if (e.key !== STORAGE_KEY) return
-    const theme = (e.newValue === 'dark' || e.newValue === 'light') ? e.newValue : getSystemTheme()
+    if (e.key !== STORAGE_KEY)
+      return
+    const theme = (e.newValue === 'dark' || e.newValue === 'light')
+      ? e.newValue
+      : getSystemTheme()
     applyThemeWithoutTransitions(theme)
     updateButton(theme === 'dark')
   })
-}
-
-export function initTheme(): void {
-  const theme = getStoredTheme() ?? getSystemTheme()
-  applyTheme(theme)
 }

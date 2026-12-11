@@ -1,5 +1,12 @@
 ---
-import { Astro as AstroIcon, Solidjs, Preact, Vuejs, React, Svelte, Hamlet } from '@meteor-icons/astro'
+import Angular from '@meteor-icons/astro/icons/angular'
+import AstroIcon from '@meteor-icons/astro/icons/astro'
+import Preact from '@meteor-icons/astro/icons/preact'
+import React from '@meteor-icons/astro/icons/react'
+import Solidjs from '@meteor-icons/astro/icons/solidjs'
+import Svelte from '@meteor-icons/astro/icons/svelte'
+import Vuejs from '@meteor-icons/astro/icons/vuejs'
+import Figma from '@meteor-icons/astro/icons/figma'
 import IconSkeleton from '@features/icon-skeleton/IconSkeleton.astro';
 
 const heroTitle = 'Meteor Icons'
@@ -10,10 +17,13 @@ const frameworks = [
   ['SolidJS', 'solid', Solidjs],
   ['Preact', 'preact', Preact],
   ['React', 'react', React],
+  ['Angular', 'angular', Angular],
   ['Svelte', 'svelte', Svelte],
   ['Vue.js', 'vue', Vuejs],
-  ['Hamlet', 'hamlet', Hamlet],
+  ['Figma', 'figma', Figma],
 ];
+
+const figmaUrl = 'https://github.com/zkreations/meteor/tree/main/packages/figma';
 ---
 
 <section class="pt-10 md:pt-18 wrapper">
@@ -25,17 +35,19 @@ const frameworks = [
       </p>
       <div class="mt-6 flex gap-4 flex-wrap justify-center lg:justify-start *:hover:text-brand-active *:transition-colors">
         {frameworks.map(([name, pkg, Icon]) => (
+
           <a
-            href={`https://www.npmjs.com/package/@meteor-icons/${pkg}`}
+            href={name === 'Figma' ? figmaUrl : `https://www.npmjs.com/package/@meteor-icons/${pkg}`}
             title={`${name} Package`}
+            aria-label={`${name} Package`}
             target="_blank"
             rel="noopener noreferrer"
           >
-            <Icon minimal class="w-8 h-8 stroke-1" />
+            <Icon class="w-8 h-8 stroke-1" aria-hidden="true" />
           </a>
         ))}
       </div>
     </div>
-    <IconSkeleton customClass="max-w-sm flex-shrink-0" random reactive />
+    <IconSkeleton customClass="max-w-92 flex-shrink-0" random reactive interactive showShuffle showDetail showPlay showToggle />
   </div>
 </section>

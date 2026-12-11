@@ -2,25 +2,24 @@
   "name": "anthropic",
   "title": "Anthropic",
   "categories": [
-    "brands"
+    "brands",
+    "ai"
   ],
   "tags": [
     "ai",
     "machine learning",
-    "llm",
     "research",
     "logo"
   ],
   "keywords": [
-    "LLMs",
     "generative ai",
     "artificial intelligence",
     "large language model",
     "ai assistant",
     "claude ai",
-    "ai research",
     "foundation model",
     "conversational ai",
-    "responsible ai"
+    "responsible ai",
+    "llm"
   ]
 }

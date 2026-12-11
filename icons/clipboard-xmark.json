@@ -1,0 +1,23 @@
+{
+  "name": "clipboard-xmark",
+  "title": "Clipboard Xmark",
+  "categories": [
+    "files",
+    "editing"
+  ],
+  "tags": [
+    "error"
+  ],
+  "keywords": [
+    "document rejected",
+    "failed validation",
+    "cancelled document",
+    "invalid form",
+    "disapproved document",
+    "task failed",
+    "incorrect information",
+    "rejected",
+    "cancelled",
+    "invalid"
+  ]
+}

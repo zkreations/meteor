@@ -6,8 +6,6 @@
   ],
   "tags": [
     "ecommerce",
-    "bag",
-    "cart",
     "purchase",
     "store",
     "retail"
@@ -19,8 +17,7 @@
     "orders",
     "products",
     "ecommerce cart",
-    "retail store",
-    "purchases",
-    "storefront"
+    "storefront",
+    "cart"
   ]
 }

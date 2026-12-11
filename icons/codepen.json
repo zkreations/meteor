@@ -8,8 +8,6 @@
   "tags": [
     "community",
     "frontend",
-    "playground",
-    "css",
     "javascript",
     "logo"
   ],
@@ -21,6 +19,8 @@
     "developer platform",
     "share demos",
     "coding playground",
-    "design prototypes"
+    "design prototypes",
+    "playground",
+    "css"
   ]
 }

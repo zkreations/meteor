@@ -1,0 +1,21 @@
+{
+  "name": "panel-left",
+  "title": "Panel Left",
+  "categories": [
+    "layout",
+    "navigation"
+  ],
+  "tags": [
+    "sidebar",
+    "drawer",
+    "ui",
+    "toggle"
+  ],
+  "keywords": [
+    "collapse navigation",
+    "drawer menu",
+    "app layout",
+    "side panel",
+    "workspace sidebar"
+  ]
+}

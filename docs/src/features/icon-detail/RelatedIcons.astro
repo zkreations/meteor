@@ -1,0 +1,34 @@
+---
+import CatalogIcon from '@components/CatalogIcon.astro'
+import SectionHeader from '@components/SectionHeader.astro'
+import type { RelatedIcon } from './relatedIcons'
+
+type Props = {
+  icons: RelatedIcon[]
+}
+
+const { icons } = Astro.props as Props
+---
+
+{icons.length > 0 && (
+  <section class="wrapper pb-10">
+    <SectionHeader
+      title="Related icons"
+      subtitle="Icons sharing categories, tags, or concepts."
+    />
+    <div class="section-content">
+      {icons.map((icon) => (
+        <a
+          href={`/icons/${icon.slug}`}
+          class="icon-card icon-card-trigger"
+          title={icon.name}
+          aria-label={`View ${icon.name} icon`}
+        >
+          <span class="icon-preview icon-customize">
+            <CatalogIcon name={icon.name} />
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+)}

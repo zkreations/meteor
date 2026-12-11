@@ -34,7 +34,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site)
     <meta property="og:title" content={title} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL(image, Astro.url)} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
 
     <!-- Twitter Card -->
     <meta content='summary_large_image' name='twitter:card'/>
@@ -43,7 +43,11 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site)
     <!-- Theme toggle -->
     <script is:inline>
       (function () {
-        const stored = localStorage.getItem('meteor-theme')
+        let stored = null
+        try {
+          stored = localStorage.getItem('meteor-theme')
+        }
+        catch {}
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
         const isDark = stored === 'dark' || (!stored && prefersDark)
         if (isDark) document.documentElement.classList.add('dark')

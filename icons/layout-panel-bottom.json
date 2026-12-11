@@ -6,9 +6,6 @@
     "design"
   ],
   "tags": [
-    "panel",
-    "bottom",
-    "dock",
     "footer"
   ],
   "keywords": [
@@ -16,9 +13,9 @@
     "dock panel",
     "ui footer section",
     "layout split",
-    "panel layout",
     "resizable bottom area",
     "workspace panel",
-    "application layout"
+    "application layout",
+    "dock"
   ]
 }

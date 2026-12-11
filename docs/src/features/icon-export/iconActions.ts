@@ -1,5 +1,14 @@
+import { flashCopiedState } from '@shared/dom/clipboard'
 import { getIconSvgFromContainer } from '@shared/dom/iconRegistry'
-import { copyIconSvg, copyIconMinimalSvg, downloadIconPng, downloadIconSvg } from './IconClipboard'
+import {
+  copyIconBase64,
+  copyIconCss,
+  copyIconDataUri,
+  copyIconMinimalSvg,
+  copyIconSvg,
+  downloadIconPng,
+  downloadIconSvg,
+} from './IconClipboard'
 
 export interface IconActionTarget {
   svg: SVGElement | null
@@ -8,54 +17,68 @@ export interface IconActionTarget {
 
 export type IconActionTargetResolver = (trigger: HTMLElement) => IconActionTarget
 
-export interface IconActionButtonsOptions {
-  pngFallbackSize?: number
-}
+const ACTION_HANDLERS: Array<[
+  selector: string,
+  handler: (svg: SVGElement, name: string, trigger: HTMLElement) => void | Promise<void>,
+]> = [
+  [
+    '[data-action-copy-svg]',
+    async (svg, name, trigger) => {
+      const button = trigger.closest<HTMLElement>('[data-action-copy-svg]')
+      if (await copyIconSvg(svg, name)) {
+        flashCopiedState(button)
+      }
+    },
+  ],
+  [
+    '[data-action-copy-minimal]',
+    (svg, name) => copyIconMinimalSvg(svg, name),
+  ],
+  [
+    '[data-action-copy-data-uri]',
+    (svg, name) => copyIconDataUri(svg, name),
+  ],
+  [
+    '[data-action-copy-base64]',
+    (svg, name) => copyIconBase64(svg, name),
+  ],
+  [
+    '[data-action-copy-css]',
+    (svg, name) => copyIconCss(svg, name),
+  ],
+  [
+    '[data-action-download-svg]',
+    (svg, name) => downloadIconSvg(svg, name),
+  ],
+  [
+    '[data-action-download-png]',
+    (svg, name) => downloadIconPng(svg, name),
+  ],
+]
 
-// Binds click event listeners to icon action buttons (copy SVG, download PNG/SVG) within a root element.
-// @param root - The root element containing the action buttons
-// @param resolveTarget - A function that resolves the target SVG element and its name based on the clicked button
-// @param options - Optional configuration for the action buttons (e.g., PNG fallback size)
 export function bindIconActionButtons(
   root: HTMLElement,
   resolveTarget: IconActionTargetResolver,
-  options: IconActionButtonsOptions = {},
-): void {
-  const { pngFallbackSize = 24 } = options
-
-  root.addEventListener('click', (e) => {
+): () => void {
+  const handleClick = (e: MouseEvent) => {
     const trigger = e.target as HTMLElement
-
-    const isCopy = trigger.closest('[data-action-copy-svg]')
-    const isMinimalCopy = trigger.closest('[data-action-copy-minimal]')
-    const isDownloadPng = trigger.closest('[data-action-download-png]')
-    const isDownloadSvg = trigger.closest('[data-action-download-svg]')
-
-    if (!isCopy && !isMinimalCopy && !isDownloadPng && !isDownloadSvg)
+    const matched = ACTION_HANDLERS.find(([selector]) => Boolean(trigger.closest(selector)))
+    if (!matched)
       return
 
     const { svg, name } = resolveTarget(trigger)
     if (!svg)
       return
 
-    if (isCopy)
-      copyIconSvg(svg, name)
+    void matched[1](svg, name, trigger)
+  }
 
-    if (isMinimalCopy)
-      copyIconMinimalSvg(svg, name)
-
-    if (isDownloadSvg)
-      downloadIconSvg(svg, name)
-
-    if (isDownloadPng)
-      downloadIconPng(svg, name, pngFallbackSize)
-  })
+  root.addEventListener('click', handleClick)
+  return () => root.removeEventListener('click', handleClick)
 }
 
-// Initialize icon action buttons (copy/download) in icon cards
-// @param root Root element to attach listeners to (e.g. document.body)
-export function initIconActions(root: HTMLElement) {
-  bindIconActionButtons(root, (trigger) => {
+export function initIconActions(root: HTMLElement): () => void {
+  return bindIconActionButtons(root, (trigger) => {
     const container = trigger.closest<HTMLElement>('[data-name]')
 
     return {

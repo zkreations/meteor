@@ -1,18 +1,53 @@
-# .github/workflows/release.yml
 name: Release
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      force_publish:
+        description: Force npm publish without a Release Please release (e.g. initial v5.0.0)
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
+  verify:
+    uses: ./.github/workflows/_verify.yml
+
   release:
+    needs: [verify]
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.force_publish) }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      releases_created: ${{ steps.release.outputs.releases_created }}
+    steps:
+      - name: Run Release Please
+        id: release
+        uses: googleapis/release-please-action@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  publish:
+    needs: [verify, release]
+    if: ${{ !cancelled() && needs.verify.result == 'success' && (needs.release.outputs.releases_created == 'true' || (github.event_name == 'workflow_dispatch' && inputs.force_publish)) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
 
@@ -27,19 +62,19 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Build
-        run: pnpm build
-      - name: Test
-        run: pnpm test
+      - name: Build and check
+        run: pnpm build:check
       - name: Publish packages
         run: |
           pnpm --filter meteor-icons publish --access public --no-git-checks
           pnpm --filter @meteor-icons/react publish --access public --no-git-checks
+          pnpm --filter @meteor-icons/react-native publish --access public --no-git-checks
+          pnpm --filter @meteor-icons/angular publish --access public --no-git-checks
           pnpm --filter @meteor-icons/preact publish --access public --no-git-checks
           pnpm --filter @meteor-icons/vue publish --access public --no-git-checks
           pnpm --filter @meteor-icons/solid publish --access public --no-git-checks
           pnpm --filter @meteor-icons/svelte publish --access public --no-git-checks
           pnpm --filter @meteor-icons/astro publish --access public --no-git-checks
-          pnpm --filter @meteor-icons/hamlet publish --access public --no-git-checks
+          pnpm --filter @meteor-icons/mcp publish --access public --no-git-checks
         env:
           NPM_CONFIG_PROVENANCE: true

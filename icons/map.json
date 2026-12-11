@@ -5,11 +5,9 @@
     "maps"
   ],
   "tags": [
-    "map",
     "location",
     "navigation",
-    "gps",
-    "route"
+    "gps"
   ],
   "keywords": [
     "directions",
@@ -19,6 +17,7 @@
     "location finder",
     "street map",
     "navigation system",
-    "destination planning"
+    "destination planning",
+    "route"
   ]
 }

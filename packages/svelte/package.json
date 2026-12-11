@@ -1,7 +1,7 @@
 {
   "name": "@meteor-icons/svelte",
   "type": "module",
-  "version": "4.5.0",
+  "version": "5.0.0",
   "private": false,
   "description": "Meteor is an open-source icon set with ultra-lightweight, performance-focused code, crafted through human reasoning.",
   "author": "Abel Moreira <daniel@zkreations.com>",
@@ -36,14 +36,14 @@
   "main": "src/index.js",
   "module": "src/index.js",
   "types": "src/index.d.ts",
+  "svelte": "src/index.js",
   "files": [
     "src"
   ],
   "engines": {
-    "node": ">=18"
+    "node": ">=22.12.0"
   },
   "peerDependencies": {
-    "svelte": ">=4"
-  },
-  "svelte": "src/index.js"
+    "svelte": ">=5"
+  }
 }

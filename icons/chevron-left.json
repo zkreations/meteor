@@ -5,8 +5,6 @@
     "arrows"
   ],
   "tags": [
-    "left",
-    "chevron",
     "back",
     "previous",
     "direction"
@@ -17,7 +15,7 @@
     "navigate left",
     "sidebar collapse",
     "carousel previous",
-    "leftward icon",
+    "leftward",
     "return action",
     "menu back"
   ]

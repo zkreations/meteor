@@ -6,10 +6,8 @@
     "design"
   ],
   "tags": [
-    "images",
-    "photos",
-    "gallery",
-    "visuals",
+    "photo",
+    "visual",
     "media"
   ],
   "keywords": [
@@ -20,6 +18,7 @@
     "digital photos",
     "artwork collection",
     "thumbnails",
-    "visual assets"
+    "visual assets",
+    "gallery"
   ]
 }

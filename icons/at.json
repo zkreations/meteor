@@ -7,11 +7,7 @@
   "tags": [
     "text",
     "email",
-    "mention",
-    "username",
-    "address",
-    "symbols",
-    "character"
+    "symbols"
   ],
   "keywords": [
     "@",
@@ -20,7 +16,11 @@
     "handle",
     "user tag",
     "contact email",
-    "internet symbol",
-    "text character"
+    "internet",
+    "text character",
+    "mention",
+    "username",
+    "address",
+    "character"
   ]
 }

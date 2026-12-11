@@ -2,16 +2,14 @@
   "name": "robot",
   "title": "Robot",
   "categories": [
-    "devices"
+    "devices",
+    "ai"
   ],
   "tags": [
-    "robotics",
     "ai",
-    "machine",
     "automation",
     "android",
-    "technology",
-    "bot"
+    "technology"
   ],
   "keywords": [
     "artificial intelligence",
@@ -21,6 +19,9 @@
     "industrial robot",
     "service robot",
     "autonomous system",
-    "machine learning agent"
+    "machine learning agent",
+    "robotics",
+    "machine",
+    "bot"
   ]
 }

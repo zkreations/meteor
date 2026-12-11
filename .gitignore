@@ -7,6 +7,7 @@ lab
 *.html
 *.txt
 .codegraph
+.workbench
 
 # jekyll
 _site
@@ -14,15 +15,20 @@ _site
 .jekyll-cache
 .jekyll-metadata
 vendor
-# Keep package scaffolding tracked, but ignore generated framework outputs.
-packages/*/src/*
-!packages/*/src/icons/
-packages/*/src/icons/*
-!packages/*/src/icons/.gitkeep
-packages/core/exports/*
-!packages/core/exports/.gitkeep
-packages/core/icons/*
-!packages/core/icons/.gitkeep
-packages/hamlet/index.js
-packages/hamlet/lib/*
-!packages/hamlet/lib/.gitkeep
+# Ignore generated package outputs.
+packages/*/src/
+!packages/mcp/src/
+packages/mcp/src/generated/
+!packages/figma/src/
+packages/figma/src/generated/
+packages/core/exports/
+packages/core/icons/
+packages/*/LICENSE
+packages/angular/ng-package.json
+packages/angular/tsconfig.lib.json
+
+# Isolated framework test harnesses
+test/frameworks/*/node_modules
+test/frameworks/*/dist
+test/frameworks/**/.astro
+!test/frameworks/*/consumer/index.html

@@ -1,10 +1,10 @@
 import { bindCopyTextOnClick } from '@shared/dom/clipboard'
+import { initDropdowns } from '@shared/ui/dropdown'
 import { initTabsFramework } from '../framework-tabs/FrameworkTabs'
 import { initIconActions } from '../icon-export/iconActions'
-import { initIconSettings } from '../icon-settings/iconSettings'
 
 export function initIconDetail(root: HTMLElement) {
-  initIconSettings(root)
+  initDropdowns(root)
   initIconActions(root)
 
   const tabsWrapper = root.querySelector<HTMLElement>('[data-framework-tabs-container]')

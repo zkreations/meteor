@@ -6,7 +6,8 @@
       "@shared/*": ["./src/shared/*"],
       "@features/*": ["./src/features/*"],
       "@components/*": ["./src/components/*"],
-      "@layout/*": ["./src/layout/*"]
+      "@layout/*": ["./src/layout/*"],
+      "@meteor-shared/*": ["../shared/*"]
     }
   },
   "include": [".astro/types.d.ts", "**/*"],

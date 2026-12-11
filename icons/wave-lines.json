@@ -2,14 +2,13 @@
   "name": "wave-lines",
   "title": "Wave Lines",
   "categories": [
-    "multimedia"
+    "multimedia",
+    "ai"
   ],
   "tags": [
-    "wave",
     "signal",
     "audio",
     "sound",
-    "animation",
     "media"
   ],
   "keywords": [
@@ -20,6 +19,7 @@
     "radio waves",
     "frequency lines",
     "oscillation",
-    "wave animation"
+    "wave animation",
+    "animation"
   ]
 }

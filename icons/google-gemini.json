@@ -2,27 +2,25 @@
   "name": "google-gemini",
   "title": "Google Gemini",
   "categories": [
-    "brands"
+    "brands",
+    "ai"
   ],
   "tags": [
     "ai",
     "assistant",
     "chatbot",
-    "machine-learning",
-    "llm",
-    "google",
+    "machine learning",
     "technology",
     "logo"
   ],
   "keywords": [
-    "LLMs",
     "large language model",
     "generative ai",
-    "ai assistant",
     "conversational ai",
     "google ai platform",
     "intelligent assistant",
     "text generation",
-    "multimodal ai"
+    "multimodal ai",
+    "llm"
   ]
 }

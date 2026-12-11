@@ -2,15 +2,11 @@
   "name": "fish",
   "title": "Fish",
   "categories": [
-    "animals",
     "nature"
   ],
   "tags": [
     "seafood",
-    "fish",
-    "aquatic",
     "water",
-    "sea",
     "marine"
   ],
   "keywords": [
@@ -20,7 +16,8 @@
     "aquatic creature",
     "swimming animal",
     "marine life",
-    "seafood",
-    "water species"
+    "water species",
+    "aquatic",
+    "sea"
   ]
 }

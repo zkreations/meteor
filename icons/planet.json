@@ -2,14 +2,11 @@
   "name": "planet",
   "title": "Planet",
   "categories": [
-    "astronomy",
     "nature"
   ],
   "tags": [
     "science",
-    "space",
-    "orbit",
-    "celestial"
+    "space"
   ],
   "keywords": [
     "earth",
@@ -17,6 +14,8 @@
     "jupiter",
     "saturn",
     "solar system",
-    "planetary system"
+    "planetary system",
+    "orbit",
+    "celestial"
   ]
 }

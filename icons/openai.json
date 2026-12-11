@@ -2,20 +2,18 @@
   "name": "openai",
   "title": "OpenAI",
   "categories": [
-    "brands"
+    "brands",
+    "ai"
   ],
   "tags": [
     "ai",
     "machine learning",
     "chatbot",
     "research",
-    "llm",
-    "models",
     "technology",
     "logo"
   ],
   "keywords": [
-    "LLMs",
     "artificial intelligence",
     "large language models",
     "chatgpt",
@@ -23,6 +21,8 @@
     "machine learning systems",
     "generative ai",
     "developer api",
-    "advanced AI tools"
+    "advanced AI tools",
+    "models",
+    "llm"
   ]
 }

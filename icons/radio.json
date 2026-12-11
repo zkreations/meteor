@@ -10,8 +10,6 @@
     "music",
     "audio",
     "signal",
-    "tuner",
-    "transmission",
     "entertainment"
   ],
   "keywords": [
@@ -19,10 +17,11 @@
     "frequency",
     "live broadcast",
     "news radio",
-    "music radio",
     "tuning",
     "antenna",
     "airwaves",
-    "listening device"
+    "listening device",
+    "tuner",
+    "transmission"
   ]
 }

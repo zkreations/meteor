@@ -9,8 +9,7 @@
     "warning",
     "error",
     "attention",
-    "notice",
-    "important"
+    "notice"
   ],
   "keywords": [
     "important message",
@@ -18,8 +17,9 @@
     "needs attention",
     "error state",
     "notification alert",
-    "caution icon",
+    "caution",
     "issue indicator",
-    "priority notice"
+    "priority notice",
+    "important"
   ]
 }

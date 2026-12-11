@@ -2,18 +2,15 @@
   "name": "table-minus",
   "title": "Table Minus",
   "categories": [
-    "tables"
+    "layout"
   ],
   "tags": [
-    "table",
     "remove",
     "delete",
-    "row",
-    "column",
-    "minus"
+    "rows",
+    "columns"
   ],
   "keywords": [
-    "remove row",
     "delete entry",
     "table editing",
     "spreadsheet delete",
