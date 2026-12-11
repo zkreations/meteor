@@ -44,6 +44,18 @@ describe('docs /llms.txt and /api/icons-catalog.json', () => {
       expect(text).toContain(`@meteor-icons/${fw}`)
     }
     expect(text).toContain(`${expectedCount} hand-crafted SVG icons`)
+
+    const nonEmptyLines = text.split('\n').filter(line => line.trim().length > 0)
+    expect(nonEmptyLines[0]).toMatch(/^# /)
+    expect(nonEmptyLines[1]).toMatch(/^> /)
+
+    const firstH2Index = nonEmptyLines.findIndex(line => line.startsWith('## '))
+    expect(firstH2Index).toBeGreaterThan(1)
+    for (const line of nonEmptyLines.slice(firstH2Index)) {
+      if (line.startsWith('- ')) {
+        expect(line).toMatch(/^- \[[^\]]+\]\(https?:\/\/[^)]+\): .+/)
+      }
+    }
   })
 
   it('serves /api/icons-catalog.json with all icons, body markup, and positive byte sizes', async () => {
