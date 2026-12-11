@@ -2,8 +2,6 @@ blockExoticSubdeps: true
 
 minimumReleaseAge: 10080
 minimumReleaseAgeExcludePrune: true
-minimumReleaseAgeExclude:
-  - cross-spawn@7.1.0
 
 trustPolicy: no-downgrade
 shellEmulator: true
@@ -14,12 +12,12 @@ packages:
 
 overrides:
   cross-spawn@<6.0.7: ^6.0.7
-  cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
+  cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
   glob@>=13.0.5 <=14.0.5: ^14.0.6
   js-yaml: 4.3.2
   katex@<0.18.2: ^0.18.2
 
-  minimatch@>=7.0.0 <=11.0.7: ^11.0.8
+  minimatch@>=7.0.0 <=11.0.9: ^11.0.10
   semver: ^7.8.5
 
   source-map-js@<1.2.2: ^1.2.4
