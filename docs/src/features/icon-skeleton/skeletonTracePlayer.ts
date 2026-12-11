@@ -202,6 +202,13 @@ export class SkeletonTracePlayer {
           easing: item.isDot ? easeOut : traceEasing,
           fill: 'forwards',
         })
+        animation.addEventListener('finish', () => {
+          if (runId !== this.traceRunId)
+            return
+          item.element.style.opacity = '1'
+          item.element.style.strokeDasharray = ''
+          item.element.style.strokeDashoffset = ''
+        }, { once: true })
         animation.finished?.catch(() => {})
         return animation
       })
@@ -219,7 +226,8 @@ export class SkeletonTracePlayer {
       for (const item of items) {
         item.element.style.opacity = '1'
         if (!item.isDot) {
-          item.element.style.strokeDashoffset = '0'
+          item.element.style.strokeDasharray = ''
+          item.element.style.strokeDashoffset = ''
         }
       }
       handleTraceComplete()

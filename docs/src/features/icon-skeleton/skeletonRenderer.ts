@@ -211,6 +211,8 @@ function getHighlightAttrs(strokeWidth: number): Record<string, NumberLike> {
     'fill': 'none',
     'class': SKELETON_CONFIG.classes.highlightStroke,
     'stroke-width': strokeWidth,
+    'stroke-linecap': 'round',
+    'stroke-linejoin': 'round',
   }
 }
 

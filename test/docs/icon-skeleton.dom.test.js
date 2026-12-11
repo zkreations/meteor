@@ -260,6 +260,7 @@ describe('docs iconSkeleton', () => {
 
     // Continuous subpaths are merged (1 circle + 1 continuous polyline path; MoveTo is skipped)
     expect(traceLayer.children.length).toBe(2)
+    expect(traceLayer.children[0].getAttribute('stroke-linecap')).toBe('round')
     expect(traceLayer.children[0].style.opacity).toBe('0')
     expect(traceLayer.children[0].style.strokeDasharray).toBe('1 2')
     expect(traceLayer.children[0].style.strokeDashoffset).toBe('1')
@@ -292,6 +293,8 @@ describe('docs iconSkeleton', () => {
     vi.advanceTimersByTime(totalTraceTime)
     expect(skeleton.isPlayingTrace()).toBe(true)
     expect(skeleton.hasAttribute('data-preview')).toBe(false)
+    expect(traceLayer.children[0].style.strokeDasharray).toBe('')
+    expect(traceLayer.children[0].style.strokeDashoffset).toBe('')
 
     vi.advanceTimersByTime(160)
     expect(skeleton.hasAttribute('data-preview')).toBe(true)
