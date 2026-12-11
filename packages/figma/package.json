@@ -1,7 +1,7 @@
 {
   "name": "@meteor-icons/figma",
   "type": "module",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "private": true,
   "description": "Offline Figma and FigJam plugin for inserting editable Meteor Icons and building the Figma Community Library.",
   "author": "Abel Moreira <daniel@zkreations.com>",
