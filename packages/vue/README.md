@@ -96,7 +96,7 @@ import { Code } from '@meteor-icons/vue'
 
 ## Contributing
 
-All icons are created by [Daniel Abel](https://twitter.com/danieI_abel), but contributions are welcome.
+All icons are created by [Daniel Abel](https://x.com/itsdanidev), but contributions are welcome.
 
 ### Guidelines
 

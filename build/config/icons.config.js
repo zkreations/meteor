@@ -15,7 +15,7 @@ export const projectMeta = {
   authorName: 'Daniel Abel',
   authorEmail: 'daniel@zkreations.com',
   authorUrl: 'https://github.com/zkreations',
-  twitterUrl: 'https://twitter.com/danieI_abel',
+  twitterUrl: 'https://x.com/itsdanidev',
   kofiUrl: 'https://ko-fi.com/zkreations',
   homepageUrl: HOMEPAGE_URL,
   repositoryUrl: REPOSITORY_URL,
