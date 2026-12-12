@@ -130,7 +130,7 @@ In Figma Desktop, go to **Plugins → Development → Import plugin from manifes
 
 ## Contributing
 
-All icons are designed by [Daniel Abel](https://twitter.com/danieI_abel). Contributions are welcome — please read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening a pull request.
+All icons are designed by [Daniel Abel](https://x.com/itsdanidev). Contributions are welcome — please read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening a pull request.
 
 You can also support the project by [buying a coffee](https://ko-fi.com/zkreations) ☕.
 
