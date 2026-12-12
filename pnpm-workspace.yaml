@@ -1,8 +1,6 @@
 blockExoticSubdeps: true
-
 minimumReleaseAge: 10080
 minimumReleaseAgeExcludePrune: true
-
 trustPolicy: no-downgrade
 shellEmulator: true
 
