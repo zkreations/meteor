@@ -1,0 +1,149 @@
+@layer components {
+  .framework-tabs-header {
+    position: relative;
+    anchor-scope: --active-framework-tab;
+
+    & [role="tab"][aria-selected="true"],
+    & [data-dropdown-trigger][data-more-active="true"] {
+      anchor-name: --active-framework-tab;
+    }
+
+    &::before {
+      content: '';
+      position: absolute;
+      position-anchor: --active-framework-tab;
+      inset-block-end: 0;
+      inset-inline-start: anchor(self-start);
+      inset-inline-end: anchor(self-end);
+      block-size: 2px;
+      background-color: var(--color-brand-active);
+      pointer-events: none;
+
+      @media (forced-colors: active) {
+        background-color: CanvasText;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: inset-inline-start 200ms var(--ease-out), inset-inline-end 200ms var(--ease-out);
+      }
+    }
+  }
+
+  @supports not (position-anchor: --active-framework-tab) {
+    .framework-tabs-header::before {
+      content: none;
+    }
+
+    .framework-tabs-header [role="tab"][aria-selected="true"],
+    .framework-tabs-header [data-dropdown-trigger][data-more-active="true"] {
+      border-block-end-color: var(--color-brand-active);
+    }
+  }
+
+  .icon-filters {
+    @apply sticky top-2 z-10 flex gap-4 items-center p-3 rounded-lg bg-surface border border-outline shadow-lg;
+    @apply transition-colors focus-within:border-brand-active focus-within:ring-4 ring-brand-active/10;
+  }
+
+  .section-content {
+    @apply grid grid-cols-4 gap-3 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 xl:grid-cols-12;
+  }
+
+  section[data-section]:nth-of-type(n+4) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 320px;
+  }
+
+  .icon-card {
+    contain: layout style paint;
+    @apply relative flex flex-col items-center justify-center gap-2 rounded-lg border border-outline text-center aspect-square;
+    @apply transition-colors duration-100 hover:border-brand-active focus-within:border-brand-active;
+  }
+
+  .icon-card-trigger {
+    @apply flex flex-col items-center justify-center w-full h-full rounded-lg cursor-pointer;
+    @apply focus-visible:outline-2 focus-visible:outline-brand-active;
+  }
+
+  .icon-preview {
+    @apply flex flex-col gap-2 items-center justify-center text-on-surface;
+  }
+
+  .icon-setting-group {
+    @apply flex flex-col gap-1;
+  }
+
+  .icon-setting-label {
+    @apply text-sm font-medium;
+  }
+
+  .icon-setting-row {
+    @apply flex justify-between items-center;
+  }
+
+  .icon-customize svg {
+    width: var(--icon-customize-size, 24px);
+    height: var(--icon-customize-size, 24px);
+    color: var(--icon-customize-color, currentColor);
+    stroke-width: var(--icon-customize-stroke-width, 2);
+  }
+
+  .icon-action {
+    @apply items-center justify-center py-3 h-auto w-full;
+  }
+
+  .text-hidden {
+    @apply sm:text-sm sm:gap-2 text-[0px] gap-0;
+  }
+
+  .skeleton-svg {
+    transition: opacity 160ms var(--ease-out);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+    }
+
+    @starting-style {
+      opacity: 0;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transform: scale(0.97);
+      }
+    }
+  }
+
+  .skeleton-actions {
+    @apply absolute bottom-2 right-2 w-fit z-10 flex items-center gap-0.5 rounded-full p-1;
+    @apply bg-surface/75 border border-outline/75;
+    transform-origin: bottom center;
+    transition: opacity 150ms var(--ease-out);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    svg-skeleton:not(:hover):not(:focus-within) .skeleton-actions {
+      opacity: 0;
+      pointer-events: none;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transform: translateY(4px) scale(0.97);
+      }
+    }
+  }
+
+  svg-skeleton[data-playing] .skeleton-actions {
+    opacity: 0;
+    pointer-events: none;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translateY(4px) scale(0.97);
+    }
+  }
+
+  .skeleton-actions-divider:has(+ [hidden]:last-child) {
+    display: none;
+  }
+}

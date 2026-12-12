@@ -1,0 +1,224 @@
+@layer components {
+  .btn {
+    @apply inline-flex items-center gap-2 h-12 px-3 rounded-md whitespace-nowrap cursor-pointer;
+    @apply bg-surface-container hover:bg-surface-container-high;
+    @apply transition-[background-color,scale] duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100;
+    @apply focus:outline-none focus-visible:outline-2 focus-visible:outline-brand-active;
+  }
+
+  .badge {
+    @apply rounded-md bg-surface-container px-2 py-1 text-sm font-medium font-mono;
+  }
+
+  .dropdown {
+    @apply absolute top-full mt-2 z-50 flex flex-col max-w-[calc(100vw-1.5rem)] max-h-[calc(100dvh-6rem)] overflow-hidden;
+    @apply bg-surface border border-outline shadow-xl rounded-lg;
+    @apply opacity-0 invisible pointer-events-none scale-95 -translate-y-1;
+    @apply transition-[opacity,scale,translate,visibility] duration-150 ease-out motion-reduce:scale-100 motion-reduce:translate-y-0;
+
+    &[data-flip-up="true"]:not(.dropdown-visible) {
+      @apply translate-y-1 motion-reduce:translate-y-0;
+    }
+  }
+
+  .dropdown-visible {
+    @apply opacity-100 visible pointer-events-auto scale-100 translate-y-0;
+  }
+
+  .dropdown-header {
+    @apply flex items-center justify-between gap-3 shrink-0 px-4 py-3 border-b border-outline;
+  }
+
+  .dropdown-title {
+    @apply text-sm font-semibold text-on-surface;
+  }
+
+  .dropdown-header-action {
+    @apply inline-flex items-center justify-center p-1 -mr-1 rounded-md cursor-pointer;
+    @apply text-on-surface-variant hover:text-brand-active;
+    @apply transition-[color,scale] duration-150 ease-out active:scale-[0.95] motion-reduce:active:scale-100;
+    @apply focus:outline-none focus-visible:outline-2 focus-visible:outline-brand-active;
+  }
+
+  .dropdown-chevron {
+    transition: opacity 120ms var(--ease-out);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform 150ms var(--ease-out);
+    }
+  }
+
+  [data-dropdown-trigger][aria-expanded="true"] .dropdown-chevron {
+    transform: rotate(180deg);
+  }
+
+  .dropdown-body {
+    @apply p-4 min-h-0 overflow-y-auto;
+  }
+
+  .dropdown-body-dense {
+    @apply p-2;
+  }
+
+  .dropdown-item {
+    @apply px-2 py-1.5 rounded-md flex items-center gap-2 w-full text-left cursor-pointer;
+    @apply hover:bg-surface-container transition-colors;
+    @apply focus:outline-none focus-visible:outline-2 focus-visible:outline-brand-active;
+  }
+
+  .dropdown-item-active {
+    @apply bg-brand-subtle text-brand;
+  }
+
+  .modal {
+    @apply fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim;
+    @apply pointer-events-none opacity-0 transition-opacity duration-200 ease-out;
+  }
+
+  .modal-open {
+    @apply pointer-events-auto opacity-100;
+  }
+
+  .modal-dialog {
+    @apply w-full max-w-xl rounded-lg bg-surface md:p-7 p-5 shadow-xl flex flex-col gap-5;
+    @apply scale-[0.96] opacity-0 transition-[opacity,scale] duration-200 ease-out motion-reduce:scale-100;
+  }
+
+  .modal-dialog-open {
+    @apply scale-100 opacity-100;
+  }
+
+  .copy-icon-swap {
+    @apply relative inline-grid place-items-center w-5 h-5 shrink-0;
+  }
+
+  .copy-icon-default,
+  .copy-icon-check {
+    grid-area: 1 / 1;
+    transition: opacity 150ms var(--ease-out);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+    }
+  }
+
+  .copy-icon-check {
+    opacity: 0;
+    color: var(--color-brand);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: scale(0.8);
+    }
+  }
+
+  [data-copied="true"] .copy-icon-default {
+    opacity: 0;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: scale(0.8);
+    }
+  }
+
+  [data-copied="true"] .copy-icon-check {
+    opacity: 1;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: scale(1);
+    }
+  }
+
+  .icon-slider {
+    background: linear-gradient(
+      to right,
+      var(--color-brand-active) var(--progress, 0%),
+      var(--color-surface-container) var(--progress, 0%)
+    );
+    @apply h-1 bg-transparent cursor-pointer appearance-none rounded-full my-2.5;
+    @apply focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-active;
+
+    &::-webkit-slider-thumb {
+      @apply appearance-none w-5 h-5 rounded-full border-2 border-brand bg-surface shadow-sm;
+      transition: box-shadow 150ms var(--ease-out);
+    }
+
+    &:focus::-webkit-slider-thumb {
+      @apply shadow-lg;
+    }
+
+    &::-moz-range-thumb {
+      @apply w-4 h-4 rounded-full border-2 border-brand bg-surface shadow-sm;
+      transition: box-shadow 150ms var(--ease-out);
+    }
+
+    &:focus::-moz-range-thumb {
+      @apply shadow-lg;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &::-webkit-slider-thumb {
+        transition: transform 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+      }
+
+      &:active::-webkit-slider-thumb {
+        transform: scale(0.95);
+      }
+
+      &::-moz-range-thumb {
+        transition: transform 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+      }
+
+      &:active::-moz-range-thumb {
+        transform: scale(0.95);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        &:hover::-webkit-slider-thumb {
+          transform: scale(1.1);
+        }
+
+        &:hover:active::-webkit-slider-thumb {
+          transform: scale(0.95);
+        }
+
+        &:hover::-moz-range-thumb {
+          transform: scale(1.1);
+        }
+
+        &:hover:active::-moz-range-thumb {
+          transform: scale(0.95);
+        }
+      }
+    }
+  }
+
+  .step-slider-number-input {
+    @apply w-12 text-right text-sm font-mono text-on-surface bg-transparent outline-none;
+    appearance: textfield;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  }
+
+  .toast-container {
+    @apply fixed bottom-6 left-1/2 transform -translate-x-1/2 z-100 pointer-events-none;
+  }
+
+  .toast-item {
+    @apply flex items-center gap-2.5 px-4 py-3 rounded-full shadow-lg whitespace-nowrap;
+    @apply bg-inverse-surface text-on-inverse-surface;
+    @apply transition-[opacity,translate] duration-400 ease-[ease] motion-reduce:duration-200;
+
+    &:not(.is-visible) {
+      @apply opacity-0 translate-y-full motion-reduce:translate-y-0;
+    }
+
+    &.is-visible {
+      @starting-style {
+        @apply opacity-0 translate-y-full motion-reduce:translate-y-0;
+      }
+    }
+  }
+}

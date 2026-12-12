@@ -1,0 +1,56 @@
+@layer base {
+  :where(html):not(.has-modal-open) {
+    @apply scrollbar-gutter-stable;
+  }
+
+  html {
+    @apply motion-safe:scroll-smooth;
+  }
+
+  body {
+    text-rendering: optimizelegibility;
+    @apply bg-surface text-on-surface-variant overflow-x-hidden antialiased;
+  }
+}
+
+@utility scrollbar {
+  &::-webkit-scrollbar {
+    @apply w-1 h-1;
+  }
+
+  &::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    @apply bg-surface-container-high rounded-full;
+  }
+
+  @supports not (selector(::-webkit-scrollbar-thumb)) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-surface-container-high) transparent;
+  }
+}
+
+@layer components {
+  .i {
+    stroke-width: var(--i-stroke, 2);
+    width: var(--i-size, 24px);
+    height: var(--i-size, 24px);
+    stroke: var(--i-color, currentColor);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+  }
+
+  .no-transitions *,
+  .no-transitions *::before,
+  .no-transitions *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+
+  .wrapper {
+    @apply max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8;
+  }
+}

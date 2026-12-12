@@ -1,0 +1,68 @@
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-brand: var(--color-teal-700);
+  --color-brand-subtle: var(--color-teal-50);
+  --color-brand-active: var(--color-teal-500);
+
+  --color-surface: var(--color-white);
+  --color-surface-container: var(--color-zinc-100);
+  --color-surface-container-high: var(--color-zinc-200);
+  --color-inverse-surface: var(--color-zinc-900);
+
+  --color-on-surface: var(--color-zinc-700);
+  --color-on-surface-variant: var(--color-zinc-600);
+  --color-on-surface-disabled: var(--color-zinc-400);
+  --color-on-inverse-surface: var(--color-white);
+
+  --color-outline: var(--color-zinc-200);
+  --color-scrim: rgb(9 9 11 / 0.5);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --animate-shake: shake 1s var(--ease-in-out) infinite;
+  --animate-float: float 2s var(--ease-in-out) infinite;
+
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: ease;
+}
+
+.dark {
+  --color-brand: var(--color-teal-400);
+  --color-brand-subtle: var(--color-teal-950);
+  --color-brand-active: var(--color-teal-300);
+
+  --color-surface: var(--color-zinc-900);
+  --color-surface-container: var(--color-zinc-800);
+  --color-surface-container-high: var(--color-zinc-700);
+  --color-inverse-surface: var(--color-zinc-50);
+
+  --color-on-surface: var(--color-zinc-50);
+  --color-on-surface-variant: var(--color-zinc-400);
+  --color-on-surface-disabled: var(--color-zinc-600);
+  --color-on-inverse-surface: var(--color-zinc-900);
+
+  --color-outline: var(--color-zinc-700);
+  --color-scrim: rgb(9 9 11 / 0.7);
+}
+
+@keyframes shake {
+  0% { transform: rotate(0deg); }
+  8%  { transform: rotate(-18deg); }
+  16% { transform: rotate(18deg); }
+  24% { transform: rotate(-14deg); }
+  32% { transform: rotate(14deg); }
+  40% { transform: rotate(-10deg); }
+  48% { transform: rotate(10deg); }
+  56% { transform: rotate(-6deg); }
+  64% { transform: rotate(6deg); }
+  72% { transform: rotate(-2deg); }
+  80% { transform: rotate(2deg); }
+  88%, 100% { transform: rotate(0deg); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-.5rem); }
+}
