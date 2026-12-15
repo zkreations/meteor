@@ -1,5 +1,5 @@
 <svg class="i i-chrome" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <circle cx="12" cy="12" r="11"/>
   <circle cx="12" cy="12" r="4"/>
-  <path d="M22.24 8H12M3.42 5.13 8.54 14m1.8 8.87L15.46 14"/>
+  <path d="M3.42 5.13 8.54 14m13.7-6H12m3.46 6-5.12 8.87"/>
 </svg>

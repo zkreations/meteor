@@ -1,4 +1,4 @@
 <svg class="i i-spotify" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <circle cx="12" cy="12" r="11"/>
-  <path d="M6 8q7-2 12 1M7 12q5.5-1.5 10 1m-9 3q4.5-1.5 8 1"/>
+  <path d="M7 12q5.5-1.5 10 1m1-4Q13 6 6 8m2 8q4.5-1.5 8 1"/>
 </svg>

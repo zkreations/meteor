@@ -2,5 +2,5 @@
   <circle cx="6" cy="5" r="3"/>
   <circle cx="6" cy="19" r="3"/>
   <circle cx="18" cy="12" r="3"/>
-  <path d="M9 19q5 0 7.5-4.4M6 8v8"/>
+  <path d="M6 8v8m3 3q5 0 7.5-4.4"/>
 </svg>
