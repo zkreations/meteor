@@ -94,12 +94,22 @@ export function assertRenderedSvg(svg, iconName, { extraClass = '' } = {}) {
   expect(svg.getAttribute('stroke-linejoin')).toBe('round')
 }
 
+export function getIconPathData(iconName) {
+  const iconEntry = getCoreIconsMap()[iconName]
+  const pathNode = iconEntry?.nodes?.find(node => node.tag === 'path' && node.attrs?.d)
+  expect(pathNode, `missing path data for icon "${iconName}" in core icons.json`).toBeDefined()
+  return pathNode.attrs.d
+}
+
 export function assertTreeShakenDist(
   distDir,
   {
-    expectedSnippets = ['alarm-clock', 'm1 4 3-3m16 0 3 3M12 7v5l3 3'],
+    expectedSnippets = [
+      'alarm-clock',
+      getIconPathData('alarm-clock'),
+    ],
     forbiddenSnippets = [
-      '1.4 17q',
+      getIconPathData('youtube'),
       'alarm-snooze',
       'i-youtube',
       'i-hamlet',

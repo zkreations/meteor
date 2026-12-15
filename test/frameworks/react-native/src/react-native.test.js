@@ -13,6 +13,7 @@ import { createIcon } from '../../../../packages/react-native/src/create-icon.js
 import {
   assertBarrelExports,
   assertTreeShakenDist,
+  getIconPathData,
   WORKSPACE_ROOT,
 } from '../../_shared/contract-helpers.mjs'
 
@@ -129,7 +130,7 @@ describe('@meteor-icons/react-native', () => {
 
       assertTreeShakenDist(distDir, {
         forbiddenSnippets: [
-          '1.4 17q',
+          getIconPathData('youtube'),
           'alarm-snooze',
           'youtube',
           'hamlet',

@@ -14,6 +14,7 @@ import {
   assertRenderedSvg,
   assertSvgChildrenMatchCore,
   assertTreeShakenDist,
+  getIconPathData,
   WORKSPACE_ROOT,
 } from '../../_shared/contract-helpers.mjs'
 
@@ -117,9 +118,12 @@ describe('@meteor-icons/astro', () => {
       )
 
       assertTreeShakenDist(distDir, {
-        expectedSnippets: ['i-alarm-clock', 'm1 4 3-3m16 0 3 3M12 7v5l3 3'],
+        expectedSnippets: [
+          'i-alarm-clock',
+          getIconPathData('alarm-clock'),
+        ],
         forbiddenSnippets: [
-          '1.4 17q',
+          getIconPathData('youtube'),
           'alarm-snooze',
           'i-youtube',
           'i-hamlet',
