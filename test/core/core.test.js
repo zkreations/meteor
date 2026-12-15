@@ -122,10 +122,16 @@ describe('core package contract', () => {
       format: 'esm',
     })
 
+    const coreIcons = JSON.parse(readFileSync(resolve(exportsRoot, 'icons.json'), 'utf8'))
+    const starPath = coreIcons.star.nodes.find(node => node.tag === 'path')?.attrs?.d
+    const youtubePath = coreIcons.youtube.nodes.find(node => node.tag === 'path')?.attrs?.d
+    expect(starPath).toBeDefined()
+    expect(youtubePath).toBeDefined()
+
     const code = result.outputFiles[0].text
     expect(code.length).toBeLessThan(3000)
-    expect(code).toContain('m12 1.5 2.939')
-    expect(code).not.toContain('1.4 17q')
+    expect(code).toContain(starPath)
+    expect(code).not.toContain(youtubePath)
     expect(code).not.toContain('i-hamlet')
   })
 })

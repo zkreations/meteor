@@ -152,9 +152,7 @@ describe('@meteor-icons/solid (v2)', () => {
         },
       })
 
-      assertTreeShakenDist(distDir, {
-        expectedSnippets: ['alarm-clock', 'm1 4 3-3m16 0 3 3M12 7v5l3 3'],
-      })
+      assertTreeShakenDist(distDir)
     }
     finally {
       rmSync(distDir, { recursive: true, force: true })

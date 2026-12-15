@@ -1,4 +1,4 @@
 <svg class="i i-building" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M8 6h2m4 0h2m-8 4h2m4 0h2m-8 4h2m4 0h2m-6 8v-4h4v4"/>
+  <path d="M8 6h2m0 4H8m2 4H8m2 8v-4h4v4m0-8h2m0-4h-2m0-4h2"/>
   <rect width="16" height="20" x="4" y="2" rx="2"/>
 </svg>
