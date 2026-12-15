@@ -1,4 +1,4 @@
 <svg class="i i-sun" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <circle cx="12" cy="12" r="4"/>
-  <path d="m6.34 17.66-1.41 1.41M19.07 4.93l-1.41 1.41M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M12 2v2m0 16v2"/>
+  <path d="M12 2v2m8 8h2M6.34 6.34 4.93 4.93m0 14.14 1.41-1.41m11.32 0 1.41 1.41m0-14.14-1.41 1.41M2 12h2m8 8v2"/>
 </svg>
