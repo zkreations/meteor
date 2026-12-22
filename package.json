@@ -52,7 +52,7 @@
     "@angular/core": "22.3.0",
     "@antfu/eslint-config": "^10.0.0",
     "esbuild": "^0.28.2",
-    "eslint": "^10.15.0",
+    "eslint": "^10.17.0",
     "happy-dom": "^21.0.4",
     "ng-packagr": "22.3.0",
     "svgo": "^4.1.0",
