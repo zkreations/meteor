@@ -106,7 +106,7 @@ Shared SVG path parsing and the metadata schema live in `shared/`.
 
 - Keep one concern per pull request.
 - Follow [Conventional Commits](https://www.conventionalcommits.org/): use `feat:` or `fix:` for releasable icon/package changes, and `docs:` or `chore(docs):` for docs-site-only changes.
-- Link the related issue if one exists and target `main`.
+- Create a dedicated branch from `main` for your changes, link the related issue if one exists, and open the pull request against `main` (do not push directly to `main`).
 - Either include the full regenerated output or omit generated files and note it in the PR description.
 
 If you have questions, open a [GitHub issue](https://github.com/zkreations/meteor/issues).
