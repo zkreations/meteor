@@ -2,7 +2,9 @@
   "name": "filter",
   "title": "Filter",
   "categories": [
-    "editing"
+    "editing",
+    "navigation",
+    "shopping"
   ],
   "tags": [
     "data",

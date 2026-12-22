@@ -2,7 +2,9 @@
   "name": "microphone",
   "title": "Microphone",
   "categories": [
-    "devices"
+    "devices",
+    "multimedia",
+    "communication"
   ],
   "tags": [
     "audio",

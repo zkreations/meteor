@@ -2,7 +2,8 @@
   "name": "cookie",
   "title": "Cookie",
   "categories": [
-    "food"
+    "food",
+    "security"
   ],
   "tags": [
     "web",

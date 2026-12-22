@@ -2,7 +2,9 @@
   "name": "cloud",
   "title": "Cloud",
   "categories": [
-    "nature"
+    "nature",
+    "files",
+    "development"
   ],
   "tags": [
     "storage",

@@ -2,7 +2,8 @@
   "name": "link",
   "title": "Link",
   "categories": [
-    "navigation"
+    "navigation",
+    "editing"
   ],
   "tags": [
     "web",

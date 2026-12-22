@@ -2,7 +2,9 @@
   "name": "bookmark",
   "title": "Bookmark",
   "categories": [
-    "education"
+    "education",
+    "navigation",
+    "social"
   ],
   "tags": [
     "save",

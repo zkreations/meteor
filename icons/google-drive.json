@@ -2,7 +2,8 @@
   "name": "google-drive",
   "title": "Google Drive",
   "categories": [
-    "brands"
+    "brands",
+    "files"
   ],
   "tags": [
     "cloud",

@@ -2,7 +2,8 @@
   "name": "trash",
   "title": "Trash",
   "categories": [
-    "files"
+    "files",
+    "editing"
   ],
   "tags": [
     "system",

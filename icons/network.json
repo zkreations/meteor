@@ -2,7 +2,9 @@
   "name": "network",
   "title": "Network",
   "categories": [
-    "communication"
+    "communication",
+    "development",
+    "devices"
   ],
   "tags": [
     "technology",

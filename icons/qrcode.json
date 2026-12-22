@@ -2,7 +2,8 @@
   "name": "qrcode",
   "title": "QR Code",
   "categories": [
-    "security"
+    "security",
+    "shopping"
   ],
   "tags": [
     "code",

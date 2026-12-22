@@ -2,7 +2,9 @@
   "name": "floppy-disk",
   "title": "Floppy Disk",
   "categories": [
-    "devices"
+    "devices",
+    "editing",
+    "files"
   ],
   "tags": [
     "save",

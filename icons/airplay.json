@@ -2,7 +2,8 @@
   "name": "airplay",
   "title": "Airplay",
   "categories": [
-    "multimedia"
+    "multimedia",
+    "devices"
   ],
   "tags": [
     "streaming",

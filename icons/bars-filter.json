@@ -2,7 +2,8 @@
   "name": "bars-filter",
   "title": "Bars Filter",
   "categories": [
-    "editing"
+    "editing",
+    "navigation"
   ],
   "tags": [
     "text",

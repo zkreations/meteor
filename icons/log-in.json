@@ -3,7 +3,8 @@
   "title": "Log In",
   "categories": [
     "arrows",
-    "navigation"
+    "navigation",
+    "security"
   ],
   "tags": [
     "authentication",

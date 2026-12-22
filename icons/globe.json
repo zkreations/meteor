@@ -2,7 +2,10 @@
   "name": "globe",
   "title": "Globe",
   "categories": [
-    "nature"
+    "nature",
+    "navigation",
+    "communication",
+    "maps"
   ],
   "tags": [
     "map"

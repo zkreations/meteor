@@ -3,7 +3,8 @@
   "title": "Log Out",
   "categories": [
     "arrows",
-    "navigation"
+    "navigation",
+    "security"
   ],
   "tags": [
     "authentication",

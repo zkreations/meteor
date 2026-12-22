@@ -2,7 +2,8 @@
   "name": "barcode",
   "title": "Barcode",
   "categories": [
-    "security"
+    "security",
+    "shopping"
   ],
   "tags": [
     "scanner",

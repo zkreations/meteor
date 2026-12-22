@@ -2,7 +2,9 @@
   "name": "microphone-off",
   "title": "Microphone Off",
   "categories": [
-    "devices"
+    "devices",
+    "multimedia",
+    "communication"
   ],
   "tags": [
     "audio",
