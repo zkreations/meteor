@@ -18,14 +18,14 @@ const { dropdownName = 'copy-formats' } = Astro.props
 ---
 
 <div class="flex items-center gap-2 relative">
-  <button type="button" data-action-download-png class="btn icon-action text-hidden flex-1" aria-label="Download PNG">
+  <button type="button" data-action-download-png class="btn icon-action text-hidden w-auto shrink-0 px-3 sm:w-full sm:flex-1" aria-label="Download PNG">
     <ImageDown class="w-5 h-5" /> PNG
   </button>
-  <button type="button" data-action-download-svg class="btn icon-action text-hidden flex-1" aria-label="Download SVG">
+  <button type="button" data-action-download-svg class="btn icon-action text-hidden w-auto shrink-0 px-3 sm:w-full sm:flex-1" aria-label="Download SVG">
     <FileDown class="w-5 h-5" /> SVG
   </button>
 
-  <div class="relative flex items-stretch flex-[1.4] min-w-0">
+  <div class="relative flex items-stretch flex-1 sm:flex-[1.4] min-w-0">
     <button
       type="button"
       data-action-copy-svg
