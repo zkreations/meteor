@@ -7,7 +7,40 @@ permissions:
   contents: read
 
 jobs:
-  core-and-icons:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      lint: ${{ steps.detect.outputs.lint }}
+      core_packages: ${{ steps.detect.outputs.core_packages }}
+      release_check: ${{ steps.detect.outputs.release_check }}
+      docs: ${{ steps.detect.outputs.docs }}
+      has_frameworks: ${{ steps.detect.outputs.has_frameworks }}
+      frameworks: ${{ steps.detect.outputs.frameworks }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Detect changed domains
+        id: detect
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$BASE_SHA" ]; then
+            node ./build/ci-changes.js --base "$BASE_SHA" --head HEAD --head-ref "$HEAD_REF"
+          else
+            node ./build/ci-changes.js --all
+          fi
+
+  lint:
+    needs: changes
+    if: ${{ needs.changes.outputs.lint == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,17 +60,89 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+  core-and-packages:
+    needs: changes
+    if: ${{ needs.changes.outputs.core_packages == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.22.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
       - name: Build and verify icons/sync
         run: pnpm build:check
 
-      - name: Run root tests (icons, build, core, docs)
-        run: pnpm test
+      - name: Run core, icons, build, mcp, and figma tests
+        run: pnpm exec vitest run --project icons --project build --project core-node --project core-dom --project mcp --project figma
 
       - name: Verify packed package tarballs
         run: pnpm test:pack
 
-      - name: Typecheck core package
+      - name: Typecheck core and figma packages
         run: pnpm typecheck
+
+  release-check:
+    needs: changes
+    if: ${{ needs.changes.outputs.release_check == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.22.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build and verify icons/sync
+        run: pnpm build:check
+
+      - name: Run repository contract tests
+        run: pnpm test:build
+
+      - name: Verify packed package tarballs
+        run: pnpm test:pack
+
+  docs:
+    needs: changes
+    if: ${{ needs.changes.outputs.docs == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.22.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build core and astro packages for docs
+        run: node ./build/index.js --only=core,astro
+
+      - name: Run docs tests
+        run: pnpm exec vitest run --project docs --project docs-dom
 
       - name: Typecheck docs site
         run: pnpm --filter @meteor-icons/docs check
@@ -46,12 +151,13 @@ jobs:
         run: pnpm docs:build
 
   frameworks:
-    needs: core-and-icons
+    needs: changes
+    if: ${{ needs.changes.outputs.has_frameworks == 'true' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        fw: [react, react-native, angular, preact, vue, solid, svelte, astro]
+        fw: ${{ fromJson(needs.changes.outputs.frameworks) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -70,8 +176,36 @@ jobs:
       - name: Install root build dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build packages
-        run: pnpm build:check
+      - name: Build core and ${{ matrix.fw }} packages
+        run: node ./build/index.js --only=core,${{ matrix.fw }}
 
       - name: Test ${{ matrix.fw }} harness
         run: pnpm test:fw ${{ matrix.fw }}
+
+  verify-gate:
+    name: Verify Gate
+    needs: [changes, lint, core-and-packages, release-check, docs, frameworks]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check job results
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          LINT_RESULT: ${{ needs.lint.result }}
+          CORE_RESULT: ${{ needs.core-and-packages.result }}
+          RELEASE_CHECK_RESULT: ${{ needs.release-check.result }}
+          DOCS_RESULT: ${{ needs.docs.result }}
+          FRAMEWORKS_RESULT: ${{ needs.frameworks.result }}
+        run: |
+          for result in \
+            "$CHANGES_RESULT" \
+            "$LINT_RESULT" \
+            "$CORE_RESULT" \
+            "$RELEASE_CHECK_RESULT" \
+            "$DOCS_RESULT" \
+            "$FRAMEWORKS_RESULT"; do
+            if [ "$result" != "success" ] && [ "$result" != "skipped" ]; then
+              echo "Verification failed with result: $result"
+              exit 1
+            fi
+          done

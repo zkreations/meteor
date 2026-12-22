@@ -20,11 +20,7 @@ permissions:
   contents: read
 
 jobs:
-  verify:
-    uses: ./.github/workflows/_verify.yml
-
   release:
-    needs: [verify]
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.force_publish) }}
     runs-on: ubuntu-latest
     permissions:
@@ -42,8 +38,8 @@ jobs:
           manifest-file: .release-please-manifest.json
 
   publish:
-    needs: [verify, release]
-    if: ${{ !cancelled() && needs.verify.result == 'success' && (needs.release.outputs.releases_created == 'true' || (github.event_name == 'workflow_dispatch' && inputs.force_publish)) }}
+    needs: [release]
+    if: ${{ !cancelled() && ((needs.release.result == 'success' && needs.release.outputs.releases_created == 'true') || (github.event_name == 'workflow_dispatch' && inputs.force_publish)) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -64,6 +60,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build and check
         run: pnpm build:check
+      - name: Verify packed package tarballs
+        run: pnpm test:pack
       - name: Publish packages
         run: |
           pnpm --filter meteor-icons publish --access public --no-git-checks

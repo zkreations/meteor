@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { classifyChanges } from '../../build/ci-changes.js'
 import config from '../../build/config/icons.config.js'
 import { FRAMEWORK_GENERATORS } from '../../build/targets/frameworks/index.js'
 import { PACKAGE_README_CONFIGS } from '../../build/targets/readme-data.js'
@@ -27,15 +28,11 @@ describe('generation & repository sync contracts', () => {
     expect([...FRAMEWORK_KEYS].sort()).toEqual(generatorKeys)
 
     const verifyYml = readFileSync(resolve(WORKSPACE_ROOT, '.github/workflows/_verify.yml'), 'utf8')
-    const matrixMatch = /fw:\s*\[([^\]]+)\]/.exec(verifyYml)
-    expect(matrixMatch).not.toBeNull()
+    expect(verifyYml).toContain('build/ci-changes.js')
+    expect(verifyYml).toMatch(/fw:\s*\$\{\{\s*fromJson\(needs\.changes\.outputs\.frameworks\)\s*\}\}/)
 
-    const ciFrameworks = matrixMatch[1]
-      .split(',')
-      .map(s => s.trim())
-      .filter(Boolean)
-      .sort()
-
+    const { frameworks } = classifyChanges({ runAll: true })
+    const ciFrameworks = [...frameworks].sort()
     expect(ciFrameworks).toEqual(generatorKeys)
   })
 
