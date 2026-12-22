@@ -24,7 +24,7 @@ Each icon is written and refined directly at the SVG path level—simplifying co
 
 On [meteoricons.com](https://meteoricons.com/), you can browse the catalog and inspect each icon's SVG path skeleton (anchor points, control handles, and commands).
 
-The same SVG sources generate packages for vanilla JS, Astro, React, React Native, Angular, Preact, Vue, SolidJS, and Svelte.
+The same SVG sources generate packages for vanilla JS, Astro, React, React Native, Angular, Preact, Vue, SolidJS, and Svelte, plus an MCP server and an offline Figma plugin.
 
 ## Packages
 
@@ -32,8 +32,6 @@ The same SVG sources generate packages for vanilla JS, Astro, React, React Nativ
 | --- | --- |
 | [`core`](./packages/core) | [`meteor-icons`](https://www.npmjs.com/package/meteor-icons) - Node.js ≥ 22.12 |
 | [`astro`](./packages/astro) | [`@meteor-icons/astro`](https://www.npmjs.com/package/@meteor-icons/astro) - Astro ≥ 4 |
-| [`figma`](./packages/figma) | Private - Figma / FigJam plugin & library builder |
-| [`mcp`](./packages/mcp) | [`@meteor-icons/mcp`](https://www.npmjs.com/package/@meteor-icons/mcp) - Node.js ≥ 22.12 |
 | [`react`](./packages/react) | [`@meteor-icons/react`](https://www.npmjs.com/package/@meteor-icons/react) - React ≥ 17 |
 | [`react-native`](./packages/react-native) | [`@meteor-icons/react-native`](https://www.npmjs.com/package/@meteor-icons/react-native) - React ≥ 18 - react-native-svg ≥ 13 |
 | [`angular`](./packages/angular) | [`@meteor-icons/angular`](https://www.npmjs.com/package/@meteor-icons/angular) - Angular ≥ 19 |
@@ -41,92 +39,20 @@ The same SVG sources generate packages for vanilla JS, Astro, React, React Nativ
 | [`vue`](./packages/vue) | [`@meteor-icons/vue`](https://www.npmjs.com/package/@meteor-icons/vue) - Vue ≥ 3 |
 | [`solid`](./packages/solid) | [`@meteor-icons/solid`](https://www.npmjs.com/package/@meteor-icons/solid) - Solid ≥ 2 |
 | [`svelte`](./packages/svelte) | [`@meteor-icons/svelte`](https://www.npmjs.com/package/@meteor-icons/svelte) - Svelte ≥ 5 |
-
-### Changes in v5
-
-- Removed `@meteor-icons/hamlet` (`hamlet` remains available as an icon in all packages).
-- Removed the `minimal` option/prop from `createIcons` and all framework components (style icons directly via CSS or use the SVG sprite instead).
-- `createIcons({ icons })` requires an explicit `icons` map in ESM so unused icons can be tree-shaken.
-- Updated baselines: `@meteor-icons/solid` targets Solid `>= 2`, `@meteor-icons/svelte` targets Svelte `>= 5` (`$props()` + `...rest`), and all packages declare `engines.node >= 22.12.0`.
-
-## Repository structure
-
-```
-icons/          SVG source files and JSON metadata (one pair per icon)
-packages/       Published npm packages
-  core/         Vanilla JS, browser bundle, sprite, and raw SVGs
-  astro/        Astro components
-  react/        React components
-  react-native/ React Native components
-  angular/      Angular standalone component and icon data
-  preact/       Preact components
-  vue/          Vue 3 components
-  solid/        SolidJS components
-  svelte/       Svelte 5 components
-  figma/        Offline Figma & FigJam plugin (private)
-  mcp/          Model Context Protocol (MCP) server over stdio
-build/          Build orchestrator (`index.js`) and generators
-  config/       Package manifests and SVGO configuration
-  pipeline/     SVG sync, IR loader, and framework emitter
-  targets/      Core, framework, manifest, and README generators
-shared/         Shared SVG path parser and metadata schema
-test/           Unit, integrity, packaging, docs, and framework harnesses
-docs/           Documentation site (meteoricons.com)
-```
+| [`mcp`](./packages/mcp) | [`@meteor-icons/mcp`](https://www.npmjs.com/package/@meteor-icons/mcp) - Node.js ≥ 22.12 |
+| [`figma`](./packages/figma) | Private - Figma / FigJam plugin & library builder |
 
 ## Development
 
-This repository uses [pnpm workspaces](https://pnpm.io/workspaces). Node.js `>= 22.12.0` (`>= 22.23.4` for `docs/`) is required.
-
-Install dependencies and build all packages from `icons/`:
+Requires pnpm and Node.js `>= 22.12.0` (`>= 22.23.4` for `docs/`).
 
 ```sh
 pnpm install
 pnpm build
-```
-
-Verify SVG/metadata sync and rebuild without mutating `icons/`:
-
-```sh
-pnpm build:check
-```
-
-Run lint, typechecks, root tests, tarball verification, and isolated framework harnesses (run `pnpm build` first on a fresh checkout):
-
-```sh
-pnpm lint
-pnpm typecheck
 pnpm test
-pnpm test:pack
-pnpm test:fw --all
 ```
 
-Run the documentation site locally or check/build it:
-
-```sh
-pnpm docs:dev
-pnpm --filter @meteor-icons/docs check
-pnpm docs:build
-```
-
-### Figma Plugin
-
-Build the offline Figma & FigJam plugin (`packages/figma/dist/code.js` and `packages/figma/dist/ui.html`):
-
-```sh
-pnpm build:figma
-```
-
-In Figma Desktop, go to **Plugins → Development → Import plugin from manifest…** and select `packages/figma/manifest.json`. Use **Insert Icons** to browse and place icons with editable strokes, or **Build Community Library** to generate categorized Figma components for all icons.
-
-## How the build works
-
-1. `build/index.js` is the build orchestrator (supports `--check` and `--only=<targets>`).
-2. `build/pipeline/icons-sync.js` reads every `.svg` file in `icons/`, normalizes and optimizes it with SVGO, synchronizes JSON metadata, and produces an in-memory IR alongside `packages/core/exports/icons.json`.
-3. `build/targets/core/` emits normalized SVGs (`packages/core/icons/`), the vanilla JS ESM runtime, browser bundle, SVG sprite, Iconify JSON, and Blogger includable.
-4. `build/targets/frameworks/` consumes the IR and writes framework components and `.d.ts` definitions under `packages/<framework>/src/`.
-5. `build/targets/figma.js` and `build/targets/mcp.js` generate offline bundled catalogs and build `packages/figma/dist/` and `packages/mcp/dist/`.
-6. `build/targets/packages.js` and `build/targets/readme.js` sync every `packages/*/package.json`, `LICENSE`, and `packages/*/README.md` from `build/config/icons.config.js` and `build/targets/readme-data.js`.
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for the repository layout, build pipeline, docs site, linting, and framework tests. For the offline Figma plugin, see [`packages/figma/README.md`](./packages/figma/README.md).
 
 ## Contributing
 
