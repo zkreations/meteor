@@ -1,4 +1,5 @@
 ---
+import ArrowUpRight from '@meteor-icons/astro/icons/arrow-up-right'
 import Angular from '@meteor-icons/astro/icons/angular'
 import AstroIcon from '@meteor-icons/astro/icons/astro'
 import Preact from '@meteor-icons/astro/icons/preact'
@@ -24,6 +25,7 @@ const frameworks = [
 ];
 
 const figmaUrl = 'https://github.com/zkreations/meteor/tree/main/packages/figma';
+const packagesUrl = 'https://github.com/zkreations/meteor#packages';
 ---
 
 <section class="pt-10 md:pt-18 wrapper">
@@ -33,7 +35,7 @@ const figmaUrl = 'https://github.com/zkreations/meteor/tree/main/packages/figma'
       <p class="mt-4 leading-7 md:text-lg text-balance">
         {heroDescription}
       </p>
-      <div class="mt-6 flex gap-4 flex-wrap justify-center lg:justify-start *:hover:text-brand-active *:transition-colors">
+      <div class="mt-6 flex gap-4 flex-wrap items-center justify-center lg:justify-start *:hover:text-brand-active *:transition-colors">
         {frameworks.map(([name, pkg, Icon]) => (
 
           <a
@@ -46,6 +48,17 @@ const figmaUrl = 'https://github.com/zkreations/meteor/tree/main/packages/figma'
             <Icon class="w-8 h-8 stroke-1" aria-hidden="true" />
           </a>
         ))}
+        <a
+          href={packagesUrl}
+          class="inline-flex items-center gap-1 text-sm font-medium text-on-surface-variant"
+          title="View all packages"
+          aria-label="View all packages"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>More</span>
+          <ArrowUpRight class="w-4 h-4" aria-hidden="true" />
+        </a>
       </div>
     </div>
     <IconSkeleton customClass="max-w-92 flex-shrink-0" random reactive interactive showShuffle showDetail showPlay showToggle showLabel />
