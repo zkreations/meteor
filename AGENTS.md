@@ -9,6 +9,7 @@
   - `packages/*/src/`, `packages/core/exports/`, and `packages/core/icons/` are gitignored outputs regenerated on every build.
 - **`pnpm build` mutates `icons/` in-place.** `build/pipeline/icons-sync.js` normalizes SVGs via SVGO, creates draft `icons/<name>.json` files for new SVGs, and removes orphan `.json` files. Use `pnpm build:check` to validate `icons/`, metadata, manifests, and READMEs without modifying tracked sources.
 - **`shared/` bridges `build/` and `docs/`.** `shared/icon-metadata-schema.js` validates `icons/*.json` (mirrored by the strict Zod schema in `docs/src/content.config.ts`), and `shared/svg-path-parser.js` is aliased as `@meteor-shared/*` in `docs/` and Vitest.
+- **Docs CSS tokens** live in `docs/src/styles/theme.css` (imported by `docs/src/styles/global.css`).
 
 ## Build & verification
 
