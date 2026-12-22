@@ -411,7 +411,7 @@ describe('docs iconModal, dropdown focus, scrollLock, and skeletonRenderer', () 
   })
 
   it('clamps and flips dropdown placement within mobile viewport bounds', () => {
-    // Left-aligned trigger near right edge of 375px viewport flips/clamps cleanly inside [12, 363]
+    // Left-aligned trigger near right edge of 375px viewport flips/clamps cleanly inside [16, 359]
     const mobileRightEdge = computeDropdownPlacement({
       viewportWidth: 375,
       viewportHeight: 667,
@@ -426,8 +426,8 @@ describe('docs iconModal, dropdown focus, scrollLock, and skeletonRenderer', () 
       panelHeight: 180,
       preferRight: false,
     })
-    expect(260 + mobileRightEdge.left).toBeGreaterThanOrEqual(12)
-    expect(260 + mobileRightEdge.left + 200).toBeLessThanOrEqual(363)
+    expect(260 + mobileRightEdge.left).toBeGreaterThanOrEqual(16)
+    expect(260 + mobileRightEdge.left + 200).toBeLessThanOrEqual(359)
     expect(mobileRightEdge.flipUp).toBe(false)
 
     // Right-aligned trigger near left edge clamps so it never overflows left
@@ -445,8 +445,8 @@ describe('docs iconModal, dropdown focus, scrollLock, and skeletonRenderer', () 
       panelHeight: 180,
       preferRight: true,
     })
-    expect(20 + mobileLeftEdge.left).toBeGreaterThanOrEqual(12)
-    expect(20 + mobileLeftEdge.left + 200).toBeLessThanOrEqual(308)
+    expect(20 + mobileLeftEdge.left).toBeGreaterThanOrEqual(16)
+    expect(20 + mobileLeftEdge.left + 200).toBeLessThanOrEqual(304)
 
     // Trigger near bottom of viewport flips upward when more space is available above
     const bottomFlip = computeDropdownPlacement({
@@ -464,7 +464,96 @@ describe('docs iconModal, dropdown focus, scrollLock, and skeletonRenderer', () 
       preferRight: true,
     })
     expect(bottomFlip.flipUp).toBe(true)
-    expect(bottomFlip.maxHeight).toBe(408)
+    expect(bottomFlip.maxHeight).toBe(396)
+  })
+
+  it('sets --dropdown-available-h without inline maxHeight and clears temporary display', () => {
+    const style = document.createElement('style')
+    style.textContent = '.test-dropdown-panel { display: none; }'
+    document.head.appendChild(style)
+
+    document.body.innerHTML = `
+      <div data-root>
+        <div class="relative" data-wrapper>
+          <button type="button" data-dropdown-trigger="categories">Categories</button>
+          <div class="test-dropdown-panel" data-dropdown="categories" role="menu">
+            <button type="button" data-category="all">All</button>
+          </div>
+        </div>
+      </div>
+    `
+
+    const root = document.querySelector('[data-root]')
+    const wrapper = root.querySelector('[data-wrapper]')
+    const trigger = root.querySelector('[data-dropdown-trigger="categories"]')
+    const panel = root.querySelector('[data-dropdown="categories"]')
+
+    let viewportHeight = 800
+    let displayDuringMeasure = ''
+
+    const clientWidthDescriptor = Object.getOwnPropertyDescriptor(document.documentElement, 'clientWidth')
+    const clientHeightDescriptor = Object.getOwnPropertyDescriptor(document.documentElement, 'clientHeight')
+    Object.defineProperty(document.documentElement, 'clientWidth', {
+      configurable: true,
+      get: () => 1200,
+    })
+    Object.defineProperty(document.documentElement, 'clientHeight', {
+      configurable: true,
+      get: () => viewportHeight,
+    })
+    Object.defineProperty(panel, 'offsetParent', {
+      configurable: true,
+      get: () => wrapper,
+    })
+    Object.defineProperty(panel, 'offsetWidth', {
+      configurable: true,
+      get: () => {
+        displayDuringMeasure = panel.style.display
+        return 220
+      },
+    })
+    Object.defineProperty(panel, 'offsetHeight', {
+      configurable: true,
+      get: () => 300,
+    })
+
+    vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue({
+      left: 40,
+      right: 200,
+      top: 150,
+      bottom: 200,
+    })
+    vi.spyOn(wrapper, 'getBoundingClientRect').mockReturnValue({ left: 40 })
+
+    const cleanupDropdowns = initDropdowns(root)
+    try {
+      // 800 - 200 - 8 (gap) - 16 (margin) = 576
+      trigger.click()
+      expect(displayDuringMeasure).toBe('flex')
+      expect(panel.style.display).toBe('')
+      expect(panel.style.maxHeight).toBe('')
+      expect(panel.style.getPropertyValue('--dropdown-available-h')).toBe('576px')
+
+      // 400 - 200 - 8 (gap) - 16 (margin) = 176
+      trigger.click()
+      viewportHeight = 400
+      trigger.click()
+      expect(panel.style.display).toBe('')
+      expect(panel.style.maxHeight).toBe('')
+      expect(panel.style.getPropertyValue('--dropdown-available-h')).toBe('176px')
+    }
+    finally {
+      cleanupDropdowns()
+      style.remove()
+      if (clientWidthDescriptor)
+        Object.defineProperty(document.documentElement, 'clientWidth', clientWidthDescriptor)
+      else
+        delete document.documentElement.clientWidth
+      if (clientHeightDescriptor)
+        Object.defineProperty(document.documentElement, 'clientHeight', clientHeightDescriptor)
+      else
+        delete document.documentElement.clientHeight
+    }
   })
 
   it('closes nested dropdown on Escape without closing the open icon modal', () => {

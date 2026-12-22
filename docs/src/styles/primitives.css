@@ -11,18 +11,25 @@
   }
 
   .dropdown {
-    @apply absolute top-full mt-2 z-50 flex flex-col max-w-[calc(100vw-1.5rem)] max-h-[calc(100dvh-6rem)] overflow-hidden;
+    --dropdown-max-h: calc(100dvh - 6rem);
+    --dropdown-available-h: 100dvh;
+    max-height: min(var(--dropdown-max-h), var(--dropdown-available-h));
+    @apply absolute top-full mt-2 z-50 hidden flex-col max-w-[calc(100vw-2rem)] overflow-hidden;
     @apply bg-surface border border-outline shadow-xl rounded-lg;
     @apply opacity-0 invisible pointer-events-none scale-95 -translate-y-1;
-    @apply transition-[opacity,scale,translate,visibility] duration-150 ease-out motion-reduce:scale-100 motion-reduce:translate-y-0;
+    @apply transition-[opacity,scale,translate,visibility,display] transition-discrete duration-150 ease-out motion-reduce:scale-100 motion-reduce:translate-y-0;
 
     &[data-flip-up="true"]:not(.dropdown-visible) {
       @apply translate-y-1 motion-reduce:translate-y-0;
     }
-  }
 
-  .dropdown-visible {
-    @apply opacity-100 visible pointer-events-auto scale-100 translate-y-0;
+    &.dropdown-visible {
+      @apply flex opacity-100 visible pointer-events-auto scale-100 translate-y-0;
+
+      @starting-style {
+        @apply opacity-0 scale-95 -translate-y-1 motion-reduce:scale-100 motion-reduce:translate-y-0;
+      }
+    }
   }
 
   .dropdown-header {

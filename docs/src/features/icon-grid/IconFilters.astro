@@ -25,7 +25,7 @@ const { total, categories, class: className = '' } = Astro.props
   class={`icon-filters ${className}`}
 >
 
-  <Dropdown name="categories" label="Filter by category" role="menu" dense panelClass="max-h-75 min-w-50 w-full">
+  <Dropdown name="categories" label="Filter by category" role="menu" dense panelClass="[--dropdown-max-h:18.75rem] min-w-50 w-full">
     <Fragment slot="trigger">
       <span data-category-icon class="shrink-0">
         <Grid class="w-6 h-6" />

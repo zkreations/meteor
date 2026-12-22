@@ -1,3 +1,4 @@
+const PANEL_GAP = 8
 const ACTIVE_CLASS = 'dropdown-visible'
 const TRIGGER_ATTR = 'data-dropdown-trigger'
 const VALID_HAS_POPUP = new Set([
@@ -42,7 +43,7 @@ export function computeDropdownPlacement(input: DropdownPlacementInput): Dropdow
     panelWidth,
     panelHeight,
     preferRight,
-    margin = 12,
+    margin = 16,
   } = input
 
   const clampedWidth = Math.min(panelWidth, Math.max(0, viewportWidth - margin * 2))
@@ -58,8 +59,8 @@ export function computeDropdownPlacement(input: DropdownPlacementInput): Dropdow
   const maxLeft = Math.max(margin, viewportWidth - margin - clampedWidth)
   const clampedLeft = Math.min(Math.max(targetLeft, margin), maxLeft)
 
-  const spaceBelow = viewportHeight - triggerRect.bottom - margin
-  const spaceAbove = triggerRect.top - margin
+  const spaceBelow = viewportHeight - triggerRect.bottom - PANEL_GAP - margin
+  const spaceAbove = triggerRect.top - PANEL_GAP - margin
   const flipUp = panelHeight > spaceBelow && spaceAbove > spaceBelow
   const availableHeight = flipUp
     ? spaceAbove
@@ -110,7 +111,7 @@ function resetPanelPosition(targetEl: HTMLElement): void {
   targetEl.style.bottom = ''
   targetEl.style.marginTop = ''
   targetEl.style.marginBottom = ''
-  targetEl.style.maxHeight = ''
+  targetEl.style.removeProperty('--dropdown-available-h')
   targetEl.style.transformOrigin = ''
   delete targetEl.dataset.flipUp
 }
@@ -120,44 +121,57 @@ function applyPanelPlacement(targetEl: HTMLElement, buttonEl: HTMLElement, prefe
 
   const viewportWidth = document.documentElement.clientWidth
   const viewportHeight = document.documentElement.clientHeight
-  const wrapper = targetEl.offsetParent instanceof HTMLElement
-    ? targetEl.offsetParent
-    : buttonEl.parentElement
-  if (!wrapper || viewportWidth <= 0 || viewportHeight <= 0)
+  if (viewportWidth <= 0 || viewportHeight <= 0)
     return
 
-  const panelWidth = targetEl.offsetWidth
-  const panelHeight = targetEl.offsetHeight
-  if (panelWidth === 0)
-    return
+  const wasHidden = !targetEl.style.display && getComputedStyle(targetEl).display === 'none'
+  if (wasHidden)
+    targetEl.style.display = 'flex'
 
-  const triggerRect = buttonEl.getBoundingClientRect()
-  const wrapperRect = wrapper.getBoundingClientRect()
-  const { left, flipUp, maxHeight } = computeDropdownPlacement({
-    viewportWidth,
-    viewportHeight,
-    triggerRect,
-    wrapperRect,
-    panelWidth,
-    panelHeight,
-    preferRight,
-  })
+  try {
+    const wrapper = targetEl.offsetParent instanceof HTMLElement
+      ? targetEl.offsetParent
+      : buttonEl.parentElement
+    if (!wrapper)
+      return
 
-  const triggerCenterX = (triggerRect.left + triggerRect.right) / 2
-  const panelLeft = wrapperRect.left + left
-  const originX = Math.max(0, Math.min(panelWidth, triggerCenterX - panelLeft))
+    const panelWidth = targetEl.offsetWidth
+    const panelHeight = targetEl.offsetHeight
+    if (panelWidth === 0)
+      return
 
-  targetEl.style.left = `${left}px`
-  targetEl.style.right = 'auto'
-  targetEl.style.maxHeight = `${maxHeight}px`
-  targetEl.style.transformOrigin = `${Math.round(originX)}px ${flipUp ? 'bottom' : 'top'}`
+    const triggerRect = buttonEl.getBoundingClientRect()
+    const wrapperRect = wrapper.getBoundingClientRect()
+    const { left, flipUp, maxHeight } = computeDropdownPlacement({
+      viewportWidth,
+      viewportHeight,
+      triggerRect,
+      wrapperRect,
+      panelWidth,
+      panelHeight,
+      preferRight,
+    })
 
-  if (flipUp) {
-    targetEl.dataset.flipUp = 'true'
-    targetEl.style.top = 'auto'
-    targetEl.style.bottom = '100%'
-    targetEl.style.marginTop = '0px'
-    targetEl.style.marginBottom = '0.5rem'
+    const triggerCenterX = (triggerRect.left + triggerRect.right) / 2
+    const panelLeft = wrapperRect.left + left
+    const originX = Math.max(0, Math.min(panelWidth, triggerCenterX - panelLeft))
+
+    targetEl.style.left = `${left}px`
+    targetEl.style.right = 'auto'
+    targetEl.style.setProperty('--dropdown-available-h', `${maxHeight}px`)
+    targetEl.style.transformOrigin = `${Math.round(originX)}px ${flipUp ? 'bottom' : 'top'}`
+
+    if (flipUp) {
+      targetEl.dataset.flipUp = 'true'
+      targetEl.style.top = 'auto'
+      targetEl.style.bottom = '100%'
+      targetEl.style.marginTop = '0px'
+      targetEl.style.marginBottom = '0.5rem'
+    }
+  }
+  finally {
+    if (wasHidden)
+      targetEl.style.display = ''
   }
 }
 
