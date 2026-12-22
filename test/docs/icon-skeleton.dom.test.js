@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { extractSvgAnatomy } from '../../docs/src/features/icon-skeleton/skeletonGeometry.ts'
+import { extractSvgAnatomy, formatSegmentLabel } from '../../docs/src/features/icon-skeleton/skeletonGeometry.ts'
 import { ICON_CATEGORY_CHANGE } from '../../docs/src/shared/events/iconCategoryChange.ts'
 import { initDropdowns } from '../../docs/src/shared/ui/dropdown.ts'
 import '../../docs/src/features/icon-skeleton/iconSkeleton.ts'
@@ -12,6 +12,7 @@ async function mountSkeletonDom({
   showDetail = true,
   showPlay = false,
   showToggle = false,
+  showLabel = false,
   initialSvg = '',
 } = {}) {
   const attrs = [
@@ -28,6 +29,9 @@ async function mountSkeletonDom({
         <div class="render-zone"></div>
         <div class="source-slot" data-icon-svg-host="source">${initialSvg}</div>
       </div>
+      ${interactive && showLabel
+        ? '<span data-skeleton-label aria-hidden="true"></span>'
+        : ''}
       ${hasActions
         ? `<div data-skeleton-actions>
             ${showPlay ? '<button type="button" data-skeleton-play>Play</button>' : ''}
@@ -356,6 +360,61 @@ describe('docs iconSkeleton', () => {
       cmd: 'Z',
       dSegment: 'M12 6L0 0',
     })
+  })
+
+  it('formats segment labels for path commands and primitives', () => {
+    const wrapper = document.createElement('div')
+    wrapper.innerHTML = '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" /><path d="M0 0C2 0 4 2 6 4l4 4z"/></svg>'
+    const segments = extractSvgAnatomy(wrapper.querySelector('svg'))
+
+    expect(formatSegmentLabel(segments[0])).toBe('<rect>')
+    expect(formatSegmentLabel(segments[1])).toBe('M · Move to')
+    expect(formatSegmentLabel(segments[2])).toBe('C · Cubic Bézier')
+    expect(formatSegmentLabel(segments[3])).toBe('l · Line (rel)')
+    expect(formatSegmentLabel(segments[4])).toBe('z · Close path')
+  })
+
+  it('shows and clears the segment label when showLabel is enabled', async () => {
+    const skeleton = await mountSkeletonDom({
+      random: false,
+      reactive: false,
+      interactive: true,
+      showShuffle: false,
+      showDetail: false,
+      showLabel: true,
+      initialSvg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M4 12h16" /></svg>',
+    })
+
+    const label = skeleton.querySelector('[data-skeleton-label]')
+    const hitTargets = skeleton.querySelectorAll('[data-skeleton-hit-layer] [data-segment-id]')
+    expect(label).not.toBeNull()
+    expect(label.hasAttribute('data-visible')).toBe(false)
+
+    hitTargets[0].dispatchEvent(new Event('pointermove', { bubbles: true }))
+    expect(label.textContent).toBe('<circle>')
+    expect(label.hasAttribute('data-visible')).toBe(true)
+
+    hitTargets[1].dispatchEvent(new Event('pointermove', { bubbles: true }))
+    expect(label.textContent).toBe('h · Horizontal line (rel)')
+    expect(label.hasAttribute('data-visible')).toBe(true)
+
+    skeleton.dispatchEvent(new Event('pointerleave'))
+    expect(label.hasAttribute('data-visible')).toBe(false)
+    expect(label.textContent).toBe('h · Horizontal line (rel)')
+
+    hitTargets[0].dispatchEvent(new Event('pointermove', { bubbles: true }))
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    expect(label.hasAttribute('data-visible')).toBe(false)
+
+    hitTargets[0].dispatchEvent(new Event('pointermove', { bubbles: true }))
+    skeleton.setSourceSvg(
+      Object.assign(document.createElement('div'), {
+        innerHTML: '<svg viewBox="0 0 24 24"><line x1="2" y1="2" x2="22" y2="22" /></svg>',
+      }).firstElementChild,
+      'line-icon',
+    )
+    expect(label.hasAttribute('data-visible')).toBe(false)
+    expect(label.textContent).toBe('')
   })
 
   it('updates and resets detail link on ICON_CATEGORY_CHANGE events', async () => {

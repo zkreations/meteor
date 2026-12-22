@@ -7,7 +7,7 @@ import { getCatalogIcons } from '@shared/dom/iconRegistry'
 import { ICON_CATEGORY_CHANGE } from '@shared/events/iconCategoryChange'
 import { ICON_SETTINGS_CHANGE } from '@shared/events/iconSettingsChange'
 import { cloneSvg } from '@shared/svg/svg'
-import { extractSvgAnatomy } from './skeletonGeometry'
+import { extractSvgAnatomy, formatSegmentLabel } from './skeletonGeometry'
 import { highlightSkeletonSegment, renderSkeletonSvg } from './skeletonRenderer'
 import { SkeletonTracePlayer } from './skeletonTracePlayer'
 
@@ -316,9 +316,30 @@ export class SvgSkeleton extends HTMLElement {
 
   private applyHighlight(segmentId: string | null): void {
     this.activeSegmentId = segmentId
+    this.syncSegmentLabel(segmentId)
     if (!this.renderedSvg)
       return
     highlightSkeletonSegment(this.renderedSvg, segmentId)
+  }
+
+  private syncSegmentLabel(segmentId: string | null, resetText = false): void {
+    const label = this.querySelector<HTMLElement>('[data-skeleton-label]')
+    if (!label)
+      return
+
+    const segment = segmentId
+      ? this.segments.find(item => item.id === segmentId)
+      : undefined
+
+    if (!segment) {
+      label.removeAttribute('data-visible')
+      if (resetText)
+        label.textContent = ''
+      return
+    }
+
+    label.textContent = formatSegmentLabel(segment)
+    label.setAttribute('data-visible', '')
   }
 
   private syncDetailLink(): void {
@@ -349,6 +370,7 @@ export class SvgSkeleton extends HTMLElement {
     this.renderedSvg = null
     this.segments = []
     this.activeSegmentId = null
+    this.syncSegmentLabel(null, true)
 
     const sourceSlot = this.querySelector<HTMLElement>(HOST_SELECTORS.sourceSlotSvg)
     if (!sourceSlot)

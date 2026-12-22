@@ -50,6 +50,30 @@ export interface SegmentGeometry extends SkeletonGeometry {
   end?: Point2D
 }
 
+const PATH_COMMAND_LABELS: Readonly<Record<string, string>> = {
+  M: 'Move to',
+  L: 'Line',
+  H: 'Horizontal line',
+  V: 'Vertical line',
+  C: 'Cubic Bézier',
+  S: 'Smooth cubic',
+  Q: 'Quadratic Bézier',
+  T: 'Smooth quadratic',
+  A: 'Arc',
+  Z: 'Close path',
+}
+
+export function formatSegmentLabel(segment: SegmentGeometry): string {
+  if (segment.tag === 'path' && segment.cmd) {
+    const upper = segment.cmd.toUpperCase()
+    const name = PATH_COMMAND_LABELS[upper] ?? 'Path'
+    const isRelative = segment.cmd === segment.cmd.toLowerCase() && upper !== 'Z'
+    return `${segment.cmd} · ${name}${isRelative ? ' (rel)' : ''}`
+  }
+
+  return `<${segment.tag}>`
+}
+
 export function isFinitePoint(...values: number[]): boolean {
   return values.every(Number.isFinite)
 }

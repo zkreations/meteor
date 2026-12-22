@@ -14,6 +14,7 @@ interface Props {
   showDetail?: boolean;
   showPlay?: boolean;
   showToggle?: boolean;
+  showLabel?: boolean;
 }
 
 const {
@@ -25,6 +26,7 @@ const {
   showDetail = false,
   showPlay = false,
   showToggle = false,
+  showLabel = false,
 } = Astro.props;
 const gridPath = createGridPath(23);
 const hasViewActions = showPlay || showToggle;
@@ -49,6 +51,14 @@ const actionButtonClass = 'inline-flex items-center justify-center transition-[b
       <path d={gridPath}/>
     </svg>
   </div>
+
+  {interactive && showLabel && (
+    <span
+      data-skeleton-label
+      class="skeleton-label"
+      aria-hidden="true"
+    ></span>
+  )}
 
   {hasActions && (
     <div
