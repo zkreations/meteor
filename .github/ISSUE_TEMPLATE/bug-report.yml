@@ -1,0 +1,44 @@
+name: Bug report
+description: Report a bug in an icon, package, CLI, MCP server, or docs site.
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Package or area
+      options:
+        - meteor-icons (core)
+        - '@meteor-icons/astro'
+        - '@meteor-icons/react'
+        - '@meteor-icons/react-native'
+        - '@meteor-icons/angular'
+        - '@meteor-icons/preact'
+        - '@meteor-icons/vue'
+        - '@meteor-icons/solid'
+        - '@meteor-icons/svelte'
+        - '@meteor-icons/mcp'
+        - Figma plugin
+        - Docs site (meteoricons.com)
+        - Build / repository
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: e.g. 5.0.1
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happened and what did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Minimal code, command, or link to reproduce the issue.
+    validations:
+      required: true

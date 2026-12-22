@@ -1,0 +1,33 @@
+name: Icon request
+description: Suggest a new icon for Meteor Icons.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please search existing issues before opening a new request and react with a thumbs up if it already exists.
+  - type: input
+    id: icon-name
+    attributes:
+      label: Suggested icon name
+      placeholder: e.g. arrow-up-right (kebab-case)
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Short description of what the icon represents.
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: Visual references
+      description: Screenshots, links, or similar icons.
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use case
+      description: Where or how this icon would be used.
+    validations:
+      required: true
