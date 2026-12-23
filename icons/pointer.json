@@ -1,0 +1,28 @@
+{
+  "name": "pointer",
+  "title": "Pointer",
+  "categories": [
+    "design",
+    "navigation"
+  ],
+  "tags": [
+    "input",
+    "control",
+    "ui",
+    "select"
+  ],
+  "keywords": [
+    "cursor",
+    "hand",
+    "click",
+    "tap",
+    "touch",
+    "hover",
+    "press",
+    "interactive",
+    "finger",
+    "button",
+    "hotspot",
+    "gesture"
+  ]
+}
