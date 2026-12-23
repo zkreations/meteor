@@ -1,0 +1,29 @@
+{
+  "name": "route",
+  "title": "Route",
+  "categories": [
+    "maps",
+    "navigation",
+    "development"
+  ],
+  "tags": [
+    "direction",
+    "gps",
+    "location",
+    "travel"
+  ],
+  "keywords": [
+    "itinerary",
+    "journey",
+    "trip",
+    "waypoint",
+    "destination",
+    "origin",
+    "endpoint",
+    "routing",
+    "tracking",
+    "path",
+    "course",
+    "distance"
+  ]
+}
