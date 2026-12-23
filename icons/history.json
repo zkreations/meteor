@@ -1,0 +1,29 @@
+{
+  "name": "history",
+  "title": "History",
+  "categories": [
+    "time",
+    "navigation",
+    "development"
+  ],
+  "tags": [
+    "clock",
+    "restore",
+    "backup",
+    "versioning"
+  ],
+  "keywords": [
+    "recent",
+    "past",
+    "timeline",
+    "changelog",
+    "audit",
+    "log",
+    "previous",
+    "activity",
+    "rollback",
+    "archive",
+    "elapsed",
+    "revisions"
+  ]
+}
