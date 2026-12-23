@@ -1,0 +1,27 @@
+{
+  "name": "file-history",
+  "title": "File History",
+  "categories": [
+    "files",
+    "time",
+    "development"
+  ],
+  "tags": [
+    "document",
+    "versioning",
+    "backup",
+    "restore"
+  ],
+  "keywords": [
+    "revisions",
+    "changelog",
+    "audit log",
+    "snapshots",
+    "rollback",
+    "previous",
+    "archive",
+    "timeline",
+    "activity",
+    "recent"
+  ]
+}
